@@ -4,7 +4,6 @@ import { useState, useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { Filter, SlidersHorizontal, ChevronDown } from 'lucide-react'
-import { StoreProvider } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -17,7 +16,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { categories, products } from '@/lib/data'
 
-function CategoryContent() {
+export default function CategoryPage() {
   const params = useParams()
   const slug = params.slug as string
   
@@ -244,13 +243,5 @@ function CategoryContent() {
       <Footer />
       <WhatsAppButton />
     </div>
-  )
-}
-
-export default function CategoryPage() {
-  return (
-    <StoreProvider>
-      <CategoryContent />
-    </StoreProvider>
   )
 }

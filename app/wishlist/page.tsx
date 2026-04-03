@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Heart } from 'lucide-react'
-import { StoreProvider, useStore } from '@/lib/store-context'
+import { useStore } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -10,7 +10,7 @@ import { ProductCard } from '@/components/product/product-card'
 import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/empty'
 
-function WishlistContent() {
+export default function WishlistPage() {
   const { wishlist } = useStore()
 
   if (wishlist.length === 0) {
@@ -59,13 +59,5 @@ function WishlistContent() {
       <Footer />
       <WhatsAppButton />
     </div>
-  )
-}
-
-export default function WishlistPage() {
-  return (
-    <StoreProvider>
-      <WishlistContent />
-    </StoreProvider>
   )
 }

@@ -65,7 +65,11 @@ export const products: Product[] = [
     description: 'زيت طبيعي 100% يساعد على تقوية الشعر وتحفيز نموه بشكل صحي وآمن. مستخلص من أجود أنواع إكليل الجبل العضوي.',
     price: 45,
     originalPrice: 60,
-    images: ['/images/products/rosemary-oil.jpg'],
+    images: [
+      '/images/products/rosemary-oil.jpg',
+      '/images/categories/oils.jpg',
+      '/images/categories/haircare.jpg'
+    ],
     category: 'زيوت طبيعية',
     categorySlug: 'oils',
     rating: 4.8,

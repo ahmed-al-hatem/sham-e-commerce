@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Noto_Sans_Arabic } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { Providers } from './providers'
 import './globals.css'
 
 const arabic = Noto_Sans_Arabic({ 
@@ -56,7 +57,9 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={arabic.variable}>
       <body className="font-sans antialiased arabic-text">
-        {children}
+        <Providers>
+          {children}
+        </Providers>
         <Analytics />
       </body>
     </html>

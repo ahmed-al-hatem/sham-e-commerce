@@ -4,8 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { CreditCard, Banknote, Building, ShoppingBag, Check, Lock } from 'lucide-react'
-import { StoreProvider, useStore } from '@/lib/store-context'
+import { CreditCard, Banknote, Building, ShoppingBag, Check, Lock, ChevronLeft } from 'lucide-react'
+import { useStore } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -18,33 +18,100 @@ import { Empty } from '@/components/ui/empty'
 import { cn } from '@/lib/utils'
 
 const paymentMethods = [
-  { id: 'cod', name: 'الدفع عند الاستلام', icon: Banknote, description: 'ادفع نقداً عند استلام طلبك' },
-  { id: 'card', name: 'بطاقة ائتمان', icon: CreditCard, description: 'فيزا، ماستركارد، مدى' },
-  { id: 'bank', name: 'تحويل بنكي', icon: Building, description: 'تحويل مباشر لحسابنا البنكي' },
+  { id: 'cod', name: 'الدفع عند الاستلام', nameAr: 'الدفع عند الاستلام', icon: Banknote, description: 'ادفع نقداً عند استلام طلبك' },
+  { id: 'card', name: 'بطاقة ائتمان', nameAr: 'بطاقة ائتمان', icon: CreditCard, description: 'فيزا، ماستركارد، مدى' },
+  { id: 'bank', name: 'تحويل بنكي', nameAr: 'تحويل بنكي', icon: Building, description: 'تحويل مباشر لحسابنا البنكي' },
 ]
 
-function CheckoutContent() {
+export default function CheckoutPage() {
   const router = useRouter()
-  const { cart, cartTotal, clearCart } = useStore()
+  const { 
+    cart, 
+    cartTotal, 
+    createOrder, 
+    formatPrice, 
+    user, 
+    isAuthenticated,
+    isHydrated 
+  } = useStore()
+  
   const [paymentMethod, setPaymentMethod] = useState('cod')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [orderComplete, setOrderComplete] = useState(false)
+  const [completedOrder, setCompletedOrder] = useState<{ id: string } | null>(null)
+  const [guestCheckout, setGuestCheckout] = useState(false)
+  
+  const [formData, setFormData] = useState({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    country: 'سوريا',
+    city: '',
+    area: '',
+    address: '',
+    notes: '',
+  })
   
   const shippingCost = cartTotal >= 200 ? 0 : 25
   const total = cartTotal + shippingCost
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }))
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     
     // Simulate order processing
-    await new Promise(resolve => setTimeout(resolve, 2000))
+    await new Promise(resolve => setTimeout(resolve, 1500))
     
-    setOrderComplete(true)
-    clearCart()
+    const selectedPayment = paymentMethods.find(p => p.id === paymentMethod)
+    
+    const order = createOrder({
+      customerInfo: {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+      },
+      address: {
+        name: 'عنوان الشحن',
+        street: formData.address,
+        city: formData.city,
+        area: formData.area,
+        country: formData.country,
+        phone: formData.phone,
+      },
+      paymentMethod: paymentMethod,
+      paymentMethodAr: selectedPayment?.nameAr || 'الدفع عند الاستلام',
+      notes: formData.notes,
+    })
+    
+    setCompletedOrder({ id: order.id })
+    setIsSubmitting(false)
   }
 
-  if (cart.length === 0 && !orderComplete) {
+  // Show loading state during hydration
+  if (!isHydrated) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-muted-foreground">جاري التحميل...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  // Empty cart state
+  if (cart.length === 0 && !completedOrder) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
@@ -66,7 +133,8 @@ function CheckoutContent() {
     )
   }
 
-  if (orderComplete) {
+  // Order complete state
+  if (completedOrder) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
@@ -76,22 +144,75 @@ function CheckoutContent() {
               <Check className="h-10 w-10 text-olive" />
             </div>
             <h1 className="text-2xl font-bold mb-4">تم إرسال طلبك بنجاح!</h1>
-            <p className="text-muted-foreground mb-8">
+            <p className="text-muted-foreground mb-2">
               شكراً لك! سيتم التواصل معك قريباً لتأكيد الطلب.
-              <br />
-              رقم الطلب: <span className="font-mono font-bold">#SH{Date.now().toString().slice(-6)}</span>
+            </p>
+            <p className="mb-8">
+              رقم الطلب: <span className="font-mono font-bold text-primary">#{completedOrder.id}</span>
             </p>
             <div className="flex flex-col gap-3">
-              <Link href="/">
+              <Link href={`/track-order?order=${completedOrder.id}`}>
                 <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                  العودة للرئيسية
-                </Button>
-              </Link>
-              <Link href="/profile">
-                <Button variant="outline" className="w-full">
                   تتبع طلبك
                 </Button>
               </Link>
+              <Link href="/">
+                <Button variant="outline" className="w-full">
+                  العودة للرئيسية
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  // Show login prompt for guest users
+  if (!isAuthenticated && !guestCheckout) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 py-12 lg:py-16">
+          <div className="container mx-auto px-4">
+            <div className="max-w-md mx-auto text-center">
+              <h1 className="text-2xl font-bold mb-4">إتمام الطلب</h1>
+              <p className="text-muted-foreground mb-8">
+                سجل دخولك للحصول على تجربة أفضل وتتبع طلباتك بسهولة
+              </p>
+              
+              <div className="space-y-4">
+                <Link href="/login">
+                  <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg">
+                    تسجيل الدخول
+                  </Button>
+                </Link>
+                
+                <Link href="/signup">
+                  <Button variant="outline" className="w-full py-6 text-lg">
+                    إنشاء حساب جديد
+                  </Button>
+                </Link>
+                
+                <div className="relative my-6">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-border" />
+                  </div>
+                  <div className="relative flex justify-center">
+                    <span className="bg-background px-4 text-sm text-muted-foreground">أو</span>
+                  </div>
+                </div>
+                
+                <Button 
+                  variant="ghost" 
+                  className="w-full"
+                  onClick={() => setGuestCheckout(true)}
+                >
+                  متابعة كضيف
+                  <ChevronLeft className="mr-2 h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </main>
@@ -119,21 +240,55 @@ function CheckoutContent() {
                   <div className="grid gap-4">
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="firstName" className="mb-2 block">الاسم الأول</Label>
-                        <Input id="firstName" required placeholder="أدخل اسمك الأول" />
+                        <Label htmlFor="firstName" className="mb-2 block">الاسم الأول *</Label>
+                        <Input 
+                          id="firstName" 
+                          name="firstName"
+                          value={formData.firstName}
+                          onChange={handleChange}
+                          required 
+                          placeholder="أدخل اسمك الأول" 
+                        />
                       </div>
                       <div>
-                        <Label htmlFor="lastName" className="mb-2 block">اسم العائلة</Label>
-                        <Input id="lastName" required placeholder="أدخل اسم العائلة" />
+                        <Label htmlFor="lastName" className="mb-2 block">اسم العائلة *</Label>
+                        <Input 
+                          id="lastName" 
+                          name="lastName"
+                          value={formData.lastName}
+                          onChange={handleChange}
+                          required 
+                          placeholder="أدخل اسم العائلة" 
+                        />
                       </div>
                     </div>
                     <div>
-                      <Label htmlFor="email" className="mb-2 block">البريد الإلكتروني</Label>
-                      <Input id="email" type="email" required placeholder="example@email.com" />
+                      <Label htmlFor="email" className="mb-2 block">البريد الإلكتروني *</Label>
+                      <Input 
+                        id="email" 
+                        name="email"
+                        type="email" 
+                        value={formData.email}
+                        onChange={handleChange}
+                        required 
+                        placeholder="example@email.com"
+                        dir="ltr"
+                        className="text-left"
+                      />
                     </div>
                     <div>
-                      <Label htmlFor="phone" className="mb-2 block">رقم الهاتف</Label>
-                      <Input id="phone" type="tel" required placeholder="+963 xxx xxx xxx" dir="ltr" className="text-left" />
+                      <Label htmlFor="phone" className="mb-2 block">رقم الهاتف *</Label>
+                      <Input 
+                        id="phone" 
+                        name="phone"
+                        type="tel" 
+                        value={formData.phone}
+                        onChange={handleChange}
+                        required 
+                        placeholder="+963 xxx xxx xxx" 
+                        dir="ltr" 
+                        className="text-left" 
+                      />
                     </div>
                   </div>
                 </div>
@@ -143,22 +298,61 @@ function CheckoutContent() {
                   <h2 className="text-lg font-semibold mb-6">عنوان الشحن</h2>
                   <div className="grid gap-4">
                     <div>
-                      <Label htmlFor="country" className="mb-2 block">الدولة</Label>
-                      <Input id="country" required placeholder="سوريا" />
+                      <Label htmlFor="country" className="mb-2 block">الدولة *</Label>
+                      <Input 
+                        id="country" 
+                        name="country"
+                        value={formData.country}
+                        onChange={handleChange}
+                        required 
+                        placeholder="سوريا" 
+                      />
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="city" className="mb-2 block">المدينة</Label>
-                        <Input id="city" required placeholder="دمشق" />
+                        <Label htmlFor="city" className="mb-2 block">المدينة *</Label>
+                        <Input 
+                          id="city" 
+                          name="city"
+                          value={formData.city}
+                          onChange={handleChange}
+                          required 
+                          placeholder="دمشق" 
+                        />
                       </div>
                       <div>
                         <Label htmlFor="area" className="mb-2 block">المنطقة</Label>
-                        <Input id="area" placeholder="اختياري" />
+                        <Input 
+                          id="area" 
+                          name="area"
+                          value={formData.area}
+                          onChange={handleChange}
+                          placeholder="اختياري" 
+                        />
                       </div>
                     </div>
                     <div>
-                      <Label htmlFor="address" className="mb-2 block">العنوان التفصيلي</Label>
-                      <Textarea id="address" required placeholder="الشارع، رقم البناء، الطابق..." rows={3} />
+                      <Label htmlFor="address" className="mb-2 block">العنوان التفصيلي *</Label>
+                      <Textarea 
+                        id="address" 
+                        name="address"
+                        value={formData.address}
+                        onChange={handleChange}
+                        required 
+                        placeholder="الشارع، رقم البناء، الطابق..." 
+                        rows={3} 
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="notes" className="mb-2 block">ملاحظات إضافية</Label>
+                      <Textarea 
+                        id="notes" 
+                        name="notes"
+                        value={formData.notes}
+                        onChange={handleChange}
+                        placeholder="أي ملاحظات خاصة بالتوصيل..." 
+                        rows={2} 
+                      />
                     </div>
                   </div>
                 </div>
@@ -221,7 +415,7 @@ function CheckoutContent() {
                               <p className="text-xs text-muted-foreground">{item.variant.name}</p>
                             )}
                           </div>
-                          <p className="font-medium text-sm">{price * item.quantity} ر.س</p>
+                          <p className="font-medium text-sm">{formatPrice(price * item.quantity)}</p>
                         </div>
                       )
                     })}
@@ -230,15 +424,15 @@ function CheckoutContent() {
                   <div className="space-y-3 pt-4 border-t border-border mb-6">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">المجموع الفرعي</span>
-                      <span>{cartTotal} ر.س</span>
+                      <span>{formatPrice(cartTotal)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">الشحن</span>
-                      <span>{shippingCost === 0 ? 'مجاني' : `${shippingCost} ر.س`}</span>
+                      <span>{shippingCost === 0 ? 'مجاني' : formatPrice(shippingCost)}</span>
                     </div>
                     <div className="flex justify-between font-semibold pt-3 border-t border-border">
                       <span>الإجمالي</span>
-                      <span className="text-primary text-lg">{total} ر.س</span>
+                      <span className="text-primary text-lg">{formatPrice(total)}</span>
                     </div>
                   </div>
 
@@ -269,13 +463,5 @@ function CheckoutContent() {
       <Footer />
       <WhatsAppButton />
     </div>
-  )
-}
-
-export default function CheckoutPage() {
-  return (
-    <StoreProvider>
-      <CheckoutContent />
-    </StoreProvider>
   )
 }

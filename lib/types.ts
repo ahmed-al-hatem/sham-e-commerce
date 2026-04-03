@@ -55,10 +55,13 @@ export interface Review {
 export interface User {
   id: string
   name: string
+  firstName: string
+  lastName: string
   email: string
   phone?: string
   addresses: Address[]
   loyaltyPoints: number
+  createdAt: string
 }
 
 export interface Address {
@@ -66,10 +69,21 @@ export interface Address {
   name: string
   street: string
   city: string
+  area?: string
   country: string
   postalCode?: string
   phone: string
   isDefault: boolean
+}
+
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+
+export const orderStatusLabels: Record<OrderStatus, string> = {
+  pending: 'تم استلام الطلب',
+  processing: 'قيد المعالجة',
+  shipped: 'تم الشحن',
+  delivered: 'تم التسليم',
+  cancelled: 'ملغي',
 }
 
 export interface Order {
@@ -78,10 +92,19 @@ export interface Order {
   total: number
   subtotal: number
   shipping: number
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+  status: OrderStatus
   statusAr: string
   date: string
   address: Address
+  customerInfo: {
+    firstName: string
+    lastName: string
+    email: string
+    phone: string
+  }
   paymentMethod: string
+  paymentMethodAr: string
+  currency: string
   trackingNumber?: string
+  notes?: string
 }
