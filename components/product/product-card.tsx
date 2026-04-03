@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { useStore } from '@/lib/store-context'
 import { Product } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 
 interface ProductCardProps {
   product: Product
@@ -70,7 +71,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
         <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform">
           <Button 
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl"
-            onClick={() => addToCart(product)}
+            onClick={() => {
+              addToCart(product)
+              toast.success('تمت الإضافة للسلة', {
+                description: product.name,
+              })
+            }}
           >
             <ShoppingBag className="ml-2 h-4 w-4" />
             أضف للسلة

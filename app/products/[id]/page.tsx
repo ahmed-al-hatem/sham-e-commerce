@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ChevronDown, Star, Heart, Minus, Plus, Truck, RefreshCcw, Shield, Check, ShoppingBag, Zap } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
+import { toast } from 'sonner'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -54,6 +55,10 @@ export default function ProductPage() {
 
   const handleAddToCart = () => {
     addToCart(product, quantity, selectedVariant)
+    toast.success('تمت الإضافة للسلة', {
+      description: `${product.name}${selectedVariant ? ` — ${selectedVariant.name}` : ''} × ${quantity}`,
+      action: { label: 'عرض السلة', onClick: () => router.push('/cart') },
+    })
   }
 
   const handleBuyNow = () => {

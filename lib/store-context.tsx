@@ -72,6 +72,8 @@ interface CreateOrderData {
   paymentMethod: string
   paymentMethodAr: string
   notes?: string
+  couponCode?: string
+  couponDiscountPercent?: number
 }
 
 // ============================================
@@ -326,14 +328,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const createOrder = useCallback((orderData: CreateOrderData): Order => {
     const orderId = `SH${Date.now().toString().slice(-6)}`
-    const shippingCost = cartTotal >= 200 ? 0 : 25
-    
+    const discountPercent = orderData.couponDiscountPercent ?? 0
+    const discount = Math.round((cartTotal * discountPercent) / 100)
+    const afterDiscount = cartTotal - discount
+    const shippingCost = afterDiscount >= 200 ? 0 : 25
+
     const newOrder: Order = {
       id: orderId,
       items: [...cart],
       subtotal: cartTotal,
+      discount,
+      couponCode: orderData.couponCode,
       shipping: shippingCost,
-      total: cartTotal + shippingCost,
+      total: afterDiscount + shippingCost,
       status: 'pending',
       statusAr: orderStatusLabels.pending,
       date: new Date().toISOString(),
