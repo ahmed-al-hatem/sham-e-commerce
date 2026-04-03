@@ -56,7 +56,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" className={arabic.variable} suppressHydrationWarning>
-      <body className="font-sans antialiased arabic-text">
+      <body className="font-sans antialiased arabic-text" suppressHydrationWarning>
         <Providers>
           {children}
         </Providers>
