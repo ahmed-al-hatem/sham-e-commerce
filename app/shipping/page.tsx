@@ -1,5 +1,4 @@
 import { Truck, Clock, MapPin, Package } from 'lucide-react'
-import { StoreProvider } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -38,8 +37,7 @@ const shippingInfo = [
 
 export default function ShippingPage() {
   return (
-    <StoreProvider>
-      <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">
           {/* Hero */}
@@ -133,6 +131,5 @@ export default function ShippingPage() {
         <Footer />
         <WhatsAppButton />
       </div>
-    </StoreProvider>
   )
 }

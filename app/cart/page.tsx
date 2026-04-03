@@ -3,15 +3,15 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Trash2, Minus, Plus, ShoppingBag, ArrowLeft } from 'lucide-react'
-import { StoreProvider, useStore } from '@/lib/store-context'
+import { useStore } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/empty'
 
-function CartContent() {
-  const { cart, removeFromCart, updateQuantity, cartTotal } = useStore()
+export default function CartPage() {
+  const { cart, removeFromCart, updateQuantity, cartTotal, formatPrice } = useStore()
   const shippingCost = cartTotal >= 200 ? 0 : 25
   const total = cartTotal + shippingCost
 
@@ -81,7 +81,7 @@ function CartContent() {
                           الحجم: {item.variant.name}
                         </p>
                       )}
-                      <p className="text-primary font-bold mt-2">{price} ر.س</p>
+                      <p className="text-primary font-bold mt-2">{formatPrice(price)}</p>
 
                       {/* Quantity controls */}
                       <div className="flex items-center justify-between mt-4">
@@ -124,7 +124,7 @@ function CartContent() {
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">المجموع الفرعي</span>
-                    <span className="font-medium">{cartTotal} ر.س</span>
+                    <span className="font-medium">{formatPrice(cartTotal)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">الشحن</span>
@@ -132,19 +132,19 @@ function CartContent() {
                       {shippingCost === 0 ? (
                         <span className="text-olive">مجاني</span>
                       ) : (
-                        `${shippingCost} ر.س`
+                        formatPrice(shippingCost)
                       )}
                     </span>
                   </div>
                   {shippingCost > 0 && (
                     <p className="text-xs text-muted-foreground">
-                      أضف {200 - cartTotal} ر.س للحصول على شحن مجاني
+                      أضف {formatPrice(200 - cartTotal)} للحصول على شحن مجاني
                     </p>
                   )}
                   <div className="pt-4 border-t border-border">
                     <div className="flex justify-between">
                       <span className="font-semibold">الإجمالي</span>
-                      <span className="font-bold text-lg text-primary">{total} ر.س</span>
+                      <span className="font-bold text-lg text-primary">{formatPrice(total)}</span>
                     </div>
                   </div>
                 </div>
@@ -169,13 +169,5 @@ function CartContent() {
       <Footer />
       <WhatsAppButton />
     </div>
-  )
-}
-
-export default function CartPage() {
-  return (
-    <StoreProvider>
-      <CartContent />
-    </StoreProvider>
   )
 }

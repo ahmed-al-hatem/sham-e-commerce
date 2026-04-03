@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { Mail, Phone, MapPin, MessageCircle, Send, Check } from 'lucide-react'
-import { StoreProvider } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -38,7 +37,7 @@ const contactInfo = [
   }
 ]
 
-function ContactContent() {
+export default function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -180,13 +179,5 @@ function ContactContent() {
       <Footer />
       <WhatsAppButton />
     </div>
-  )
-}
-
-export default function ContactPage() {
-  return (
-    <StoreProvider>
-      <ContactContent />
-    </StoreProvider>
   )
 }

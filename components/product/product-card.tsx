@@ -15,7 +15,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, className }: ProductCardProps) {
-  const { addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useStore()
+  const { addToCart, addToWishlist, removeFromWishlist, isInWishlist, formatPrice } = useStore()
   const inWishlist = isInWishlist(product.id)
   const discount = product.originalPrice 
     ? Math.round((1 - product.price / product.originalPrice) * 100) 
@@ -99,11 +99,11 @@ export function ProductCard({ product, className }: ProductCardProps) {
         </div>
 
         {/* Price */}
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-bold text-foreground">{product.price} ر.س</span>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-lg font-bold text-foreground">{formatPrice(product.price)}</span>
           {product.originalPrice && (
             <span className="text-sm text-muted-foreground line-through">
-              {product.originalPrice} ر.س
+              {formatPrice(product.originalPrice)}
             </span>
           )}
         </div>

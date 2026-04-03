@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { StoreProvider } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -13,8 +12,7 @@ export const metadata = {
 
 export default function CategoriesPage() {
   return (
-    <StoreProvider>
-      <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">
           {/* Hero */}
@@ -69,6 +67,5 @@ export default function CategoriesPage() {
         <Footer />
         <WhatsAppButton />
       </div>
-    </StoreProvider>
   )
 }

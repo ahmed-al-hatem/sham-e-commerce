@@ -1,28 +1,29 @@
 'use client'
 
 import { useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ChevronDown, Star, Heart, Minus, Plus, Truck, RefreshCcw, Shield, Check } from 'lucide-react'
-import { StoreProvider } from '@/lib/store-context'
+import { ChevronDown, Star, Heart, Minus, Plus, Truck, RefreshCcw, Shield, Check, ShoppingBag, Zap } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 import { ProductCard } from '@/components/product/product-card'
+import { ProductGallery } from '@/components/product/product-gallery'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { products, reviews } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
-function ProductContent() {
+export default function ProductPage() {
   const params = useParams()
+  const router = useRouter()
   const productId = params.id as string
   const product = products.find(p => p.id === productId)
   
-  const { addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useStore()
+  const { addToCart, addToWishlist, removeFromWishlist, isInWishlist, formatPrice } = useStore()
   const [quantity, setQuantity] = useState(1)
   const [selectedVariant, setSelectedVariant] = useState(product?.variants?.[0])
   
@@ -55,6 +56,11 @@ function ProductContent() {
     addToCart(product, quantity, selectedVariant)
   }
 
+  const handleBuyNow = () => {
+    addToCart(product, quantity, selectedVariant)
+    router.push('/checkout')
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -84,28 +90,19 @@ function ProductContent() {
         <section className="py-8 lg:py-12">
           <div className="container mx-auto px-4">
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-              {/* Images */}
-              <div className="relative">
-                <div className="aspect-square rounded-2xl overflow-hidden bg-secondary sticky top-24">
-                  <Image
-                    src={product.images[0]}
-                    alt={product.name}
-                    fill
-                    className="object-cover"
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                  />
-                  {/* Badges */}
-                  <div className="absolute top-4 right-4 flex flex-col gap-2">
-                    {product.isNew && (
-                      <Badge className="bg-olive text-background">جديد</Badge>
-                    )}
-                    {discount > 0 && (
-                      <Badge className="bg-destructive text-destructive-foreground">
-                        {discount}%-
-                      </Badge>
-                    )}
-                  </div>
+              {/* Images Gallery */}
+              <div className="relative lg:sticky lg:top-24">
+                <ProductGallery images={product.images} productName={product.name} />
+                {/* Badges */}
+                <div className="absolute top-4 right-4 flex flex-col gap-2 z-10">
+                  {product.isNew && (
+                    <Badge className="bg-olive text-background">جديد</Badge>
+                  )}
+                  {discount > 0 && (
+                    <Badge className="bg-destructive text-destructive-foreground">
+                      {discount}%-
+                    </Badge>
+                  )}
                 </div>
               </div>
 
@@ -143,11 +140,11 @@ function ProductContent() {
                 </div>
 
                 {/* Price */}
-                <div className="flex items-center gap-4 mb-6">
-                  <span className="text-3xl font-bold text-foreground">{currentPrice} ر.س</span>
+                <div className="flex items-center gap-4 mb-6 flex-wrap">
+                  <span className="text-3xl font-bold text-foreground">{formatPrice(currentPrice)}</span>
                   {product.originalPrice && (
                     <span className="text-xl text-muted-foreground line-through">
-                      {product.originalPrice} ر.س
+                      {formatPrice(product.originalPrice)}
                     </span>
                   )}
                 </div>
@@ -177,7 +174,7 @@ function ProductContent() {
                         >
                           <span className="font-medium">{variant.name}</span>
                           <span className="text-sm text-muted-foreground mr-2">
-                            {variant.price} ر.س
+                            {formatPrice(variant.price)}
                           </span>
                         </button>
                       ))}
@@ -218,23 +215,39 @@ function ProductContent() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-4 mb-8">
+                <div className="space-y-3 mb-8">
+                  {/* Primary CTA Row */}
+                  <div className="flex gap-3">
+                    <Button 
+                      size="lg" 
+                      className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg rounded-xl"
+                      onClick={handleAddToCart}
+                      disabled={!product.inStock}
+                    >
+                      <ShoppingBag className="ml-2 h-5 w-5" />
+                      أضف للسلة
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="py-6 rounded-xl"
+                      onClick={() => inWishlist ? removeFromWishlist(product.id) : addToWishlist(product)}
+                      aria-label={inWishlist ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
+                    >
+                      <Heart className={cn("h-5 w-5", inWishlist && "fill-primary text-primary")} />
+                    </Button>
+                  </div>
+                  
+                  {/* Buy Now Button */}
                   <Button 
                     size="lg" 
-                    className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg rounded-xl"
-                    onClick={handleAddToCart}
+                    variant="outline"
+                    className="w-full py-6 text-lg rounded-xl border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                    onClick={handleBuyNow}
                     disabled={!product.inStock}
                   >
-                    أضف للسلة
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="py-6 rounded-xl"
-                    onClick={() => inWishlist ? removeFromWishlist(product.id) : addToWishlist(product)}
-                    aria-label={inWishlist ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
-                  >
-                    <Heart className={cn("h-5 w-5", inWishlist && "fill-primary text-primary")} />
+                    <Zap className="ml-2 h-5 w-5" />
+                    اشترِ الآن
                   </Button>
                 </div>
 
@@ -376,13 +389,5 @@ function ProductContent() {
       <Footer />
       <WhatsAppButton />
     </div>
-  )
-}
-
-export default function ProductPage() {
-  return (
-    <StoreProvider>
-      <ProductContent />
-    </StoreProvider>
   )
 }

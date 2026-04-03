@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Leaf, Heart, Award, Users } from 'lucide-react'
-import { StoreProvider } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
@@ -38,8 +37,7 @@ const values = [
 
 export default function AboutPage() {
   return (
-    <StoreProvider>
-      <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">
           {/* Hero */}
@@ -176,6 +174,5 @@ export default function AboutPage() {
         <Footer />
         <WhatsAppButton />
       </div>
-    </StoreProvider>
   )
 }
