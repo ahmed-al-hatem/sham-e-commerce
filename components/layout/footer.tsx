@@ -108,12 +108,15 @@ export function Footer() {
             <p className="text-background/50 text-sm">
               © 2024 شام. جميع الحقوق محفوظة.
             </p>
-            <div className="flex gap-6 text-sm">
+            <div className="flex gap-6 text-sm flex-wrap justify-center md:justify-start">
               <Link href="/privacy" className="text-background/50 hover:text-background transition-colors">
                 سياسة الخصوصية
               </Link>
               <Link href="/terms" className="text-background/50 hover:text-background transition-colors">
                 الشروط والأحكام
+              </Link>
+              <Link href="/admin" className="text-background/30 hover:text-background/60 transition-colors text-xs">
+                لوحة الإدارة
               </Link>
             </div>
           </div>

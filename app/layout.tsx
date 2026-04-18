@@ -55,8 +55,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="ar" dir="rtl" className={arabic.variable}>
-      <body className="font-sans antialiased arabic-text">
+    <html lang="ar" dir="rtl" className={arabic.variable} suppressHydrationWarning>
+      <body className="font-sans antialiased arabic-text" suppressHydrationWarning>
         <Providers>
           {children}
         </Providers>

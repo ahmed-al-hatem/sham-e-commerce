@@ -91,6 +91,8 @@ export interface Order {
   items: CartItem[]
   total: number
   subtotal: number
+  discount?: number
+  couponCode?: string
   shipping: number
   status: OrderStatus
   statusAr: string
