@@ -1,0 +1,1011 @@
+# Phase 0 — Quality and Repository Baseline
+
+## 1. Phase Status
+
+**Status:** Planned
+
+**Implementation:** Not Started
+
+| Baseline Item | Value |
+| ------------- | ----- |
+| Baseline commit | `60e0375d3922e12cf71ecd82d67fed717747783d` (`docs: add phased development roadmap`) |
+| Current branch | `main` |
+| Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
+
+The requirements, roadmap, and this execution plan document intended work; no Phase 0 implementation has started. Milestone status shall be verified from repository files, commit history, executed command results, and CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+
+## 2. Purpose
+
+Phase 0 establishes a reproducible and trustworthy engineering baseline before adding Supabase application dependencies, database migrations, authentication, server-side authorization, persisted catalog behavior, authoritative checkout, or payment backend logic.
+
+The phase is limited to:
+
+- Reproducible npm installation and an approved Node.js/npm runtime contract.
+- Functional deterministic linting and strict standalone type checking.
+- Removal of TypeScript build-error suppression after current errors are fixed.
+- Trustworthy production build and optimized image delivery.
+- Minimal unit and component test infrastructure with representative behavior tests.
+- CI checks that fail on installation, lint, typecheck, test, or build failures.
+- Accurate developer, test, and current-prototype documentation.
+- Preservation of the Arabic RTL interface, current routes, and user-visible behavior.
+
+## 3. Current Baseline
+
+| Area | Current State | Phase 0 Consequence |
+| ---- | ------------- | ------------------- |
+| Package manager | npm is evidenced by committed `package-lock.json`; README also lists Yarn and pnpm without a repository policy. | Establish npm as the supported workflow and remove ambiguous alternatives from project instructions. |
+| Lockfile | `package-lock.json` is tracked, uses lockfile version 3, and its root dependency specifications match `package.json` in the read-only comparison. | Use `npm ci`; reject unintended lockfile churn and do not run `npm update`. |
+| Node/npm versions | No `.nvmrc`, `.node-version`, `engines`, or `packageManager` contract exists. The planning machine reports Node `v24.18.0` and npm `11.17.0`, but those are observations, not approved support versions. | Select compatible supported versions before adding metadata or CI configuration. |
+| Package scripts | `package.json` defines `dev`, `build`, `start`, and `lint`; no `typecheck` or test script exists. | Add only scripts backed by installed/configured tools and verify every documented command. |
+| ESLint | `lint` calls `eslint .`, but no ESLint dependency, executable, or repository configuration was found. | Research the current Next.js 16/ESLint compatibility path, then add a pinned, reproducible setup. |
+| TypeScript | TypeScript `5.7.3` is declared; `strict: true` and `noEmit: true` are enabled. | Preserve strict mode and add a standalone deterministic typecheck script. |
+| Current type errors | A read-only run of local `tsc --noEmit --incremental false` exited `2` with four `TS2322` errors in cart, checkout, profile, and wishlist use of `components/ui/empty.tsx`. | Split tooling, error remediation, and suppression removal into reviewable P0-M2 subchanges. Re-run diagnostics after tool/runtime selection. |
+| Build suppression | `next.config.mjs` sets `typescript.ignoreBuildErrors: true`. | Remove only after typecheck passes; never restore it to declare completion. |
+| Image optimization | `next.config.mjs` sets `images.unoptimized: true` globally. All discovered application image strings are local; `/images/placeholder.jpg` is missing while `public/placeholder.jpg` exists. | Inventory sources, repair fallback, then remove the global bypass; add no remote host without evidence. |
+| Test framework | No test dependencies, config, scripts, test directories, or test files were found. | Compare current compatible options and introduce a minimal unit/component foundation without Supabase. |
+| CI | No `.github/` workflow or repository CI configuration was found. | Add a least-privilege quality workflow after local scripts are stable. |
+| README | Generic v0/Next.js instructions list three package managers and claim every `main` merge deploys automatically without repository-local evidence. | Document the actual Sham prototype, verified npm workflow, commands, limitations, and CI boundary. |
+| Development workflow documentation | `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist. | Create them only after tools and commands are selected and verified. |
+| Existing application behavior | Arabic RTL UI is rooted at `app/layout.tsx` with `lang="ar"` and `dir="rtl"`; catalog is static, state/orders/users are browser-local, auth/admin/payment are mock or UI-only. | Preserve presentation and behavior; do not turn quality fixes into backend, auth, commerce, or redesign work. |
+
+## 4. Available Development Tooling
+
+### Supabase MCP
+
+Supabase MCP connectivity was directly observed during plan creation with `codex mcp list`: the project-scoped endpoint for project reference `iphbnzljtyefficqyajq` was `enabled` with `OAuth` authentication. Codex shall not ask the user to reconnect it unless tool access actually fails.
+
+Later approved Supabase phases may use MCP for current documentation lookup, project inspection, SQL validation, database advisors, and explicitly authorized resource changes. Phase 0 shall not execute SQL, apply migrations, change Auth settings, create Storage buckets, alter database configuration, modify Supabase data, or treat connectivity as application integration.
+
+### Supabase Skills
+
+The repository includes:
+
+- `.agents/skills/supabase/SKILL.md` — mandatory for every future Supabase task.
+- `.agents/skills/supabase-postgres-best-practices/SKILL.md` — mandatory for future schema, SQL, RLS, index, query, performance, connection, locking, or database-configuration work.
+
+Both skills shall be re-read when a relevant Supabase milestone begins. The general skill requires checking current Supabase documentation and breaking changes before implementation. The PostgreSQL skill routes future database work to topic-specific guidance for queries, connections, RLS/security, schema, locking, access patterns, diagnostics, and advanced features. Their presence does not prove that the Next.js application contains a Supabase client, schema, Auth integration, RLS, Storage integration, or generated database types.
+
+### Other Repository Tooling
+
+| Tool | Current Evidence | Phase 0 Use |
+| ---- | ---------------- | ----------- |
+| Git | Tracked history and clean baseline on `main`; read-only commands require the per-command safe-directory override in this environment. | Diff/status/history review; focused branches/commits during later implementation. |
+| npm | Committed lockfile version 3; observed npm `11.17.0`; no supported version declared. | Package-manager baseline and later `npm ci` after approval. |
+| Next.js | `next` `16.2.0`, App Router, local Next executable present. | Production build and image behavior after quality configuration is implemented. |
+| React | React/React DOM `^19`. | Test-tool compatibility input; no framework change in Phase 0. |
+| TypeScript | `5.7.3`, local compiler present, strict configuration. | Read-only diagnostics now; standalone `typecheck` after P0-M2 tooling. |
+| Tailwind CSS | Tailwind `4.2.0` through `@tailwindcss/postcss`; active CSS is `app/globals.css`. | Preserve styles/RTL; no design-system migration. |
+| shadcn/ui-style components | `components.json` selects New York style, RSC, TSX, CSS variables, Lucide, and repository aliases. | Candidate for a small component behavior test; preserve generated primitive conventions. |
+| Existing scripts | `npm run dev`, `npm run build`, `npm run start`, `npm run lint`. | `lint` is currently incomplete; build is not trustworthy while suppression remains. |
+| Existing pure helpers | `lib/currency.ts`, coupon/shipping/total helpers in `lib/data.ts`, and storage parsing helpers. | Candidates for representative unit tests after a test runner is approved. |
+
+> Phase 0 may inspect Supabase MCP connectivity and installed skills for planning context only. It shall not perform any Supabase application, database, Auth, Storage, RLS, project, or environment modification.
+
+## 5. Phase Objectives
+
+1. Establish a reproducible npm and approved runtime contract.
+2. Make linting functional and deterministic from a clean checkout.
+3. Add strict standalone TypeScript checking.
+4. Catalog and fix current type errors without broad refactoring.
+5. Remove TypeScript build-error suppression.
+6. Restore production image optimization and repair invalid fallbacks.
+7. Make the production build a trustworthy quality signal.
+8. Introduce minimal compatible unit and component test infrastructure.
+9. Add representative behavior-focused tests.
+10. Add least-privilege CI quality gates.
+11. Update setup, testing, and development workflow documentation from verified commands.
+12. Preserve existing Arabic RTL behavior, visual identity, routes, and prototype functionality.
+
+## 6. Entry Criteria
+
+- `AGENTS.md`, `docs/agents-audit.md`, `docs/requirements.md`, and `docs/roadmap.md` exist and are the controlling sources for this phase.
+- This Phase 0 plan is reviewed and approved before implementation.
+- Supabase implementation is explicitly excluded; MCP/skills are planning context only.
+- npm is supported by the committed lockfile; the exact Node/npm support versions remain an approval item for P0-M1.
+- The worktree is inspected before every milestone and unrelated user changes are preserved.
+- The current prototype limitations and Arabic RTL behavior are documented as baseline behavior.
+- ESLint, test-runner, DOM environment, component-testing, and CI choices are reviewed for the actual Next.js/React/Node matrix inside their milestone.
+- No milestone starts while its dependency or required tool decision is unresolved.
+
+## 7. Scope
+
+Phase 0 includes only:
+
+- Runtime and npm/package-manager policy.
+- Package script changes required for lint, typecheck, tests, and CI.
+- Compatible ESLint dependency/configuration setup.
+- Standalone typecheck setup and focused remediation of existing TypeScript errors.
+- Removal of `typescript.ignoreBuildErrors` after successful typecheck.
+- `next.config.mjs` quality changes for production images/build behavior.
+- Image source, fallback, `sizes`, and `alt` inspection with narrowly scoped fixes.
+- Minimal approved unit/component test tooling and representative tests.
+- GitHub Actions quality CI without deployment or external services.
+- README, development-workflow, testing-strategy, phase-progress, and completion reporting updates.
+- Verification of user-visible Arabic RTL behavior proportional to touched files.
+
+## 8. Explicit Non-Goals
+
+Phase 0 shall not:
+
+- Add Supabase application dependencies for future work.
+- Configure Supabase browser or server clients.
+- Execute MCP database changes, SQL, migrations, advisors against project data, or resource mutations.
+- Create database schemas, migrations, grants, indexes, functions, or RLS policies.
+- Implement Supabase Auth or change Auth settings.
+- Replace mock login or the client-only admin password gate.
+- Move static catalog, coupon, shipping, review, currency, user, or order data to a database.
+- Rewrite the cart or checkout, implement authoritative orders, or migrate localStorage data.
+- Implement Stripe, another gateway, or manual payment workflows.
+- Create Storage buckets or upload behavior.
+- Redesign the UI, alter legal/business rules, or introduce new business features.
+- Perform broad component refactoring, generated-primitive cleanup, or unrelated formatting.
+- Add production deployment automation, monitoring, or environment secrets.
+
+## 9. Requirement and Roadmap Coverage
+
+| Requirement or Roadmap Area | Phase 0 Contribution | Completion Boundary |
+| --------------------------- | -------------------- | ------------------- |
+| Roadmap Phase 0 / P0-M1–M6 | Converts all six roadmap milestones into focused implementation and evidence steps. | Completes only the quality/repository baseline; Phase 1 remains unstarted. |
+| `NFR-MAINT-001` | Enforces strict type checking and discourages suppression/broad refactoring. | Does not create future server/module architecture. |
+| `NFR-PERF-001` | Re-enables responsive optimized images and validates current sources/fallbacks. | Does not prove later database-query or production performance targets. |
+| `NFR-RTL-001` | Requires preservation checks for `lang="ar"`, `dir="rtl"`, and touched critical UI. | Does not complete full Gate C device/accessibility QA. |
+| `TEST-001` / `TEST-002` | Establishes minimal unit/component infrastructure and representative tests. | Does not provide full future business, auth, database, RLS, E2E, or payment coverage. |
+| `TEST-010` | Adds local scripts and CI for lint/typecheck/test/build. | Only suites that exist in Phase 0 run; later suites expand CI. |
+| `TEST-011` | Removes ignored type errors and production image bypass, then requires a passing build. | Does not prove production readiness beyond this quality subset. |
+| `DOC-001` | Documents approved runtime/npm and real setup/commands. | Environment/backend documentation waits for implementation. |
+| `DOC-002` / `DOC-003` | Creates development/testing docs only when their content is real and updates phase status from evidence. | No empty architecture/database/API/payment/deployment documents. |
+| `OPS-003` | Introduces repository quality CI and corrects unsupported deployment claims. | No deployment/promotion automation or Vercel policy is implemented. |
+| Gate A `AC-A-001`, `AC-A-005`, quality portion of `AC-A-006` | Supplies lint/typecheck/build/image/CI/test and documentation evidence. | Supabase, migrations, RLS, Storage, and final credential-removal criteria remain later-phase work. |
+| Security baseline | Reviews dependencies, CI permissions, secrets, lockfile, and validation integrity. | Does not claim secure Auth, authorization, data isolation, or payment security. |
+
+Phase 0 enables later requirements but does not satisfy backend, Supabase, Auth, authorization, persistence, commerce, order, inventory, or payment requirements.
+
+## 10. Milestone Overview
+
+| Milestone | Name | Primary Outcome | Depends On | Suggested Change Type |
+| --------- | ---- | --------------- | ---------- | --------------------- |
+| P0-M1 | Runtime and Package Manager Baseline | Approved Node/npm contract and reproducible `npm ci` | Approved Phase 0 plan | Focused tooling/documentation change |
+| P0-M2 | ESLint and TypeScript Foundation | Working lint/typecheck, fixed current errors, suppression removed | P0-M1 | Three focused subchanges/commits |
+| P0-M3 | Image and Production Build Foundation | Optimized local images, valid fallback, trustworthy build | P0-M2 | Focused config/asset-reference fix |
+| P0-M4 | Test Framework Foundation | Compatible minimal unit/component tests and scripts | P0-M1; P0-M2 tooling stable | Focused development-dependency/test change |
+| P0-M5 | CI Quality Gate Foundation | PR/`main` install/lint/typecheck/test/build checks | P0-M2–P0-M4 | Focused CI workflow change |
+| P0-M6 | Documentation Foundation | Accurate README/workflow/testing documentation | Verified outputs of P0-M1–P0-M5 | Focused documentation change |
+
+## 11. P0-M1 — Runtime and Package Manager Baseline
+
+### Goal
+
+Establish npm as the supported package manager, approve compatible Node.js/npm versions, and demonstrate a reproducible clean dependency installation from the committed lockfile without unrelated dependency updates.
+
+### Current Evidence
+
+- `package-lock.json` is committed at lockfile version 3 and has the same package name/version and top-level dependency specifications as `package.json`.
+- No pnpm/Yarn lockfile was found, but README presents npm, Yarn, and pnpm as equivalent choices.
+- No supported Node/npm version, `.nvmrc`, `.node-version`, `engines`, or `packageManager` metadata exists.
+- The planning machine reports Node `v24.18.0` and npm `11.17.0`; compatibility/support shall be approved rather than inferred from this observation.
+- The package name is still `my-project`, which does not identify Sham.
+
+### Scope
+
+- Approve one supported Node.js version or compatible range and the npm version/package-manager contract.
+- Confirm npm from the committed lockfile and make documentation consistent.
+- Choose `.nvmrc`, `.node-version`, or both based on contributor/deployment tooling needs.
+- Add `packageManager` and/or `engines` only after selected versions are verified with Next.js 16.2.0 and the repository dependencies.
+- Verify `npm ci` in a clean/disposable checkout and review the worktree for lockfile churn.
+- Decide whether renaming `my-project` is included; propose `sham-e-commerce` or another approved npm-safe private package name without changing it silently.
+- Document development prerequisites and unsupported package-manager behavior.
+
+### Expected Files
+
+Provisional until implementation inspection confirms the approved version mechanism:
+
+- Modified: `package.json`, `package-lock.json` only if approved metadata/name requires a synchronized lockfile update, `README.md`.
+- Added: `.nvmrc` and/or `.node-version`; possibly `docs/development-workflow.md` if useful content is ready at this milestone.
+- Not expected: application code, Supabase files, CI workflow, test configuration, or `next.config.mjs`.
+
+### Implementation Steps
+
+1. Review official Next.js 16 and selected tooling runtime support at implementation time.
+2. Compare the repository's dependency compatibility with a current supported Node LTS; do not promote the observed Node 24/npm 11 versions automatically.
+3. Record the approved Node and npm versions and the reason for choosing `.nvmrc`, `.node-version`, `engines`, and/or `packageManager`.
+4. Update npm metadata atomically; if package name changes, update both manifest and lockfile root metadata only.
+5. Test `npm ci` from a clean/disposable checkout using the approved versions.
+6. Confirm no dependency range or resolved version changed unintentionally.
+7. Update prerequisites and npm-only setup instructions with commands actually verified.
+
+### Verification Commands
+
+Commands are planned validation targets and become authoritative only after runtime decisions are implemented:
+
+```bash
+node --version
+npm --version
+npm ci
+git status --short
+git diff -- package.json package-lock.json .nvmrc .node-version README.md docs/development-workflow.md
+git diff --check
+```
+
+Run `npm ci` only in the approved implementation task; do not run `npm update` or use another package manager to regenerate the lockfile.
+
+### Acceptance Criteria
+
+- A supported Node.js and npm/package-manager contract is explicit and internally consistent.
+- npm is the sole documented package manager because its lockfile is committed.
+- `npm ci` succeeds from a clean checkout using the approved runtime.
+- Repeating `npm ci` produces no tracked-file or lockfile changes.
+- Manifest/lockfile metadata remains synchronized.
+- No dependency is upgraded, added, or removed except an independently approved requirement.
+- Project naming is either approved and changed coherently or left unchanged with a recorded decision.
+- Prerequisite documentation contains only verified commands.
+
+### Explicit Non-Goals
+
+- Adding lint, test, Supabase, or application dependencies.
+- Running `npm update`, replacing the lockfile, or adopting pnpm/Yarn.
+- Changing application behavior, CI, build/image settings, or deployment configuration.
+- Selecting future Supabase CLI/runtime requirements.
+
+### Risks
+
+- The observed local runtime may not match an approved LTS or deployment runtime.
+- Updating package metadata can cause unnecessary lockfile churn if performed with the wrong npm version.
+- Supporting multiple runtime-version files can create drift unless one source of truth is declared.
+- Renaming the package may be mixed with unrelated dependency changes.
+
+### Rollback Strategy
+
+Keep runtime declarations and package-name metadata in a focused change. Revert those files together if the selected runtime is incompatible. Restore the last committed manifest/lockfile pair rather than regenerating dependencies or running update commands. Preserve all application behavior.
+
+### Completion Report Requirements
+
+Report the approved Node/npm versions, version files/metadata selected, exact clean-install command and exit code, whether the lockfile changed and why, before/after package name, changed files, warnings, diff-check result, and confirmation that no dependency/Supabase/application work occurred.
+
+## 12. P0-M2 — ESLint and TypeScript Foundation
+
+### Goal
+
+Provide a current compatible ESLint configuration, deterministic `lint` and strict `typecheck` scripts, focused remediation of existing errors, and removal of TypeScript build suppression without changing runtime behavior.
+
+### Current Evidence
+
+- `package.json` defines `lint: eslint .`, but no ESLint dependency, local executable, or configuration is present.
+- Next.js is `16.2.0`, React is `^19`, TypeScript is `5.7.3`, and `strict: true`/`noEmit: true` are active.
+- `next.config.mjs` sets `typescript.ignoreBuildErrors: true`.
+- A read-only local diagnostic using `tsc --noEmit --incremental false --pretty false` exited `2` with four errors:
+  - `app/cart/page.tsx:24`
+  - `app/checkout/page.tsx:152`
+  - `app/profile/page.tsx:199`
+  - `app/wishlist/page.tsx:22`
+- All four are `TS2322`: callers pass `icon`, `title`, and `description` to `Empty`, while `components/ui/empty.tsx` accepts ordinary `div` props and exposes composition primitives separately.
+- No `@ts-ignore` or `@ts-nocheck` was found in the inspected application paths.
+
+### Scope
+
+- Inspect current official Next.js 16 and ESLint compatibility/setup guidance before selecting packages/configuration.
+- Add pinned/lockfile-managed development dependencies and an `eslint.config.*` appropriate for this repository.
+- Make `npm run lint` deterministic on a clean checkout and define intentional ignores without hiding source problems.
+- Add `typecheck: tsc --noEmit` or the repository-appropriate equivalent.
+- Establish a clean baseline error count, categorize errors, and remediate in the smallest behavior-preserving changes.
+- Resolve the current `Empty` contract/caller mismatch consistently rather than suppressing it.
+- Remove `typescript.ignoreBuildErrors` only after standalone typecheck passes.
+- Keep lint configuration, type-error remediation, and suppression removal separately reviewable.
+
+### Expected Files
+
+Provisional:
+
+- Modified: `package.json`, `package-lock.json`, `next.config.mjs`.
+- Added: `eslint.config.mjs` or the approved equivalent.
+- Potentially modified for existing errors: `components/ui/empty.tsx` and/or `app/cart/page.tsx`, `app/checkout/page.tsx`, `app/profile/page.tsx`, `app/wishlist/page.tsx`.
+- Documentation updates are finalized in P0-M6, although a narrowly required command note may accompany tooling.
+
+### Implementation Steps
+
+P0-M2 should be split even though the current diagnostic shows only four errors, because configuration/dependencies, behavior fixes, and removal of the safety bypass have different rollback and review boundaries:
+
+1. **P0-M2A — Tooling:** confirm current official compatibility, add ESLint dependencies/config, add `typecheck`, and make lint/typecheck execute deterministically.
+2. Record the exact lint/typecheck baseline without modifying rules merely to obtain a passing result.
+3. **P0-M2B — Type Error Remediation:** resolve the four known `Empty` errors using the existing component composition contract or an explicitly reviewed compatible API; re-run diagnostics to detect any runtime/version-dependent errors.
+4. Fix further errors by coherent category in separate commits if the approved runtime/tooling exposes them.
+5. Review every type change for user-visible regressions and prohibit `@ts-ignore`, `@ts-nocheck`, broad `any`, or weakened strictness.
+6. **P0-M2C — Remove Build Suppression:** delete `typescript.ignoreBuildErrors` only after lint/typecheck pass.
+7. Run production build and confirm its failure semantics now include TypeScript.
+
+### Verification Commands
+
+`typecheck` is a planned script until P0-M2A creates it:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+git diff -- package.json package-lock.json eslint.config.mjs next.config.mjs app components
+git diff --check
+```
+
+For diagnosis during implementation, use the installed script rather than an unpinned global executable. Record warning counts as well as exit codes.
+
+### Acceptance Criteria
+
+- ESLint packages/configuration are compatible with the approved Node, Next.js 16.2.0, React 19, and TypeScript setup.
+- `npm run lint` succeeds from a clean install with a deterministic exit code.
+- `npm run typecheck` exists, uses strict TypeScript without emission, and succeeds.
+- All current TypeScript errors are fixed at source; the four known `Empty` call sites are covered by review/testing.
+- `typescript.ignoreBuildErrors` is absent.
+- `npm run build` succeeds and no longer ignores type errors.
+- No new suppression, broad `any`, disabled rule, relaxed strictness, or unrelated refactor is used as a shortcut.
+- User-visible Arabic RTL behavior remains unchanged.
+
+### Explicit Non-Goals
+
+- Test framework/CI setup, image configuration, global formatting, Prettier adoption, or broad component modernization.
+- Replacing mock auth/admin, changing business logic, or fixing unrelated prototype limitations.
+- Adding Supabase packages or invoking MCP resources.
+
+### Risks
+
+- Current Next.js/ESLint integration may differ from older conventions; stale guidance could create an invalid setup.
+- The approved runtime or lint rules may reveal more than the four currently observed type errors.
+- Changing `Empty` centrally could unintentionally alter four routes; changing all callers could duplicate composition.
+- Generated shadcn-style files may have formatting/rule differences that invite unnecessary churn.
+- A passing build may conceal UI regressions unless representative routes are reviewed.
+
+### Rollback Strategy
+
+Keep P0-M2A, M2B, and M2C separate. Revert incompatible lint tooling without discarding reviewed type fixes. Revert a problematic component/caller fix independently and repair it forward. Never recover by restoring `ignoreBuildErrors`, weakening `strict`, deleting required lint checks, or adding suppression directives.
+
+### Completion Report Requirements
+
+Report selected ESLint packages/config and official compatibility source, scripts added, initial/final error and warning counts, every remediated file/category, confirmation that suppression is absent, exact lint/typecheck/build commands and exit codes, behavior checks, lockfile reason, changed files, and remaining risks.
+
+## 13. P0-M3 — Image and Production Build Foundation
+
+### Goal
+
+Enable Next.js production image optimization, eliminate invalid tracked image references, and verify meaningful responsive image behavior without redesigning the Arabic storefront.
+
+### Current Evidence
+
+- `next.config.mjs` globally sets `images.unoptimized: true`.
+- The inspected application uses `next/image`; literal/data image sources resolve under `public/images/` except `/images/placeholder.jpg`.
+- `components/product/product-gallery.tsx` uses `/images/placeholder.jpg` when its image array is empty, but the repository tracks `public/placeholder.jpg` instead.
+- No application remote image source or `remotePatterns` configuration was found.
+- Inspected `Image` instances provide literal/data-derived `alt` text and `sizes`; correctness and layout behavior still require review.
+- The README contains an external HTML `<img>` URL, but that documentation image is not a Next.js application image source.
+
+### Scope
+
+- Inventory every `next/image` usage and every literal/dynamic source producer in `app/`, `components/`, and relevant `lib/` data.
+- Verify local file existence, case, fallback behavior, `fill` container positioning, responsive `sizes`, meaningful `alt`, and intentional `priority` use.
+- Fix the gallery fallback by referencing the tracked asset or adding one approved asset at the intended path; avoid duplicate placeholder sprawl.
+- Remove global `images.unoptimized: true` after sources are compatible.
+- Add `remotePatterns` only if an approved application host is actually introduced and narrowly scoped; current evidence requires none.
+- Run build after P0-M2 and perform representative route/viewport checks while preserving visual identity and RTL.
+
+### Expected Files
+
+Provisional:
+
+- Modified: `next.config.mjs`, likely `components/product/product-gallery.tsx`.
+- Potentially modified only if inspection proves an issue: specific current `next/image` call sites.
+- Potentially added/reused asset: prefer reusing `public/placeholder.jpg`; add no asset without review.
+- Not expected: remote host configuration, upload code, Supabase Storage files, or broad CSS/layout changes.
+
+### Implementation Steps
+
+1. Generate a source-to-file inventory for literal paths and trace dynamic paths through `lib/data.ts` and cart/order models.
+2. Exercise the empty-gallery fallback and choose one canonical placeholder path.
+3. Review `sizes`, `alt`, aspect/container, `priority`, and responsive layout for each distinct usage pattern rather than editing every instance mechanically.
+4. Confirm there are no required remote application hosts; if one appears, obtain explicit host approval and add the narrowest `remotePatterns` entry.
+5. Remove the global `unoptimized` setting.
+6. Run the now-trustworthy production build.
+7. Check home, categories, product detail including fallback, cart, checkout, tracking, about, and admin image views at representative mobile/desktop RTL layouts.
+
+### Verification Commands
+
+```bash
+rg -n "from 'next/image'|<Image|src=|alt=|sizes=" app components lib
+npm run typecheck
+npm run build
+git diff -- next.config.mjs components app public
+git diff --check
+```
+
+Runtime/visual checks shall be recorded with named routes, viewports, and fallback conditions. `npm run typecheck` is valid only after P0-M2 creates it.
+
+### Acceptance Criteria
+
+- Production image optimization is enabled; global `images.unoptimized` is absent.
+- Every inspected tracked local image reference exists, including the empty gallery fallback.
+- Remote image configuration is absent unless an actually used, approved host requires a minimal pattern.
+- Representative image layouts have appropriate `sizes`, meaningful `alt`, and no observed Arabic RTL regression.
+- `npm run typecheck` and `npm run build` pass without TypeScript suppression.
+- No unrelated UI redesign, Storage integration, asset migration, or broad CSS change is included.
+
+### Explicit Non-Goals
+
+- Supabase Storage, uploads, image processing pipeline, CDN selection, product-media database records, or remote provider migration.
+- Performance-budget definition, full Lighthouse program, SEO overhaul, or visual redesign.
+- Cleaning the unused stylesheet/theme library unless a concrete Phase 0 blocker is proven.
+
+### Risks
+
+- A dynamic path may escape literal-path checks.
+- Optimization can expose incorrect sizing/container assumptions or alter perceived rendering.
+- Adding broad remote patterns would expand the allowed source surface unnecessarily.
+- Fixing layout symptoms could grow into unrelated UI refactoring.
+
+### Rollback Strategy
+
+Keep fallback/source fixes and configuration removal focused. If an approved host cannot be optimized, revert only that host-specific path or temporarily keep that method unavailable while recording the blocker; do not restore global `images.unoptimized: true`. Revert unrelated visual changes and preserve the last valid local asset path.
+
+### Completion Report Requirements
+
+Report the image inventory method, missing references found/fixed, canonical fallback, remote hosts/patterns (normally none), routes/viewports tested, typecheck/build commands and results, warnings, before/after config, changed files, and confirmation that no Storage/Supabase/design work occurred.
+
+## 14. P0-M4 — Test Framework Foundation
+
+### Goal
+
+Select a current compatible unit/component testing stack and establish deterministic representative behavior tests without Supabase, E2E scope, or production-backend claims.
+
+### Current Evidence
+
+- No test dependency, runner, configuration, setup file, script, test directory, or test file exists.
+- The stack is Next.js `16.2.0`, React `^19`, TypeScript `5.7.3`, App Router, Tailwind 4, and shadcn/Radix-style components.
+- Pure candidates include currency conversion/formatting in `lib/currency.ts` and coupon/shipping/order-total helpers in `lib/data.ts`.
+- Cart quantity behavior is embedded in `StoreProvider` and coupled to browser persistence; testing it may require a small harness but shall not justify a broad refactor.
+- Accessible interactive candidates exist in the product gallery and shared UI primitives; selection shall favor stable behavior over snapshots.
+
+### Scope
+
+- Compare current compatible releases and official guidance for Vitest, React Testing Library, jsdom, and User Event against the approved Node/Next/React versions.
+- Record the decision and pin dependencies through npm/lockfile.
+- Configure TypeScript/alias resolution, DOM setup, cleanup, and deterministic scripts only as justified.
+- Add `test`, `test:watch`, and/or `test:unit` with a documented distinction; avoid redundant aliases.
+- Add at least one pure unit test and, when feasible, one component behavior/accessibility test.
+- Prefer stable helper boundaries; do not test mock authentication as real behavior.
+- Keep Playwright/E2E out of this milestone unless separately approved.
+
+### Expected Files
+
+Provisional:
+
+- Modified: `package.json`, `package-lock.json`.
+- Added: `vitest.config.ts` or approved equivalent, a test setup file, and narrowly organized test files under `tests/` or colocated according to the approved convention.
+- Potentially modified: one source file only if a tiny behavior-preserving extraction is required and separately reviewed.
+- Not expected: Playwright config, browser binaries, Supabase fixtures, CI workflow, application backend code, or broad test directory scaffolding.
+
+### Implementation Steps
+
+1. Compare current versions, Node requirements, ESM/Next alias behavior, React 19 support, jsdom needs, and maintenance status using primary documentation.
+2. Record why the selected tools fit this repository and why rejected alternatives were not chosen.
+3. Add the minimal development dependencies and review lockfile changes for only expected packages.
+4. Configure deterministic test discovery, aliases, DOM setup, cleanup, and clear exit behavior.
+5. Add a pure unit test for stable currency/coupon/shipping behavior, including boundaries rather than snapshots.
+6. Add one component interaction/accessibility test where feasible, such as labeled product-gallery navigation or another small stable interactive control.
+7. If cart quantity is selected, use a minimal provider harness and assert behavior; do not normalize localStorage/mock commerce as production architecture.
+8. Run tests repeatedly and include a controlled proof that a broken assertion causes non-zero exit.
+
+### Verification Commands
+
+Exact scripts depend on the approved configuration:
+
+```bash
+npm run test
+npm run test:unit
+npm run typecheck
+npm run lint
+git diff -- package.json package-lock.json vitest.config.ts tests
+git diff --check
+```
+
+Only list `test:unit` as executed if that script is actually created. Watch mode is not a CI validation command.
+
+### Acceptance Criteria
+
+- The selected test stack is demonstrably compatible with the approved runtime, Next.js 16.2.0, React 19, and TypeScript setup.
+- Tests run deterministically with a non-zero exit on failure and no network/Supabase requirement.
+- At least one pure unit test covers meaningful boundary behavior.
+- At least one component behavior test exists when feasible and asserts interaction/accessibility rather than only a snapshot.
+- Scripts and discovery conventions are documented and non-duplicative.
+- Mock authentication is not tested or described as production identity behavior.
+- No application redesign, backend integration, or broad refactor is introduced.
+
+### Explicit Non-Goals
+
+- Playwright/E2E unless separately approved, complete coverage, coverage-percentage targets, visual regression service, Supabase/database tests, auth/payment tests, or snapshot-heavy suites.
+- Rewriting Store Context, cart, currency, or data architecture merely to make testing easier.
+- Adding CI; that belongs to P0-M5.
+
+### Risks
+
+- A test runner version may not support the approved Node/React/ESM matrix.
+- jsdom/component tests can hide browser differences or become coupled to generated primitives.
+- Testing localStorage-heavy behavior may encourage treating prototype persistence as target architecture.
+- Dependency installation can create large or unexpected lockfile churn.
+- Over-abstracting for tests can become an unapproved refactor.
+
+### Rollback Strategy
+
+Keep test dependencies/configuration and representative tests in one focused change, with any source extraction separately reviewable. Revert the test-tool change if incompatible without altering application behavior. Do not remove assertions, mark tests skipped, or weaken behavior merely to pass.
+
+### Completion Report Requirements
+
+Report options compared, compatibility sources, selected versions and rationale, scripts/configuration, test files and behaviors, exact commands/exit codes/test counts, controlled failure result, lockfile review, warnings, changed files, deferred E2E decision, and confirmation that no Supabase or production behavior was tested.
+
+## 15. P0-M5 — CI Quality Gate Foundation
+
+### Goal
+
+Add a least-privilege GitHub Actions workflow that reproducibly installs and runs lint, strict typecheck, tests, and production build on pull requests and approved `main` pushes without secrets, deployment, or Supabase access.
+
+### Current Evidence
+
+- No `.github/` directory or workflow was found.
+- README claims every merge to `main` deploys automatically, but repository-local deployment controls are absent.
+- P0-M1 has not yet approved a runtime; P0-M2/P0-M4 scripts do not currently exist or pass.
+- No Supabase application integration or CI environment variables are required for Phase 0.
+
+### Scope
+
+- Create one focused quality workflow for pull requests and pushes to the approved main branch.
+- Use the exact Node/npm contract from P0-M1 and npm caching keyed by the committed lockfile.
+- Run checkout, setup-node, `npm ci`, lint, typecheck, test, and build in an understandable fail-fast order.
+- Set least-privilege workflow permissions and cancel superseded runs safely by branch/PR concurrency group.
+- Require no production secret, deployment token, Supabase connection, SQL, or database resource.
+- Define clear job/check names suitable for later branch-protection configuration by the repository owner.
+- Validate both passing behavior and a controlled failing required check in a test branch/PR.
+
+### Expected Files
+
+Provisional:
+
+- Added: `.github/workflows/ci.yml` or an approved equivalent name.
+- Potentially modified: `README.md` or `docs/development-workflow.md` only for verified CI usage; final consolidation occurs in P0-M6.
+- Not expected: package/lockfile changes, deployment workflows, environment files, Supabase files, or application code.
+
+### Implementation Steps
+
+1. Confirm the approved trigger policy: pull requests plus pushes to `main`, subject to owner approval in Section 27.
+2. Pin maintained action major versions after current official review.
+3. Set minimal `contents: read` permissions unless another permission is explicitly justified.
+4. Configure concurrency to cancel superseded runs without conflating unrelated branches.
+5. Configure setup-node with the exact P0-M1 version and npm cache using `package-lock.json`.
+6. Add `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`; do not use continue-on-error for mandatory checks.
+7. Confirm no secret, Supabase URL/token, database, deployment, or production environment access exists.
+8. Demonstrate a green run and a controlled failing run that blocks the required check.
+9. Coordinate branch-protection/required-check changes with the user; do not infer authorization to change repository settings.
+
+### Verification Commands
+
+Local parity commands become valid after prior milestones:
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+git diff -- .github/workflows/ci.yml README.md docs/development-workflow.md
+git diff --check
+```
+
+CI verification additionally records workflow URL/run ID, trigger, commit, job results, and controlled failure evidence.
+
+### Acceptance Criteria
+
+- Workflow runs on pull requests and approved `main` pushes.
+- It uses the P0-M1 Node version, npm cache, and `npm ci`.
+- Any install, lint, typecheck, test, or build failure fails CI; no mandatory step is ignored or continued.
+- Permissions are least privilege and concurrency cancellation is intentional.
+- No repository/environment secret is required.
+- Workflow does not deploy, access Supabase, execute SQL, or modify any database/resource.
+- A passing run and controlled failing run are reviewed.
+- Required-check/branch-protection ownership remains with the user unless separately authorized.
+
+### Explicit Non-Goals
+
+- Vercel deployment, preview/production promotion, release artifacts, Supabase/database jobs, migrations, E2E browsers, coverage services, or branch-protection mutations.
+- Matrix expansion across multiple Node versions unless explicitly approved.
+- Hiding platform differences by skipping Windows-sensitive failures without analysis.
+
+### Risks
+
+- CI runtime drift from P0-M1 can create local/CI disagreement.
+- Incorrect cache keys or implicit npm versions can mask reproducibility issues.
+- Windows-local behavior may differ from the Linux runner.
+- Broad action permissions or third-party actions expand supply-chain risk.
+- The existing README deployment claim could be mistaken for a workflow capability.
+
+### Rollback Strategy
+
+Keep the CI workflow independent so it can be reverted without touching application/tool configuration. Correct an incompatible action or trigger in a focused follow-up. Never recover by removing a required check, using `continue-on-error`, skipping tests/build, adding secrets, or introducing deployment/Supabase access.
+
+### Completion Report Requirements
+
+Report workflow path, triggers, runner/Node/npm/cache setup, permissions, concurrency, exact steps, green and controlled-failure run references, required-check ownership, warnings/platform differences, changed files, and explicit confirmation of no secrets, deployment, or Supabase/database access.
+
+## 16. P0-M6 — Documentation Foundation
+
+### Goal
+
+Publish accurate project identity, prototype limitations, prerequisites, verified development/quality commands, CI behavior, and future Supabase-tooling context without speculative backend documentation.
+
+### Current Evidence
+
+- README is a generic v0 bootstrap document, lists npm/Yarn/pnpm, and makes an unverified automatic-deployment claim.
+- `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist.
+- `AGENTS.md`, audit, requirements, roadmap, and this phase plan already distinguish the current prototype from planned target behavior.
+- Supabase MCP is connected and two skills are installed, but no Next.js Supabase application integration exists.
+
+### Scope
+
+- Update README with Sham identity, Arabic RTL prototype status, npm-only prerequisites/install/development, verified quality commands, CI description, and known limitations.
+- Create `docs/development-workflow.md` when P0-M1/M2/M5 contracts are stable.
+- Create `docs/testing-strategy.md` when P0-M4 tools, scripts, conventions, and current coverage are real.
+- State that Supabase MCP is available for later approved phases and application integration begins in Phase 1.
+- Reference the general Supabase and PostgreSQL best-practices skills and their future trigger conditions.
+- Correct or qualify unsupported deployment claims.
+- Update roadmap/phase status only from completion evidence and only in the authorized completion change.
+
+### Expected Files
+
+Provisional:
+
+- Modified: `README.md`, `docs/roadmap.md` only when phase status evidence authorizes it, and this phase file for status/evidence.
+- Added: `docs/development-workflow.md`, `docs/testing-strategy.md`.
+- Not expected: architecture, database, security-model, API, payment, deployment, or admin-guide documents without implemented content.
+
+### Implementation Steps
+
+1. Collect final P0-M1–P0-M5 commands, versions, scripts, workflow names, results, and known limitations.
+2. Rewrite README around the actual Sham repository and npm workflow while preserving useful v0 provenance/link context where approved.
+3. Document setup and day-to-day branch/review/validation flow in `docs/development-workflow.md`.
+4. Document the chosen test stack, commands, locations, representative coverage, exclusions, and incremental future expansion in `docs/testing-strategy.md`.
+5. Clearly label static data, localStorage, mock auth/admin, UI-only checkout/payment, missing Supabase application integration, and absence of production readiness.
+6. Document MCP/skill availability without presenting them as runtime application functionality.
+7. Cross-check every command against `package.json` and clean-checkout/CI evidence.
+8. Update phase/roadmap status only after exit-gate review; link stable evidence rather than asserting completion.
+
+### Verification Commands
+
+Use only commands that exist after prior milestones:
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+git diff -- README.md docs/development-workflow.md docs/testing-strategy.md docs/roadmap.md docs/phases/phase-00-quality-baseline.md
+git diff --check
+```
+
+Perform a clean-checkout documentation walkthrough and verify every link, path, command, and current-versus-planned claim.
+
+### Acceptance Criteria
+
+- README identifies Sham and accurately labels the Arabic RTL application as a prototype.
+- Supported Node/npm versions, `npm ci`, development, lint, typecheck, test, build, and CI commands match the repository and verified evidence.
+- Development and testing documents contain actionable maintained content, not aspirational placeholders.
+- Known static/local/mock/UI-only limitations are explicit.
+- Supabase MCP and skills are documented as agent tooling; Phase 1 remains the earliest application integration phase.
+- Unsupported automatic-deployment claims are removed or qualified from evidence.
+- No speculative API/database/Auth/payment behavior is documented as implemented.
+- Phase/roadmap status is changed only if all exit criteria are evidenced.
+
+### Explicit Non-Goals
+
+- Creating empty `docs/architecture.md`, `docs/database.md`, `docs/security-model.md`, `docs/api.md`, `docs/payments.md`, `docs/deployment.md`, or `docs/admin-guide.md`.
+- Writing production setup for unimplemented Supabase, Auth, payment, deployment, monitoring, or database behavior.
+- Changing requirements or business decisions.
+
+### Risks
+
+- Documentation may overstate CI, deployment, Supabase, auth, or payment readiness.
+- Commands may drift if documentation is written before preceding milestones settle.
+- Duplicating instructions across README/workflow/testing docs can create inconsistent sources.
+- Marking Phase 0 complete from prose rather than evidence can unlock Phase 1 prematurely.
+
+### Rollback Strategy
+
+Keep documentation changes focused and source-linked. Revert inaccurate claims without reverting valid implementation. If a command/tool decision changes, update all affected documentation in the same correction. Never preserve a misleading capability claim for convenience.
+
+### Completion Report Requirements
+
+Report documents created/updated, commands and links verified, clean-checkout walkthrough result, current limitations recorded, deployment claim disposition, Supabase MCP/skill wording, phase/roadmap status decision and evidence links, changed files, diff-check result, and confirmation that documentation does not claim future capabilities.
+
+## 17. Cross-Milestone Dependencies
+
+```mermaid
+flowchart TD
+  PLAN[Approved Phase 0 Plan] --> M1[P0-M1 Runtime and npm]
+  M1 --> M2A[P0-M2A Lint/typecheck tooling]
+  M2A --> M2B[P0-M2B Type error remediation]
+  M2B --> M2C[P0-M2C Remove build suppression]
+  M2C --> M3[P0-M3 Images and production build]
+  M2A --> M4[P0-M4 Test foundation]
+  M2C --> M5[P0-M5 CI]
+  M3 --> M5
+  M4 --> M5
+  M1 -. early verified facts .-> M6[P0-M6 Documentation]
+  M2C -. verified commands .-> M6
+  M3 -. image/build result .-> M6
+  M4 -. test commands .-> M6
+  M5 --> M6
+```
+
+- The default review sequence is P0-M1 → P0-M2 → P0-M3 → P0-M4 → P0-M5 → P0-M6.
+- P0-M3 and P0-M4 may proceed in parallel only after P0-M2A tooling is stable. P0-M3 still waits for P0-M2C before claiming the production build passes without suppression.
+- P0-M5 waits for all local commands it invokes to exist and pass; CI shall not be used to discover an unreviewed local toolchain.
+- Documentation drafting may start when facts become stable, but P0-M6 acceptance waits for final scripts, versions, workflow behavior, and command results.
+- No dependency path leads to Supabase implementation. Phase 1 planning begins only after the Phase 0 exit gate is evidenced and approved.
+
+## 18. Expected Repository Changes
+
+All paths are provisional until the implementation milestone confirms them. This plan does not authorize or create any listed implementation file.
+
+| Milestone | Files Likely Added | Files Likely Modified |
+| --------- | ------------------ | --------------------- |
+| P0-M1 | `.nvmrc` and/or `.node-version`; possibly an initial `docs/development-workflow.md` | `package.json`, `package-lock.json` only for synchronized approved metadata, `README.md` |
+| P0-M2 | `eslint.config.mjs` or approved equivalent | `package.json`, `package-lock.json`, `next.config.mjs`, and only the source/component files required to resolve verified errors |
+| P0-M3 | Normally none; an asset only if reuse is impossible and approved | `next.config.mjs`, `components/product/product-gallery.tsx`, and only image call sites proven incorrect |
+| P0-M4 | `vitest.config.*` or selected equivalent, setup file, focused `tests/` files | `package.json`, `package-lock.json`; at most a separately reviewed tiny testability extraction |
+| P0-M5 | `.github/workflows/ci.yml` or approved equivalent | Documentation only if needed to describe verified CI behavior |
+| P0-M6 | `docs/development-workflow.md`, `docs/testing-strategy.md` | `README.md`, this phase file, and `docs/roadmap.md` only when evidence authorizes status updates |
+| This planning task | `docs/phases/phase-00-quality-baseline.md` | None |
+
+Supabase configuration, `.env` files, `supabase/`, database migrations, application clients, Auth code, Storage code, RLS, payment code, and deployment workflows are not expected in Phase 0.
+
+## 19. Validation Strategy
+
+### Milestone-Level Validation
+
+Each milestone shall:
+
+1. Confirm the approved runtime and clean worktree scope before commands.
+2. Run the smallest checks relevant to its changed behavior.
+3. Run broader lint/typecheck/tests/build after those scripts exist and where the milestone can affect them.
+4. Review `git status --short`, intended file diff, lockfile changes where applicable, and `git diff --check`.
+5. Record exact command, target environment, exit code, result, warnings, test counts where available, and blockers.
+6. Never report an unavailable script or unexecuted command as passing.
+
+| Milestone | Minimum Validation Target |
+| --------- | ------------------------- |
+| P0-M1 | Approved `node --version`, `npm --version`, clean/disposable `npm ci`, manifest/lockfile diff and reproducibility |
+| P0-M2 | `npm run lint`, `npm run typecheck`, `npm run build`, no suppression directives/configuration, targeted UI review |
+| P0-M3 | Image-source inventory, fallback case, `npm run typecheck`, `npm run build`, named route/viewport image checks |
+| P0-M4 | Deterministic unit/component commands, test counts, controlled failing assertion, lint/typecheck |
+| P0-M5 | Local parity suite, green CI run, controlled failed required check, permissions/concurrency/secret review |
+| P0-M6 | Clean-checkout documentation walkthrough, command/link verification, complete diff/status review |
+
+### Phase-Level Validation Target
+
+After all implementation milestones exist, Phase 0 targets:
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+git diff --check
+```
+
+These commands are not all valid today: `typecheck` and `test` do not exist, lint lacks installed/configured tooling, and build currently ignores type errors and disables image optimization. The exit review shall verify scripts/configuration before using this list as a completion suite.
+
+### Reporting Contract
+
+For each command, report:
+
+- Exact command and working directory.
+- Runtime/tool versions and environment where relevant.
+- Exit code and passed/failed/not-run status.
+- Test file/test case counts where the runner reports them.
+- Warnings, flaky behavior, ignored paths, or platform differences.
+- Exact blocker and resulting risk when a command cannot run.
+- Worktree changes produced by the command, including unexpected generated artifacts.
+
+## 20. Security Review
+
+Phase 0 is not an Auth/backend security phase, but every milestone shall confirm:
+
+- No credential, token, `.env` value, real customer data, or production secret is introduced.
+- Dependency additions are minimal, current-compatible, lockfile-reviewed, and development-only where appropriate.
+- GitHub Actions use maintained actions, least-privilege permissions, no secrets, safe triggers, and no untrusted deployment/resource mutation.
+- The manifest and lockfile remain consistent; no install/update script silently changes unrelated dependencies.
+- Type, lint, test, and build validation is not disabled, bypassed, continued on error, or weakened for completion.
+- No tests are skipped or changed solely to hide a failure; mock authentication is never presented as security coverage.
+- Browser storage behavior is not migrated, expanded, or legitimized as production authority.
+- Supabase MCP is used only for read-only connectivity context in this plan; no project/resource/data operation occurs.
+- No SQL, migration, Auth, Storage, RLS, provider, database, production deployment, or environment configuration is added.
+- A passing build/test suite is not described as proof of secure authentication, authorization, data isolation, payment integrity, or production readiness.
+- The disclosed mock admin credential remains a documented Phase 3 blocker; Phase 0 shall not expand its use or claim it is secure.
+
+## 21. Risks and Mitigations
+
+| Risk ID | Risk | Impact | Mitigation |
+| ------- | ---- | ------ | ---------- |
+| P0-R01 | ESLint setup is incompatible with Next.js 16, React 19, the selected Node version, or flat-config expectations. | Lint cannot run reproducibly or produces misleading results. | Review current official compatibility guidance during P0-M2A; pin approved versions; prove clean-checkout execution before rule tuning. |
+| P0-R02 | The approved runtime reveals more TypeScript errors than the four observed during planning. | P0-M2 expands or suppression is removed too early. | Capture baseline first; group errors by root cause; split remediation commits; remove suppression last. |
+| P0-R03 | Previously hidden build failures appear after `ignoreBuildErrors` is removed. | Production build remains blocked. | Treat failures as evidence, fix root causes in scope, and never restore suppression as a completion shortcut. |
+| P0-R04 | An image source or future approved host is incompatible with optimization. | Broken images or pressure to restore global bypass. | Trace dynamic sources, test fallback/representative routes, narrowly configure only approved hosts, and record blockers per host. |
+| P0-R05 | Tests become tightly coupled to localStorage and mock auth/order behavior. | Prototype architecture is frozen or misrepresented as production coverage. | Prefer pure helpers and small UI behavior; label prototype tests; defer backend/auth/E2E coverage to relevant phases. |
+| P0-R06 | npm metadata/dependency work causes broad lockfile churn. | Review becomes unsafe and unrelated upgrades enter Phase 0. | Use approved npm version, `npm ci`, focused installs, and inspect top-level/resolved diffs; reject unexplained changes. |
+| P0-R07 | Dependency version drift occurs between planning and implementation. | Selected lint/test actions no longer fit the stack. | Re-check primary documentation and current releases at milestone start; record exact versions and rationale. |
+| P0-R08 | Linux CI behaves differently from Windows development. | Local pass/CI failure or path/case defects. | Use identical runtime/scripts, avoid shell-specific behavior, investigate differences, and retain case-sensitive path tests. |
+| P0-R09 | Type/image/test fixes turn into broad component refactoring. | Scope, UI behavior, and reviewability degrade. | Require a direct acceptance link for each source change; isolate refactors; preserve visual/business non-goals. |
+| P0-R10 | Supabase work enters Phase 0 because MCP and skills are available. | Phase boundary is violated and unreviewed resources may change. | Treat MCP/skills as context only; require explicit Phase 1 task and re-read skills before any future action. |
+| P0-R11 | Documentation claims Supabase, CI deployment, auth, payments, or tests are more complete than evidence. | Stakeholders may treat the prototype as production-ready. | Cross-check every claim against repository and executed results; preserve current/planned labels; remove unsupported deployment claim. |
+| P0-R12 | CI permissions/actions introduce supply-chain risk. | Workflow can access more repository capability than necessary. | Use maintained official actions, least permissions, no secrets, reviewed triggers, and no deployment/resource mutation. |
+| P0-R13 | Runtime-version files, `engines`, and `packageManager` disagree. | Contributors and CI use different toolchains. | Declare one authoritative version and validate every consumer; avoid committing redundant files without a stated purpose. |
+| P0-R14 | Representative tests are mistaken for comprehensive coverage. | Later security/commerce testing is deferred incorrectly. | State exact Phase 0 coverage and omissions in docs/CI; keep later `TEST-*` milestones open. |
+
+## 22. Rollback and Recovery Strategy
+
+- Use one focused branch per milestone or a tightly controlled Phase 0 branch with separate milestone commits.
+- Keep runtime metadata, lint tooling, type-error fixes, build suppression removal, image fixes, test tooling, CI, and documentation independently revertible.
+- Use no destructive Git command, dependency update, database command, or resource mutation.
+- Preserve prior runtime/user-visible behavior; every source change needs a targeted regression check.
+- Keep dependency additions and lockfile changes in the same focused commit with their configuration, and revert them together if incompatible.
+- If image optimization fails for an approved host, disable or repair that specific source and record the blocker; never globally disable optimization again.
+- Never solve type/build failure by restoring `ignoreBuildErrors`, relaxing `strict`, or adding TypeScript suppression.
+- Never solve lint/test/CI failure by removing required checks, using `continue-on-error`, skipping tests, or weakening assertions/rules without reviewed justification.
+- Correct documentation when implementation changes; do not retain a misleading claim to avoid a documentation revert.
+- Phase 0 has no database rollback because it shall not modify Supabase, SQL, migrations, Auth, Storage, RLS, project configuration, or data.
+- If an unintended Supabase/resource operation is detected, stop immediately, report the exact action and scope, preserve audit evidence, and request explicit recovery direction rather than improvising.
+
+## 23. Phase Exit Gate
+
+Phase 0 is complete only when all items below are evidenced and reviewed:
+
+- [ ] Supported Node.js and npm versions and npm-only package-manager policy are documented.
+- [ ] `package-lock.json` is committed/current and `npm ci` succeeds from a clean checkout with no unintended tracked changes.
+- [ ] `npm run lint` exists, uses compatible installed/configured tooling, and succeeds.
+- [ ] `npm run typecheck` exists, preserves strict TypeScript, and succeeds.
+- [ ] Current type errors are fixed at source without suppression or broad behavior changes.
+- [ ] `typescript.ignoreBuildErrors` is absent.
+- [ ] Production image optimization is enabled and the invalid placeholder fallback is resolved.
+- [ ] Inspected image paths, responsive behavior, and meaningful `alt` text pass representative checks.
+- [ ] `npm run test` succeeds deterministically and includes at least one meaningful pure unit test plus one component behavior test when feasible.
+- [ ] `npm run build` succeeds without ignored type errors or global image bypass.
+- [ ] CI uses `npm ci` and runs lint, typecheck, tests, and production build on approved triggers.
+- [ ] Any mandatory CI step failure fails the workflow; no secret, deployment, or Supabase access is required.
+- [ ] README, development workflow, and testing strategy match actual versions, scripts, behavior, CI, and prototype limitations.
+- [ ] Arabic `lang="ar"`, `dir="rtl"`, visual identity, responsive behavior, and affected user flows remain intact.
+- [ ] No Supabase application dependency/client, MCP write, SQL, migration, Auth, Storage, RLS, database, or data change occurred.
+- [ ] No unrelated feature, business-rule change, broad refactor, redesign, or deployment automation is included.
+- [ ] Completion evidence, diffs, warnings, risks, and milestone reports are reviewed.
+
+Passing this exit gate satisfies only the Phase 0 quality baseline. It does not complete all requirements Gate A items because Supabase clients, migrations, generated types, RLS, Storage policies, and related tests belong to later phases.
+
+## 24. Completion Evidence
+
+Before the phase status can move from `Planned`/`Not Started` to `Completed`, the completion record shall include:
+
+| Evidence | Required Detail |
+| -------- | --------------- |
+| Git references | Focused commit hashes and reviewed branch/PR reference for every milestone |
+| Changed-file inventory | Per-milestone and full-phase lists, including an explanation for every lockfile/source/config change |
+| Runtime contract | Approved Node/npm versions, version files, `engines`/`packageManager` choice, and clean install environment |
+| Package scripts | Final `dev`, `lint`, `typecheck`, `test`, `build`, and other approved script definitions |
+| Lockfile integrity | Why it changed, top-level dependency changes, unexpected churn review, and repeatable `npm ci` result |
+| ESLint evidence | Package versions, config path, relevant ignores/rules, clean-checkout lint output, warning count |
+| TypeScript evidence | Initial/final error count, remediation list, passing typecheck, proof that `ignoreBuildErrors`/suppression are absent |
+| Image evidence | Source inventory, missing fallback resolution, final Next config, routes/viewports/fallback conditions reviewed |
+| Test evidence | Selected tools/config, test files, behaviors, test count, repeated pass, controlled-failure result |
+| CI evidence | Workflow file, triggers, permissions, concurrency, Node/cache/install/check steps, green and failing run references |
+| Build evidence | Exact production-build command, exit code, warnings, runtime, and confirmation of enforced types/images |
+| Documentation | README/workflow/testing updates and successful clean-checkout walkthrough |
+| Review findings | Security/supply-chain/RTL/platform/diff findings and how each was resolved or explicitly blocked |
+| Supabase exclusion | Explicit confirmation that MCP/resource writes, SQL, migrations, Auth, Storage, RLS, clients, and data were not modified |
+
+This planning task creates none of the implementation evidence above and shall not mark the phase complete.
+
+## 25. Suggested Execution Sequence
+
+1. Review and approve this Phase 0 plan.
+2. Commit the plan separately from implementation.
+3. Create an approved Phase 0 branch.
+4. Plan P0-M1 in detail, resolve the Node/npm/version-file/package-name questions, and identify exact authorized files.
+5. Implement P0-M1 only.
+6. Verify, review, and record its command/diff evidence.
+7. Commit P0-M1 as a focused change.
+8. Repeat the plan → implement → verify → review → commit cycle for P0-M2A, P0-M2B, P0-M2C, P0-M3, P0-M4, P0-M5, and P0-M6.
+9. Run the complete Phase 0 validation suite from the approved runtime and clean installation.
+10. Review the full branch for scope, dependency/lockfile integrity, security, Arabic RTL regressions, and documentation accuracy.
+11. Merge only after mandatory CI passes and review approval is recorded.
+12. Update roadmap and phase status from repository/CI evidence, not from the plan or agent assertions.
+13. Begin Phase 1 planning only after the Phase 0 exit gate is accepted.
+
+Documentation can be drafted alongside stable milestones, but its final verification and status updates remain last.
+
+## 26. Git and Review Strategy
+
+Recommended branch for the coordinated phase:
+
+```text
+agent/p0-quality-baseline
+```
+
+One branch per milestone or P0-M2 subchange may be preferable when review/rollback independence matters, for example `chore/p0-runtime-baseline`, `chore/p0-lint-tooling`, or `test/p0-test-foundation` under the repository's approved naming policy.
+
+Suggested focused commits:
+
+```text
+chore(tooling): define Node and npm versions
+chore(lint): configure ESLint and typecheck
+fix(types): align empty-state component usage
+fix(build): remove TypeScript error suppression
+fix(images): enable optimized image delivery
+test: add unit and component test foundation
+ci: add repository quality gates
+docs: document development and test workflow
+```
+
+Review rules:
+
+- Do not perform direct feature work on `main`; create no branch until implementation is explicitly requested.
+- Stage only inspected intended paths; do not use `git add .` without reviewing status and diff.
+- Keep commits narrow and ordered by dependency; do not combine all Phase 0 work into one commit.
+- Review manifest and lockfile together and reject unrelated resolution churn.
+- Run the milestone checks before commit and mandatory CI before merge.
+- Review source/config changes for Arabic RTL and prototype behavior preservation.
+- Include documentation with the milestone when a command/contract changes; use P0-M6 for final consolidation.
+- Do not rewrite shared history, force push, discard user changes, or stage build/generated artifacts.
+- No commit or push is part of this planning task.
+
+## 27. Open Questions
+
+| ID | Phase 0 Question | Blocks |
+| -- | ---------------- | ------ |
+| P0-Q01 | Which exact supported Node.js LTS and npm versions shall be the project/CI contract? | P0-M1 and all later milestones |
+| P0-Q02 | Should `.nvmrc`, `.node-version`, or both be committed, and which metadata is authoritative if `engines`/`packageManager` are also used? | P0-M1 |
+| P0-Q03 | Should the private package name change from `my-project`; if yes, what approved npm-safe name shall be used? | P0-M1 metadata/documentation |
+| P0-Q04 | Which current ESLint configuration/packages are approved for Next.js 16.2.0 and this React/TypeScript stack? | P0-M2A |
+| P0-Q05 | Should the `Empty` mismatch be resolved by composing existing `Empty*` primitives at the four callers or by adding a reviewed convenience API to `Empty`? | P0-M2B |
+| P0-Q06 | Is Vitest the approved runner, with React Testing Library, jsdom, and User Event as the default component stack after compatibility review? | P0-M4 |
+| P0-Q07 | Should Playwright/E2E remain deferred to a later phase (recommended) or be authorized as a separate Phase 0 milestone? | P0-M4 scope |
+| P0-Q08 | Are any remote application image domains approved/required? Current evidence shows none. | P0-M3 only if a remote source is introduced |
+| P0-Q09 | Should the gallery reuse `/placeholder.jpg` (recommended from current assets) or add an approved `/images/placeholder.jpg` asset? | P0-M3 fallback |
+| P0-Q10 | Are branch protection and required-check settings managed manually by the user, and which CI job name shall be required? | P0-M5 governance |
+| P0-Q11 | Should CI run on every branch push, or only pull requests plus pushes to `main` (recommended baseline)? | P0-M5 triggers |
+| P0-Q12 | Should README retain the external v0 project link while removing or qualifying the unsupported automatic-deployment claim? | P0-M6 |
+
+No business, payment, tax, legal, or Supabase schema decision is needed for Phase 0.
+
+## 28. Phase Verification
+
+### Repository and Git Baseline
+
+- Current branch: `main`.
+- Current HEAD: `60e0375d3922e12cf71ecd82d67fed717747783d` (`docs: add phased development roadmap`).
+- Worktree before creation: clean.
+- `docs/phases/phase-00-quality-baseline.md` existed before this task: No.
+- Git commands executed: status (including detailed untracked status), branch, 15-entry log, HEAD resolution, tracked-file checks, per-file history, diff/status checks, and read-only searches.
+
+### Files and Areas Inspected
+
+- Required sources: `AGENTS.md`, `docs/agents-audit.md`, `docs/requirements.md`, `docs/roadmap.md`, `README.md`, `package.json`, `package-lock.json`, `next.config.mjs`, `tsconfig.json`, `components.json`, and `postcss.config.mjs`.
+- Implementation inventory: all paths under `app/`, `components/`, `lib/`, `hooks/`, `public/`, and `styles/`.
+- Detailed quality evidence: package scripts/lockfile roots, local tool executables, TypeScript diagnostics, `components/ui/empty.tsx`, `components/product/product-gallery.tsx`, root RTL/layout/CSS import, image usages/paths, browser storage/mock admin patterns, and absence of test/CI/runtime-version/ESLint files.
+- Skills inspected in full: `.agents/skills/supabase/SKILL.md` and `.agents/skills/supabase-postgres-best-practices/SKILL.md`; skill directory inventory was also inspected.
+
+### Tooling Observations
+
+- Supabase MCP connectivity was directly observed, not merely user-provided: `codex mcp list` showed the project-scoped `supabase` server as `enabled` with `OAuth` authentication.
+- No Supabase MCP resource/tool was invoked beyond the Codex configuration status check; no project data/resource was read or modified through MCP.
+- Observed local runtime: Node `v24.18.0`, npm `11.17.0`; these remain unapproved environment observations.
+- Read-only TypeScript diagnostic: exit code `2`, four `TS2322` errors; it ran with `--noEmit --incremental false` and produced no tracked worktree change.
+- No install, lint, test, build, CI, browser, SQL, migration, Auth, Storage, RLS, or database command was executed.
+
+### Final Task Verification
+
+- Final task-created changed-file list: `docs/phases/phase-00-quality-baseline.md` only.
+- Other application, configuration, dependency, existing documentation, skill, or Supabase files modified: None.
+- `git diff --check`: Passed with no whitespace errors; the no-index check also covered this new untracked file.
+- Supabase operations executed: None; the MCP status listing was read-only and outside application/project resource mutation.
+- Phase 0 implementation performed: None.
+- File staged, committed, or pushed: None.
