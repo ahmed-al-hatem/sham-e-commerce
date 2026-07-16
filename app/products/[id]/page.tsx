@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ChevronDown, Star, Heart, Minus, Plus, Truck, RefreshCcw, Shield, Check, ShoppingBag, Zap } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
 import { toast } from 'sonner'

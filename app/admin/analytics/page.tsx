@@ -5,7 +5,6 @@ import { BarChart2, TrendingUp, ShoppingCart, Package } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
 import { products, categories } from '@/lib/data'
 import { OrderStatus, orderStatusLabels } from '@/lib/types'
-import { cn } from '@/lib/utils'
 
 export default function AdminAnalyticsPage() {
   const { orders, formatPrice } = useStore()

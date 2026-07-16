@@ -1,6 +1,6 @@
 'use client'
 
-import { Ticket, Check, X } from 'lucide-react'
+import { Ticket, Check } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { coupons } from '@/lib/data'
 

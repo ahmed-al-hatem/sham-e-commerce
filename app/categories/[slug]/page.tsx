@@ -69,7 +69,7 @@ export default function CategoryPage() {
     return result
   }, [categoryProducts, filters, priceRange, sortBy])
 
-  const FilterContent = () => (
+  const renderFilterContent = () => (
     <div className="space-y-6">
       {/* Price Range */}
       <div>
@@ -203,7 +203,7 @@ export default function CategoryPage() {
                     <SheetTitle>الفلاتر</SheetTitle>
                     <SheetDescription className="sr-only">تصفية المنتجات</SheetDescription>
                     <div className="mt-6">
-                      <FilterContent />
+                      {renderFilterContent()}
                     </div>
                   </SheetContent>
                 </Sheet>
@@ -218,7 +218,7 @@ export default function CategoryPage() {
                     <Filter className="h-5 w-5 text-primary" />
                     <h2 className="font-semibold">الفلاتر</h2>
                   </div>
-                  <FilterContent />
+                  {renderFilterContent()}
                 </div>
               </aside>
 

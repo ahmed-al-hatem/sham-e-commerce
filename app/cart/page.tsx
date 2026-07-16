@@ -8,7 +8,14 @@ import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 import { Button } from '@/components/ui/button'
-import { Empty } from '@/components/ui/empty'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, cartTotal, formatPrice } = useStore()
@@ -20,16 +27,21 @@ export default function CartPage() {
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center py-16">
-          <Empty
-            icon={<ShoppingBag className="h-12 w-12" />}
-            title="سلة التسوق فارغة"
-            description="لم تقم بإضافة أي منتجات بعد"
-          >
-            <Link href="/categories">
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                تصفح المنتجات
-              </Button>
-            </Link>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <ShoppingBag className="h-12 w-12" />
+              </EmptyMedia>
+              <EmptyTitle>سلة التسوق فارغة</EmptyTitle>
+              <EmptyDescription>لم تقم بإضافة أي منتجات بعد</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Link href="/categories">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                  تصفح المنتجات
+                </Button>
+              </Link>
+            </EmptyContent>
           </Empty>
         </main>
         <Footer />

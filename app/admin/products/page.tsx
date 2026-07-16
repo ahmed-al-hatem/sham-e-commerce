@@ -3,14 +3,13 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Search, Plus, Edit, Star, Package, Tag } from 'lucide-react'
+import { Search, Plus, Star, Tag } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { products, categories } from '@/lib/data'
 import { useStore } from '@/lib/store-context'
-import { cn } from '@/lib/utils'
 
 export default function AdminProductsPage() {
   const { formatPrice } = useStore()

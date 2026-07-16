@@ -1,12 +1,11 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { Search, Filter, Eye, CheckCircle, Truck, Clock, AlertCircle, X } from 'lucide-react'
+import { Search, Filter, Eye, AlertCircle } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
 import { Order, OrderStatus, orderStatusLabels } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import {

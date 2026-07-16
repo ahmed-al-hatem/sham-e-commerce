@@ -1,6 +1,6 @@
 'use client'
 
-import { Store, Globe, Mail, Phone, MessageCircle, Truck, Shield } from 'lucide-react'
+import { Store, Mail, Shield } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'

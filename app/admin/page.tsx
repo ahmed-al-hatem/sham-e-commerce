@@ -14,7 +14,6 @@ import {
 } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
 import { products, categories } from '@/lib/data'
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 export default function AdminDashboard() {

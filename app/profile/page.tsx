@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { User, Package, Heart, MapPin, Star, Settings, LogOut, Plus, ChevronLeft, ShoppingBag } from 'lucide-react'
+import { Package, Heart, MapPin, Star, Settings, LogOut, Plus, ChevronLeft, ShoppingBag } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -12,7 +12,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Empty } from '@/components/ui/empty'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import {
   Dialog,
   DialogContent,
@@ -195,16 +202,21 @@ export default function ProfilePage() {
                   </div>
                   
                   {orders.length === 0 ? (
-                    <Empty
-                      icon={<ShoppingBag className="h-12 w-12" />}
-                      title="لا توجد طلبات"
-                      description="لم تقم بأي طلبات بعد"
-                    >
-                      <Link href="/categories">
-                        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                          تسوق الآن
-                        </Button>
-                      </Link>
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia>
+                          <ShoppingBag className="h-12 w-12" />
+                        </EmptyMedia>
+                        <EmptyTitle>لا توجد طلبات</EmptyTitle>
+                        <EmptyDescription>لم تقم بأي طلبات بعد</EmptyDescription>
+                      </EmptyHeader>
+                      <EmptyContent>
+                        <Link href="/categories">
+                          <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                            تسوق الآن
+                          </Button>
+                        </Link>
+                      </EmptyContent>
                     </Empty>
                   ) : (
                     <div className="space-y-4">
