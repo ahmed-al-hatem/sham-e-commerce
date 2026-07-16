@@ -4,16 +4,17 @@
 
 **Status:** In Progress
 
-**Implementation:** P0-M1 complete; P0-M2 through P0-M6 not started
+**Implementation:** P0-M1 and P0-M2 complete; P0-M3 through P0-M6 not started
 
 | Baseline Item | Value |
 | ------------- | ----- |
 | Baseline commit | `60e0375d3922e12cf71ecd82d67fed717747783d` (`docs: add phased development roadmap`) |
 | P0-M1 implementation base | `d321c1d` (`docs: add phase 0 quality baseline plan`) |
+| P0-M2 implementation base | `8d11202` (`fix(deps): upgrade Next.js security patches`) |
 | Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-P0-M1 is implemented and locally validated; its changes remain uncommitted. P0-M2 through P0-M6 remain planned work. Milestone status is verified from repository files, commit history, executed command results, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 is committed. P0-M2 is implemented and validated in a clean disposable checkout; its changes remain uncommitted. P0-M3 through P0-M6 remain planned work. Milestone status is verified from repository files, commit history, executed command results, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -37,15 +38,15 @@ The phase is limited to:
 | Package manager | npm is the sole supported package manager, evidenced by committed `package-lock.json`, `packageManager: npm@11.17.0`, and npm-only README instructions. | Preserve the npm contract in later local and CI workflows; do not introduce Yarn or pnpm lockfiles. |
 | Lockfile | `package-lock.json` is tracked at lockfile version 3; its root identity and engine metadata match `package.json`, and disposable `npm ci` produced no lockfile drift. | Continue using `npm ci`; reject unintended lockfile churn and do not run `npm update`. |
 | Node/npm versions | `.nvmrc` declares Node `24.18.0`; `engines` supports Node `24.x` with npm `11.x`; `packageManager` records the verified npm `11.17.0` CLI. | Reuse the same contract in future CI and review it before the selected LTS line reaches end of support. |
-| Package scripts | `package.json` defines `dev`, `build`, `start`, and `lint`; no `typecheck` or test script exists. | Add only scripts backed by installed/configured tools and verify every documented command. |
-| ESLint | `lint` calls `eslint .`, but no ESLint dependency, executable, or repository configuration was found. | Research the current Next.js 16/ESLint compatibility path, then add a pinned, reproducible setup. |
-| TypeScript | TypeScript `5.7.3` is declared; `strict: true` and `noEmit: true` are enabled. | Preserve strict mode and add a standalone deterministic typecheck script. |
-| Current type errors | A read-only run of local `tsc --noEmit --incremental false` exited `2` with four `TS2322` errors in cart, checkout, profile, and wishlist use of `components/ui/empty.tsx`. | Split tooling, error remediation, and suppression removal into reviewable P0-M2 subchanges. Re-run diagnostics after tool/runtime selection. |
-| Build suppression | `next.config.mjs` sets `typescript.ignoreBuildErrors: true`. | Remove only after typecheck passes; never restore it to declare completion. |
+| Package scripts | `package.json` defines `dev`, `build`, `start`, `lint`, and strict `typecheck`; no test script exists. | Keep lint/typecheck/build deterministic and add only scripts backed by approved tools. |
+| ESLint | ESLint `9.39.5` and `eslint-config-next` `16.2.10` use the official flat `core-web-vitals` plus TypeScript configuration; clean lint reports zero errors and warnings. | Preserve the enforced rule set and extend it only through reviewed evidence. |
+| TypeScript | TypeScript `5.7.3` remains strict with `noEmit`; standalone typecheck and the production build both validate types successfully. | Preserve strictness and prohibit source/config suppressions. |
+| Current type errors | The four baseline `TS2322` `Empty` caller errors were fixed through the existing compositional API; final standalone typecheck reports zero errors. | Treat future errors as blocking and fix them at source. |
+| Build suppression | `typescript.ignoreBuildErrors` is absent; Next.js `16.2.10` completes a typed production build across all 29 routes. | Never restore build-error suppression. |
 | Image optimization | `next.config.mjs` sets `images.unoptimized: true` globally. All discovered application image strings are local; `/images/placeholder.jpg` is missing while `public/placeholder.jpg` exists. | Inventory sources, repair fallback, then remove the global bypass; add no remote host without evidence. |
 | Test framework | No test dependencies, config, scripts, test directories, or test files were found. | Compare current compatible options and introduce a minimal unit/component foundation without Supabase. |
 | CI | No `.github/` workflow or repository CI configuration was found. | Add a least-privilege quality workflow after local scripts are stable. |
-| README | Identifies the Arabic RTL prototype and documents Node `24.18.0`, npm `11.x`, `npm ci`, and `npm run dev`; the broader prototype/CI documentation remains incomplete. | Preserve the verified setup and finish limitations/CI documentation in P0-M6. |
+| README | Documents Node `24.18.0`, npm `11.x`, `npm ci`, development, lint, typecheck, and build commands; the broader prototype/CI documentation remains incomplete. | Preserve the verified commands and finish limitations/CI documentation in P0-M6. |
 | Development workflow documentation | `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist. | Create them only after tools and commands are selected and verified. |
 | Existing application behavior | Arabic RTL UI is rooted at `app/layout.tsx` with `lang="ar"` and `dir="rtl"`; catalog is static, state/orders/users are browser-local, auth/admin/payment are mock or UI-only. | Preserve presentation and behavior; do not turn quality fixes into backend, auth, commerce, or redesign work. |
 
@@ -72,12 +73,12 @@ Both skills shall be re-read when a relevant Supabase milestone begins. The gene
 | ---- | ---------------- | ----------- |
 | Git | Tracked history and clean baseline on `main`; read-only commands require the per-command safe-directory override in this environment. | Diff/status/history review; focused branches/commits during later implementation. |
 | npm | Committed lockfile version 3; npm `11.x` is supported and npm `11.17.0` is the verified package manager recorded in the manifest. | Reproducible `npm ci` for local work and later CI. |
-| Next.js | `next` `16.2.0`, App Router, local Next executable present. | Production build and image behavior after quality configuration is implemented. |
-| React | React/React DOM `^19`. | Test-tool compatibility input; no framework change in Phase 0. |
-| TypeScript | `5.7.3`, local compiler present, strict configuration. | Read-only diagnostics now; standalone `typecheck` after P0-M2 tooling. |
+| Next.js | `next` `16.2.10`, App Router, typed production build verified. | Production build and image behavior; P0-M3 still owns image optimization. |
+| React | React/React DOM `19.2.7`. | Test-tool compatibility input; no framework change in P0-M2. |
+| TypeScript | `5.7.3`, strict configuration, standalone `typecheck` passing. | Blocking local and future CI validation. |
 | Tailwind CSS | Tailwind `4.2.0` through `@tailwindcss/postcss`; active CSS is `app/globals.css`. | Preserve styles/RTL; no design-system migration. |
 | shadcn/ui-style components | `components.json` selects New York style, RSC, TSX, CSS variables, Lucide, and repository aliases. | Candidate for a small component behavior test; preserve generated primitive conventions. |
-| Existing scripts | `npm run dev`, `npm run build`, `npm run start`, `npm run lint`. | `lint` is currently incomplete; build is not trustworthy while suppression remains. |
+| Existing scripts | `npm run dev`, `npm run build`, `npm run start`, `npm run lint`, `npm run typecheck`. | Lint/typecheck/build are verified; test scripts remain P0-M4 work. |
 | Existing pure helpers | `lib/currency.ts`, coupon/shipping/total helpers in `lib/data.ts`, and storage parsing helpers. | Candidates for representative unit tests after a test runner is approved. |
 
 > Phase 0 may inspect Supabase MCP connectivity and installed skills for planning context only. It shall not perform any Supabase application, database, Auth, Storage, RLS, project, or environment modification.
@@ -267,22 +268,21 @@ Report the approved Node/npm versions, version files/metadata selected, exact cl
 
 ## 12. P0-M2 — ESLint and TypeScript Foundation
 
+**Status:** Complete on 2026-07-17; changes are validated and uncommitted.
+
 ### Goal
 
 Provide a current compatible ESLint configuration, deterministic `lint` and strict `typecheck` scripts, focused remediation of existing errors, and removal of TypeScript build suppression without changing runtime behavior.
 
 ### Current Evidence
 
-- `package.json` defines `lint: eslint .`, but no ESLint dependency, local executable, or configuration is present.
-- Next.js is `16.2.0`, React is `^19`, TypeScript is `5.7.3`, and `strict: true`/`noEmit: true` are active.
-- `next.config.mjs` sets `typescript.ignoreBuildErrors: true`.
-- A read-only local diagnostic using `tsc --noEmit --incremental false --pretty false` exited `2` with four errors:
-  - `app/cart/page.tsx:24`
-  - `app/checkout/page.tsx:152`
-  - `app/profile/page.tsx:199`
-  - `app/wishlist/page.tsx:22`
-- All four are `TS2322`: callers pass `icon`, `title`, and `description` to `Empty`, while `components/ui/empty.tsx` accepts ordinary `div` props and exposes composition primitives separately.
-- No `@ts-ignore` or `@ts-nocheck` was found in the inspected application paths.
+- The clean baseline had no ESLint executable/configuration, four strict `TS2322` `Empty` errors, skipped build type validation, and the `/search` missing-Suspense prerender failure.
+- ESLint `9.39.5` and `eslint-config-next` `16.2.10` are exact development dependencies; the config package resolves compatible `typescript-eslint` `8.64.0` tooling for TypeScript `5.7.3`.
+- The official flat Next.js `core-web-vitals` and TypeScript configurations initially reported 14 errors and 23 warnings; source remediation reduced both counts to zero without rule overrides.
+- The four `Empty` callers now compose `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, and `EmptyContent`; strict typecheck reports zero errors.
+- `/search` is a Server Component shell with a lightweight Arabic Suspense fallback around the existing client search implementation. Production HTTP smoke checks returned `200` with root RTL for `/search` and `/search?q=زيت`.
+- `typescript.ignoreBuildErrors` is removed. The final build explicitly ran TypeScript and prerendered all 29 routes successfully while `images.unoptimized: true` remained untouched for P0-M3.
+- No `@ts-ignore`, `@ts-nocheck`, broad `any`, relaxed strictness, source exclusion, or lint-rule override was introduced.
 
 ### Scope
 
@@ -318,7 +318,7 @@ P0-M2 should be split even though the current diagnostic shows only four errors,
 
 ### Verification Commands
 
-`typecheck` is a planned script until P0-M2A creates it:
+The implemented verification commands are:
 
 ```bash
 npm run lint
@@ -332,7 +332,7 @@ For diagnosis during implementation, use the installed script rather than an unp
 
 ### Acceptance Criteria
 
-- ESLint packages/configuration are compatible with the approved Node, Next.js 16.2.0, React 19, and TypeScript setup.
+- ESLint packages/configuration are compatible with the approved Node, Next.js 16.2.10, React 19, and TypeScript setup.
 - `npm run lint` succeeds from a clean install with a deterministic exit code.
 - `npm run typecheck` exists, uses strict TypeScript without emission, and succeeds.
 - All current TypeScript errors are fixed at source; the four known `Empty` call sites are covered by review/testing.
@@ -1024,4 +1024,18 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Intended files: `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, and this phase record.
 - Application, ESLint, TypeScript, test, CI, image configuration, Supabase, database, Auth, Storage, and RLS changes: None.
 - Final `git diff --check`: Passed with no whitespace errors; `.nvmrc` also passed a no-index whitespace check.
+- Git staging, commit, and push: None.
+
+### P0-M2 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `8d11202` before milestone changes.
+- Clean dependency validation: disposable-checkout `npm ci` installed 499 packages from the updated lockfile and exited `0`.
+- ESLint baseline/final: missing executable initially; after configuration, 14 errors and 23 warnings were remediated to zero errors and zero warnings.
+- TypeScript baseline/final: four `TS2322` errors became zero; `npm run typecheck` exited `0` with strict/no-emit settings unchanged.
+- Build baseline/final: skipped types and failed `/search` prerender initially; final `npm run build` ran TypeScript and completed all 29 routes with exit `0`.
+- `/search` smoke checks: `/search` and `/search?q=زيت` returned HTTP `200`, contained the Arabic loading fallback, and retained root `dir="rtl"`. Interactive browser verification was unavailable because no in-app browser backend was exposed in the session.
+- Generated file: the incidental `next-env.d.ts` build change was restored and is excluded from the intended diff.
+- Audit: `npm audit` reports two moderate PostCSS advisories through Next.js; the suggested forced fix is breaking and was not applied.
+- P0-M3 image configuration, tests, CI, Supabase application/project resources, database, Auth, Storage, and RLS changes: None.
+- Final repository review: active source/config contains no TypeScript or ESLint suppression, `next-env.d.ts` has no diff, lockfile changes add only the two approved top-level lint dependencies and their transitive packages, and `git diff --check` passes.
 - Git staging, commit, and push: None.

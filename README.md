@@ -42,6 +42,14 @@ Start the development server:
 npm run dev
 ```
 
+Run the repository quality checks:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
