@@ -2,17 +2,18 @@
 
 ## 1. Phase Status
 
-**Status:** Planned
+**Status:** In Progress
 
-**Implementation:** Not Started
+**Implementation:** P0-M1 complete; P0-M2 through P0-M6 not started
 
 | Baseline Item | Value |
 | ------------- | ----- |
 | Baseline commit | `60e0375d3922e12cf71ecd82d67fed717747783d` (`docs: add phased development roadmap`) |
-| Current branch | `main` |
+| P0-M1 implementation base | `d321c1d` (`docs: add phase 0 quality baseline plan`) |
+| Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-The requirements, roadmap, and this execution plan document intended work; no Phase 0 implementation has started. Milestone status shall be verified from repository files, commit history, executed command results, and CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 is implemented and locally validated; its changes remain uncommitted. P0-M2 through P0-M6 remain planned work. Milestone status is verified from repository files, commit history, executed command results, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -33,9 +34,9 @@ The phase is limited to:
 
 | Area | Current State | Phase 0 Consequence |
 | ---- | ------------- | ------------------- |
-| Package manager | npm is evidenced by committed `package-lock.json`; README also lists Yarn and pnpm without a repository policy. | Establish npm as the supported workflow and remove ambiguous alternatives from project instructions. |
-| Lockfile | `package-lock.json` is tracked, uses lockfile version 3, and its root dependency specifications match `package.json` in the read-only comparison. | Use `npm ci`; reject unintended lockfile churn and do not run `npm update`. |
-| Node/npm versions | No `.nvmrc`, `.node-version`, `engines`, or `packageManager` contract exists. The planning machine reports Node `v24.18.0` and npm `11.17.0`, but those are observations, not approved support versions. | Select compatible supported versions before adding metadata or CI configuration. |
+| Package manager | npm is the sole supported package manager, evidenced by committed `package-lock.json`, `packageManager: npm@11.17.0`, and npm-only README instructions. | Preserve the npm contract in later local and CI workflows; do not introduce Yarn or pnpm lockfiles. |
+| Lockfile | `package-lock.json` is tracked at lockfile version 3; its root identity and engine metadata match `package.json`, and disposable `npm ci` produced no lockfile drift. | Continue using `npm ci`; reject unintended lockfile churn and do not run `npm update`. |
+| Node/npm versions | `.nvmrc` declares Node `24.18.0`; `engines` supports Node `24.x` with npm `11.x`; `packageManager` records the verified npm `11.17.0` CLI. | Reuse the same contract in future CI and review it before the selected LTS line reaches end of support. |
 | Package scripts | `package.json` defines `dev`, `build`, `start`, and `lint`; no `typecheck` or test script exists. | Add only scripts backed by installed/configured tools and verify every documented command. |
 | ESLint | `lint` calls `eslint .`, but no ESLint dependency, executable, or repository configuration was found. | Research the current Next.js 16/ESLint compatibility path, then add a pinned, reproducible setup. |
 | TypeScript | TypeScript `5.7.3` is declared; `strict: true` and `noEmit: true` are enabled. | Preserve strict mode and add a standalone deterministic typecheck script. |
@@ -44,7 +45,7 @@ The phase is limited to:
 | Image optimization | `next.config.mjs` sets `images.unoptimized: true` globally. All discovered application image strings are local; `/images/placeholder.jpg` is missing while `public/placeholder.jpg` exists. | Inventory sources, repair fallback, then remove the global bypass; add no remote host without evidence. |
 | Test framework | No test dependencies, config, scripts, test directories, or test files were found. | Compare current compatible options and introduce a minimal unit/component foundation without Supabase. |
 | CI | No `.github/` workflow or repository CI configuration was found. | Add a least-privilege quality workflow after local scripts are stable. |
-| README | Generic v0/Next.js instructions list three package managers and claim every `main` merge deploys automatically without repository-local evidence. | Document the actual Sham prototype, verified npm workflow, commands, limitations, and CI boundary. |
+| README | Identifies the Arabic RTL prototype and documents Node `24.18.0`, npm `11.x`, `npm ci`, and `npm run dev`; the broader prototype/CI documentation remains incomplete. | Preserve the verified setup and finish limitations/CI documentation in P0-M6. |
 | Development workflow documentation | `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist. | Create them only after tools and commands are selected and verified. |
 | Existing application behavior | Arabic RTL UI is rooted at `app/layout.tsx` with `lang="ar"` and `dir="rtl"`; catalog is static, state/orders/users are browser-local, auth/admin/payment are mock or UI-only. | Preserve presentation and behavior; do not turn quality fixes into backend, auth, commerce, or redesign work. |
 
@@ -70,7 +71,7 @@ Both skills shall be re-read when a relevant Supabase milestone begins. The gene
 | Tool | Current Evidence | Phase 0 Use |
 | ---- | ---------------- | ----------- |
 | Git | Tracked history and clean baseline on `main`; read-only commands require the per-command safe-directory override in this environment. | Diff/status/history review; focused branches/commits during later implementation. |
-| npm | Committed lockfile version 3; observed npm `11.17.0`; no supported version declared. | Package-manager baseline and later `npm ci` after approval. |
+| npm | Committed lockfile version 3; npm `11.x` is supported and npm `11.17.0` is the verified package manager recorded in the manifest. | Reproducible `npm ci` for local work and later CI. |
 | Next.js | `next` `16.2.0`, App Router, local Next executable present. | Production build and image behavior after quality configuration is implemented. |
 | React | React/React DOM `^19`. | Test-tool compatibility input; no framework change in Phase 0. |
 | TypeScript | `5.7.3`, local compiler present, strict configuration. | Read-only diagnostics now; standalone `typecheck` after P0-M2 tooling. |
@@ -101,7 +102,7 @@ Both skills shall be re-read when a relevant Supabase milestone begins. The gene
 - `AGENTS.md`, `docs/agents-audit.md`, `docs/requirements.md`, and `docs/roadmap.md` exist and are the controlling sources for this phase.
 - This Phase 0 plan is reviewed and approved before implementation.
 - Supabase implementation is explicitly excluded; MCP/skills are planning context only.
-- npm is supported by the committed lockfile; the exact Node/npm support versions remain an approval item for P0-M1.
+- npm is supported by the committed lockfile; P0-M1 approved Node `24.18.0`/`24.x` and npm `11.x` with npm `11.17.0` as the verified package-manager version.
 - The worktree is inspected before every milestone and unrelated user changes are preserved.
 - The current prototype limitations and Arabic RTL behavior are documented as baseline behavior.
 - ESLint, test-runner, DOM environment, component-testing, and CI choices are reviewed for the actual Next.js/React/Node matrix inside their milestone.
@@ -173,17 +174,20 @@ Phase 0 enables later requirements but does not satisfy backend, Supabase, Auth,
 
 ## 11. P0-M1 — Runtime and Package Manager Baseline
 
+**Status:** Complete on 2026-07-16; changes are validated and uncommitted.
+
 ### Goal
 
 Establish npm as the supported package manager, approve compatible Node.js/npm versions, and demonstrate a reproducible clean dependency installation from the committed lockfile without unrelated dependency updates.
 
 ### Current Evidence
 
-- `package-lock.json` is committed at lockfile version 3 and has the same package name/version and top-level dependency specifications as `package.json`.
-- No pnpm/Yarn lockfile was found, but README presents npm, Yarn, and pnpm as equivalent choices.
-- No supported Node/npm version, `.nvmrc`, `.node-version`, `engines`, or `packageManager` metadata exists.
-- The planning machine reports Node `v24.18.0` and npm `11.17.0`; compatibility/support shall be approved rather than inferred from this observation.
-- The package name is still `my-project`, which does not identify Sham.
+- npm is the sole documented package manager, supported by the committed lockfile and `packageManager: npm@11.17.0`; no pnpm or Yarn lockfile was introduced.
+- `.nvmrc` pins Node `24.18.0`, while manifest/lockfile engine metadata supports Node `24.x` and npm `11.x`.
+- The private package identity changed from generic `my-project` to npm-safe `v0-arabic-e-commerce-app` in both the manifest and lockfile root metadata.
+- A disposable clean snapshot completed `npm ci` with Node `v24.18.0` and npm `11.17.0`; the lockfile SHA-256 remained unchanged before and after installation.
+- The install reported two existing audit findings (one moderate and one high), a Recharts deprecation warning, and a pending `sharp` install-script approval warning; no dependency update or audit fix was run because those actions are outside P0-M1.
+- `npm run build` compiled successfully but failed while prerendering `/search` because the pre-existing `useSearchParams()` call is not wrapped in Suspense. P0-M1 did not modify application code, so remediation remains later-milestone work.
 
 ### Scope
 
@@ -957,13 +961,13 @@ Review rules:
 - Do not rewrite shared history, force push, discard user changes, or stage build/generated artifacts.
 - No commit or push is part of this planning task.
 
-## 27. Open Questions
+## 27. Decisions and Open Questions
 
 | ID | Phase 0 Question | Blocks |
 | -- | ---------------- | ------ |
-| P0-Q01 | Which exact supported Node.js LTS and npm versions shall be the project/CI contract? | P0-M1 and all later milestones |
-| P0-Q02 | Should `.nvmrc`, `.node-version`, or both be committed, and which metadata is authoritative if `engines`/`packageManager` are also used? | P0-M1 |
-| P0-Q03 | Should the private package name change from `my-project`; if yes, what approved npm-safe name shall be used? | P0-M1 metadata/documentation |
+| P0-Q01 | Resolved in P0-M1: Node `24.18.0` LTS is the exact baseline; Node `24.x` and npm `11.x` are supported, with npm `11.17.0` verified and recorded. | Resolved; reuse in later milestones and CI |
+| P0-Q02 | Resolved in P0-M1: `.nvmrc` is the exact local/CI selector; `engines` declares supported major lines; `packageManager` identifies the verified npm CLI. No `.node-version` is needed. | Resolved |
+| P0-Q03 | Resolved in P0-M1: the private package is named `v0-arabic-e-commerce-app`, matching the repository identity without implying npm publication. | Resolved |
 | P0-Q04 | Which current ESLint configuration/packages are approved for Next.js 16.2.0 and this React/TypeScript stack? | P0-M2A |
 | P0-Q05 | Should the `Empty` mismatch be resolved by composing existing `Empty*` primitives at the four callers or by adding a reviewed convenience API to `Empty`? | P0-M2B |
 | P0-Q06 | Is Vitest the approved runner, with React Testing Library, jsdom, and User Event as the default component stack after compatibility review? | P0-M4 |
@@ -997,7 +1001,7 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 
 - Supabase MCP connectivity was directly observed, not merely user-provided: `codex mcp list` showed the project-scoped `supabase` server as `enabled` with `OAuth` authentication.
 - No Supabase MCP resource/tool was invoked beyond the Codex configuration status check; no project data/resource was read or modified through MCP.
-- Observed local runtime: Node `v24.18.0`, npm `11.17.0`; these remain unapproved environment observations.
+- At plan creation, the observed local Node `v24.18.0` and npm `11.17.0` were unapproved environment observations; P0-M1 subsequently approved and verified that runtime contract.
 - Read-only TypeScript diagnostic: exit code `2`, four `TS2322` errors; it ran with `--noEmit --incremental false` and produced no tracked worktree change.
 - No install, lint, test, build, CI, browser, SQL, migration, Auth, Storage, RLS, or database command was executed.
 
@@ -1009,3 +1013,15 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Supabase operations executed: None; the MCP status listing was read-only and outside application/project resource mutation.
 - Phase 0 implementation performed: None.
 - File staged, committed, or pushed: None.
+
+### P0-M1 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `d321c1d` before milestone changes.
+- Runtime/package manager: Node `24.18.0` LTS, Node `24.x` engines policy, npm `11.x` policy, and verified `npm@11.17.0` package manager.
+- Clean install: disposable-snapshot `npm ci` exited `0`, installed 198 packages, and did not change the lockfile hash.
+- Manifest/lockfile consistency: package identity, version, engine metadata, and every root dependency/devDependency specification match; lockfile version remains `3`.
+- Build: `npm run build` compiled, then exited `1` on the existing `/search` Suspense requirement; no P0-M1 file caused the failure and no later-milestone fix was included.
+- Intended files: `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, and this phase record.
+- Application, ESLint, TypeScript, test, CI, image configuration, Supabase, database, Auth, Storage, and RLS changes: None.
+- Final `git diff --check`: Passed with no whitespace errors; `.nvmrc` also passed a no-index whitespace check.
+- Git staging, commit, and push: None.

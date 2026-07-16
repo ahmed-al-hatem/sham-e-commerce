@@ -1,6 +1,13 @@
-# v0-arabic-e-commerce-app
+# Sham Arabic E-commerce App
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+This is an Arabic RTL e-commerce prototype built with [Next.js](https://nextjs.org) and [v0](https://v0.app).
+
+## Development requirements
+
+- Node.js `24.18.0` (Node.js 24 LTS), declared in `.nvmrc`
+- npm `11.x`; npm `11.17.0` is the verified package-manager version recorded in `package.json`
+
+Node.js 24 LTS is the repository baseline because it is supported by Next.js 16, whose minimum is Node.js 20.9. npm is the only supported package manager because `package-lock.json` is committed. Do not use Yarn or pnpm for this repository.
 
 ## Built with v0
 
@@ -8,16 +15,31 @@ This repository is linked to a [v0](https://v0.app) project. You can continue de
 
 [Continue working on v0 →](https://v0.app/chat/projects/prj_ar0oCooNsVfeK10yuHnzUQkHfLYa)
 
-## Getting Started
+## Getting started
 
-First, run the development server:
+If you use nvm, select the declared runtime:
+
+```bash
+nvm use
+```
+
+Verify the runtime and package manager:
+
+```bash
+node --version
+npm --version
+```
+
+Install exactly the dependencies recorded in the committed lockfile:
+
+```bash
+npm ci
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
