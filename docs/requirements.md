@@ -92,34 +92,43 @@ Every item in this section is a **planned target** until implemented and verifie
 
 ## 7. Roles and Permissions
 
-The minimum MVP roles are `customer` and `admin`. Roles shall be assigned through server-controlled data; registration shall always assign the customer role and shall never accept a privileged role from the browser. Authorization shall be enforced independently in server code and RLS policies.
+The Core Commerce MVP requires only `customer` and `admin`. Additional operational roles are deferred until staffing and capability assignments are approved. Authorization shall distinguish role/capability checks from resource ownership: for example, a customer may read an order because `order.customer_id` matches the authenticated user, while an administrator may read it only when the centralized server capability map grants the required administrative capability.
 
 | ID | Priority | Requirement | Acceptance notes |
 | --- | --- | --- | --- |
-| FR-RBAC-001 | Must | The system shall support `customer` and `admin` roles for MVP. | New sign-ups receive `customer`; an auditable privileged process assigns/removes `admin`. |
-| FR-RBAC-002 | Must | Authorization shall use named capabilities, not role-name checks scattered through UI code. | A central permission map covers `products.read`, `products.create`, `products.update`, `products.archive`, `categories.manage`, `inventory.manage`, `coupons.manage`, `orders.read`, `orders.update_status`, `payments.review`, `payments.refund`, `customers.read`, `reviews.moderate`, `settings.manage`, `reports.read`, and `roles.manage`. |
-| FR-RBAC-003 | Must | Every protected page, action, handler, query, and storage operation shall enforce the required capability on the server and, where applicable, in RLS/storage policies. | Hiding a control or redirecting in a layout does not satisfy acceptance; direct unauthorized calls return safe denial. |
-| FR-RBAC-004 | Should | The permission model should permit future `owner`, `store_manager`, `catalog_manager`, `fulfillment_manager`, `support_agent`, and `finance_manager` roles without schema replacement. | Future roles can be composed from capabilities; their exact assignments remain unapproved. |
+| FR-RBAC-001 | Must | The system shall support only `customer` and `admin` as mandatory Core Commerce MVP roles. | Registration always creates a customer; the browser cannot request or promote a privileged role. |
+| FR-RBAC-002 | Must | Administrative authorization shall use a centralized, server-controlled capability map rather than scattered role-name checks. | Approved Core capabilities are selected from `products.read`, `products.create`, `products.update`, `products.archive`, `categories.manage`, `inventory.manage`, `coupons.manage`, `orders.read`, `orders.update_status`, `payments.review`, `customers.read`, `reviews.moderate`, `settings.manage`, and `reports.read`. `payments.refund` and `roles.manage` are deferred unless separately approved. |
+| FR-RBAC-003 | Must | Every protected page, action, handler, query, and storage operation shall enforce both the required capability and applicable resource ownership on the server and in RLS/storage policies. | UI hiding is only presentation; direct unauthorized calls fail safely. Customer-owned records use explicit ownership columns such as `customer_id`; administrative access requires a server capability. |
+| FR-RBAC-004 | Future | The authorization design may later compose approved capabilities into roles such as `owner`, `store_manager`, `catalog_manager`, `fulfillment_manager`, `support_agent`, and `finance_manager`. | Core MVP shall not require dynamic `roles`, `permissions`, or `user_roles` tables, a role editor, or schema designed around unapproved role assignments. |
+| FR-RBAC-005 | Must | Administrator bootstrap and lifecycle operations shall follow an approved, auditable privileged process. | The policy identifies the first administrator, who may assign/remove administrators, prevents browser-side promotion and removal of the final administrator, records actor/time/reason, and provides no role-management UI until OD-024 is approved. |
 
-Authorization claims shall not rely on user-editable auth metadata. If JWT application metadata is used, implementation shall account for claim freshness and require an appropriately validated token on sensitive operations.
+The trusted role source shall be a server-controlled profile or equivalent protected record and shall never be user-editable auth metadata. If JWT application metadata is used, implementation shall account for claim freshness and validate the token for sensitive operations. RLS remains mandatory defense in depth and does not replace server authorization.
 
 ## 8. MVP Scope
 
-The planned MVP includes:
+The delivery scope is divided into two gates. Passing Core Commerce MVP authorizes a secure demonstration or controlled acceptance environment only; it does not authorize production use with real customers or money. Production Readiness is mandatory before launch, but its items do not block a demo unless they expose a security, data-integrity, or legal blocker.
 
-- Supabase PostgreSQL, versioned migrations, deterministic non-sensitive seed data, generated database types, constraints, indexes, and RLS.
-- Supabase Auth email/password registration/login, email verification, password reset, Google OAuth, secure callback handling, session refresh, customer profiles, and an admin role.
-- Protected customer and administration routes with server authorization and database ownership/capability policies.
-- Persisted products, categories, product variants, product images, customer addresses, carts where approved, coupons, orders, order items, basic inventory, payment records, shipping configuration, reviews, and audit records.
-- Product and category create/read/update/archive workflows; deletion only where business and referential rules permit it.
-- Category deletion restriction while products reference the category.
-- Guest and authenticated carts, with server revalidation during checkout; guest checkout remains an open decision.
-- Server-created orders with immutable line snapshots, separated order/payment/fulfillment/shipping states, basic tracking, and status history.
-- Configurable Stripe card payment, cash on delivery, bank transfer, and manual invoice/payment workflows; unavailable methods shall not be presented as operational.
-- Basic persisted inventory and movement history with oversell prevention.
-- Existing privacy, terms, returns, and shipping pages plus an actual-payment policy and cookie policy where applicable, all reviewed for the approved jurisdiction and implementation.
-- Core unit, component, integration, database/RLS, auth, authorization, payment, and E2E tests with basic CI quality gates.
-- Development, preview/staging, and production environment procedures, monitoring, error tracking, health checks, backups, restore testing, and rollback documentation.
+### 8.1 Core Commerce MVP
+
+- Supabase PostgreSQL with versioned migrations, constraints, required indexes, deterministic non-sensitive seed data, generated database types, and RLS.
+- Supabase Auth email/password registration, verification, login, password reset, logout/session handling, Google OAuth with approved non-production callbacks, customer profiles, and the approved administrator bootstrap process.
+- Protected customer and administration routes with centralized server capabilities, explicit resource ownership, and database/storage policies.
+- Persisted categories, products, the approved product-versus-variant inventory model, product images, customer addresses, carts where approved, coupons, orders, order items, inventory movements, payment attempts, basic shipping configuration, and essential audit records.
+- Authorized product/category create, read, update, and archive workflows, including prevention of deletion for referenced categories.
+- Guest and/or authenticated carts as decided in OD-006, with server-side checkout revalidation.
+- Server-created orders with immutable line snapshots, separated order/payment/fulfillment/shipping states, basic status history, transaction-safe inventory checks, and oversell prevention.
+- One approved electronic payment provider and one approved manual payment method, with secure server initiation, verified/idempotent provider events, and permissioned manual review.
+- Legal and policy pages required for the demonstrated behavior, clearly marked or withheld where jurisdictional approval remains pending.
+- Essential unit, integration, database/RLS, authentication, authorization, payment, and end-to-end tests with basic CI typecheck, lint, test, and build gates.
+
+### 8.2 Production Readiness Gate
+
+- Advanced audit-log coverage, payment reconciliation tooling, multiple manual payment methods, proof-of-payment upload, refunds, and any additional electronic gateways.
+- Fine-grained operational roles, dynamic role management, advanced notifications, and review moderation where these are not essential to the approved launch scope.
+- Production monitoring dashboards, error tracking, health checks, observability, alerting, incident runbooks, rollback/recovery procedures, and a verified backup restore exercise.
+- Approved legal, privacy, tax, payment, shipping, return, cookie, retention, and customer-support policies for the actual merchant jurisdiction and implemented behavior.
+- Production OAuth, payment webhook, email, domain, redirect, secret, and provider configurations.
+- Advanced security and accessibility validation, load/performance testing, operational reconciliation, and release evidence required by Gate C.
 
 ## 9. Out-of-Scope Items
 
@@ -291,19 +300,22 @@ Recommended state groups are listed below and remain subject to architecture app
 
 ## 22. Payment Requirements
 
-Initial proposed configurable methods are Stripe card, cash on delivery, bank transfer, manual invoice/payment, and proof-of-payment upload where business policy requires it. None is operational in the current implementation.
+Core Commerce MVP requires one approved electronic provider and one approved manual method. Stripe is the preferred electronic candidate only if the merchant country, supported currencies, settlement, legal terms, and business-account availability are confirmed; it is not operational merely because the code or requirements mention it. OD-021 shall choose Stripe Checkout, Stripe Payment Element/Payment Intents, or another approved provider. Hosted Checkout is generally the simpler Core MVP option, but no integration mode is final while that decision is open.
 
 | ID | Priority | Requirement | Acceptance notes |
 | --- | --- | --- | --- |
-| FR-PAY-001 | Must | Authorized administrators shall enable/disable and order payment methods and configure customer instructions, countries/currencies, fees, and order limits without storing provider secrets in editable settings. | Only eligible methods appear; configuration changes are validated and audited. |
-| FR-PAY-002 | Must | Stripe sessions or Payment Intents shall be created server-side from an authoritative persisted order/payment attempt. | Amount/currency come from server records; secret keys never reach client bundles; provider IDs are persisted. |
-| FR-PAY-003 | Must | Stripe webhook requests shall be signature-verified and processed idempotently. | Invalid signatures fail; duplicate/out-of-order events do not duplicate transitions; event IDs and outcomes are recorded. |
+| FR-PAY-001 | Must | Core MVP shall expose only one approved electronic provider and one approved manual method, each enabled through server-controlled configuration. | Provider secrets are not editable settings. Multiple gateways/manual methods, complex regional fees, and complex currency eligibility rules are Production Readiness or later scope. |
+| FR-PAY-002 | Must | The selected provider flow shall be created server-side from an authoritative persisted order and payment attempt. | Amount and currency come from server records; secret keys never reach client bundles; provider IDs are persisted; test mode is used until launch approval. |
+| FR-PAY-003 | Must | Provider webhook requests shall be signature-verified and processed idempotently. | Invalid signatures fail; duplicate/out-of-order events do not duplicate transitions; event IDs, results, and safe failure categories are recorded. |
 | FR-PAY-004 | Must | Browser return/success pages shall not determine paid status. | Paid state results only from a verified provider event or authorized manual approval. |
-| FR-PAY-005 | Must | Cash on delivery, bank transfer, and invoice/manual methods shall create explicit persisted pending/review/approved/rejected workflows. | Authorized approval requires `payments.review`, records actor/time/evidence, and updates order eligibility through valid transitions. |
-| FR-PAY-006 | Could | Where approved, customers may upload proof of payment to private Supabase Storage. | Server validates type/size/ownership; objects are not publicly readable; authorized finance/support access is audited. |
-| FR-PAY-007 | Must | The system shall record payment attempts, amount, currency, method, status, provider/manual reference, failure code category, and timestamps. | Sensitive card data is never stored; customer-facing errors are safe; support can reconcile attempts. |
-| FR-PAY-008 | Must | Authorized refund workflows shall support full and partial refunds when the method supports them. | Refund uses idempotency, persists provider reference/status/amount, updates payment state, and creates an audit record. |
-| FR-PAY-009 | Must | Payment tests shall cover success, requires-action, failure, cancellation, timeout, duplicate webhook, out-of-order webhook, manual approval/rejection, and refund. | CI uses provider test mode/fixtures and contains no production secrets. |
+| FR-PAY-005 | Must | The approved manual method shall use explicit persisted pending, review, approved, rejected, expired, and cancelled transitions as applicable. | Authorized review requires `payments.review` and records actor/time/reason. OD-026 defines the payment deadline, expiry/cancellation action, inventory release, reviewer roles, notifications, and required evidence before implementation. |
+| FR-PAY-006 | Future | Proof-of-payment upload may be added after its evidence, retention, and access policy is approved. | Any future upload uses private storage with server validation, ownership controls, and audited authorized access. |
+| FR-PAY-007 | Must | The system shall persist each payment attempt with amount, currency, method, status, provider/manual reference, safe failure category, and timestamps. | Sensitive card data is never stored; support can trace an order to its attempts and external references. |
+| FR-PAY-008 | Should | Production Readiness shall add approved full/partial refund workflows and advanced reconciliation tooling where supported. | Refunds require idempotency, exact amount/status persistence, provider references, authorization, and audit records; Core MVP does not claim refund support. |
+| FR-PAY-009 | Must | Core payment tests shall cover success, failure, cancellation/timeout, duplicate and out-of-order provider events, redirect-without-payment, and manual approval/rejection/expiry. | CI uses provider test mode or fixtures and contains no production secrets; refund and multi-gateway cases become mandatory when those features enter scope. |
+| FR-PAY-010 | Must | All monetary values shall use integer smallest currency units; floating-point arithmetic is prohibited for persisted or calculated money. | Approved currency precision and rounding rules are applied consistently, and order, attempt, provider, webhook, and refund amounts reconcile exactly. |
+| FR-PAY-011 | Must | Every payment lifecycle shall be reconcilable across the order, payment attempt, provider/manual reference, webhook event, refund where present, and audit event. | Correlation identifiers are unique or appropriately constrained; retries never create duplicate financial effects. |
+| FR-PAY-012 | Future | Multiple manual methods, complex regional fees/currency rules, additional gateways, and advanced reconciliation dashboards may be added after Core MVP. | Each addition requires approved eligibility, settlement, accounting, failure, support, security, and test behavior. |
 
 ## 23. Shipping Requirements
 
@@ -483,31 +495,40 @@ No additional documentation file is created by this requirements task.
 
 ## 36. Acceptance Criteria
 
-The MVP is not complete until all **Must** requirements approved for MVP are implemented and the following project-level criteria are evidenced:
+Every mandatory criterion for a gate requires recorded evidence. Passing Gate B does not authorize production use; Gate C is required before serving real customers, accepting real money, or collecting production personal data. Any exception requires an owner, documented risk, expiry, compensating control, and explicit release authority. Every Open Decision marked **Blocker** for the relevant gate shall have status **Approved** before that gate passes.
 
-- [ ] TypeScript errors are fixed and strict typechecking passes (`NFR-MAINT-001`, `TEST-010`).
-- [ ] `typescript.ignoreBuildErrors` is removed and production build passes (`TEST-011`).
-- [ ] Production image optimization is enabled and representative images render correctly (`NFR-PERF-001`).
-- [ ] Supabase is connected through approved server/browser clients and environment validation (`DATA-001`, `OPS-002`).
-- [ ] Versioned migrations, constraints, indexes, deterministic seed data, and generated database types exist (`DATA-001`–`DATA-005`).
-- [ ] RLS is enabled and positive/negative ownership/capability tests pass (`DATA-003`, `FR-SEC-003`, `TEST-005`).
-- [ ] Email/password registration, verification, login, refresh/logout, and password reset work (`FR-AUTH-001`–`FR-AUTH-009`).
-- [ ] Google OAuth and approved callback/redirect configuration work in each environment (`FR-AUTH-003`, `FR-AUTH-007`, `OPS-008`).
-- [ ] Admin routes, actions, handlers, database queries, and storage are protected server-side (`FR-RBAC-003`, `FR-ADMIN-004`).
-- [ ] Products and categories use persisted data and authorized CRUD/archive workflows (`FR-CATEGORY-001`–`FR-CATEGORY-005`, `FR-PROD-001`–`FR-PROD-006`).
-- [ ] A referenced category cannot be deleted in UI, server service, or database (`FR-CATEGORY-004`, `TEST-004`).
-- [ ] Orders/order items are created atomically on the server with immutable snapshots and separated state groups (`FR-CHECK-005`, `FR-ORDER-001`–`FR-ORDER-007`).
-- [ ] Prices, discounts, shipping, tax where approved, and totals are recalculated on the server (`FR-CHECK-002`, `FR-CHECK-003`, `FR-SEC-006`).
-- [ ] Inventory is checked transactionally and oversell tests pass (`FR-INV-003`).
-- [ ] At least one real Stripe payment flow works end-to-end with verified/idempotent webhook handling (`FR-PAY-002`–`FR-PAY-004`, `FR-PAY-009`).
-- [ ] Cash on delivery and at least one approved manual payment method have persisted, permissioned workflows (`FR-PAY-005`).
-- [ ] Approved legal/privacy/payment/shipping/return pages match implemented behavior (`FR-LEGAL-001`–`FR-LEGAL-005`).
-- [ ] Unit, component, integration, database, RLS, auth, authorization, API, payment, accessibility, and E2E suites exist and pass in CI (`TEST-001`–`TEST-011`).
-- [ ] Required CI gates pass and production deployment/rollback/monitoring/backup/restore procedures are verified (`OPS-001`–`OPS-009`).
-- [ ] Required documentation exists and reflects the implemented system (`DOC-001`–`DOC-004`).
-- [ ] Secret/repository/build inspection finds no exposed production secret, hard-coded admin credential, or service-role/payment key in client code (`FR-SEC-001`, `FR-SEC-004`).
+### Gate A — Engineering Foundation
 
-An unchecked item cannot be waived by labeling the application “MVP complete”; any approved exception shall be documented with owner, risk, expiry, and release authority.
+- [ ] `AC-A-001` Lint and strict-typecheck scripts exist and pass, `typescript.ignoreBuildErrors` is removed, and the production build succeeds (`NFR-MAINT-001`, `TEST-010`, `TEST-011`).
+- [ ] `AC-A-002` Supabase clients and environment validation are correctly separated for browser/server use, with no exposed service-role, payment, or production secret (`DATA-001`, `OPS-002`, `FR-SEC-001`, `FR-SEC-004`).
+- [ ] `AC-A-003` Versioned migrations run successfully from an empty database; constraints, required indexes, deterministic non-sensitive seed data, and reproducibly generated database types exist (`DATA-001`–`DATA-005`).
+- [ ] `AC-A-004` RLS and storage policies are enabled where required, and positive/negative ownership and capability tests pass (`DATA-003`, `FR-SEC-003`, `TEST-005`).
+- [ ] `AC-A-005` Basic CI runs typecheck, lint, tests, and build from a clean checkout; production image optimization is enabled and representative images render correctly (`NFR-PERF-001`, `TEST-001`–`TEST-011`).
+- [ ] `AC-A-006` Repository and build inspection finds no committed secret or hard-coded administrator credential, and required documentation reflects the implemented system (`FR-SEC-001`, `FR-SEC-004`, `DOC-001`–`DOC-004`).
+
+### Gate B — Core Commerce MVP
+
+- [ ] `AC-B-001` All Core Commerce MVP items in Section 8.1 and all applicable **Must** requirements are implemented and evidenced; relevant Blocker Open Decisions are Approved.
+- [ ] `AC-B-002` Email/password registration, verification, login, session refresh/logout, password reset, Google OAuth, customer profiles, and customer ownership work with approved non-production callbacks and redirects (`FR-AUTH-001`–`FR-AUTH-009`).
+- [ ] `AC-B-003` Customer and admin routes, actions, handlers, queries, and storage enforce centralized server capabilities, explicit ownership, RLS, and the approved admin bootstrap policy (`FR-RBAC-001`–`FR-RBAC-005`, `FR-ADMIN-004`).
+- [ ] `AC-B-004` Persisted products/categories and the approved product/variant inventory model support authorized create/read/update/archive behavior; referenced categories cannot be deleted (`FR-CATEGORY-001`–`FR-CATEGORY-005`, `FR-PROD-001`–`FR-PROD-006`, `TEST-004`).
+- [ ] `AC-B-005` Checkout recalculates authoritative prices, discounts, shipping, approved tax, and totals on the server; orders and immutable line snapshots are created atomically with separated states (`FR-CHECK-002`, `FR-CHECK-003`, `FR-CHECK-005`, `FR-ORDER-001`–`FR-ORDER-007`).
+- [ ] `AC-B-006` Inventory is checked transactionally using the approved reservation policy, and concurrency/oversell tests pass (`FR-INV-003`, OD-010, OD-025).
+- [ ] `AC-B-007` One approved electronic provider works end-to-end in test mode with server initiation, exact integer amounts, verified/idempotent events, and no browser-controlled paid status (`FR-PAY-001`–`FR-PAY-004`, `FR-PAY-007`, `FR-PAY-009`–`FR-PAY-011`).
+- [ ] `AC-B-008` One approved manual method has persisted, permissioned review and expiry/cancellation behavior consistent with approved policy (`FR-PAY-005`, OD-012, OD-026).
+- [ ] `AC-B-009` Essential unit, integration, database/RLS, auth, authorization, payment, and end-to-end suites pass; representative responsive and accessibility checks have no Core blocker.
+- [ ] `AC-B-010` Demo content and policy pages match demonstrated behavior and do not represent unapproved providers, claims, contact details, or jurisdictional terms as operational facts.
+
+### Gate C — Production Launch
+
+- [ ] `AC-C-001` All Production Readiness items in Section 8.2 and applicable launch requirements are implemented and evidenced; every launch-relevant Blocker Open Decision is Approved.
+- [ ] `AC-C-002` Merchant entity, countries, currencies, tax, privacy, retention, payment, shipping, returns, cookie/consent, support, and content claims have documented business/legal approval (`FR-LEGAL-001`–`FR-LEGAL-005`).
+- [ ] `AC-C-003` Production OAuth, electronic-payment, webhook, email, domain, redirect, and secret configurations are validated without test credentials or unsupported methods presented to customers.
+- [ ] `AC-C-004` Refunds, reconciliation, manual-payment evidence, advanced audit coverage, and fine-grained roles are either implemented where required by launch scope or explicitly excluded by approved policy with no misleading UI.
+- [ ] `AC-C-005` Production monitoring, error tracking, health checks, alerting, incident runbooks, tested rollback/forward-fix and recovery procedures, and a successful backup restore exercise are verified (`OPS-001`–`OPS-009`).
+- [ ] `AC-C-006` Required rate limiting, security headers, and CSP are active; security, privacy, accessibility, performance/load, browser/device, authorization, payment, and end-to-end production-like validation passes with no open Critical or High security finding.
+- [ ] `AC-C-007` Placeholder or nonfunctional controls are not presented as operational, and required audit records exist for privileged and financial launch actions.
+- [ ] `AC-C-008` Release approval records evidence documentation accuracy, owners, operational handoff, support/reconciliation procedures, deployment promotion and rollback authority, and resolution or approved exception for every mandatory Gate C criterion.
 
 ## 37. Future Enhancements
 
@@ -531,28 +552,34 @@ Future work shall not weaken MVP security, ownership, audit, or financial invari
 
 ## 38. Open Decisions
 
-| ID | Decision | Why It Matters | Required Before |
-| -- | -------- | -------------- | --------------- |
-| OD-001 | Supported sales and shipping countries | Controls address validation, legal exposure, shipping/payment availability, and content claims | Schema finalization and checkout implementation |
-| OD-002 | Merchant legal entity and jurisdiction | Determines legal wording, privacy, returns, consumer rights, tax, invoices, and retention | Legal approval and production data collection |
-| OD-003 | Base catalog/accounting currency | Determines stored monetary values, rounding, reporting, and provider amount handling | Monetary schema and import |
-| OD-004 | Transaction/display currencies and exchange-rate source | Determines charging, settlement, rate history, conversion, and customer disclosure | Checkout/payment architecture |
-| OD-005 | Tax/VAT behavior and price inclusivity | Determines totals, invoices, product display, and order snapshots | Order calculation implementation |
-| OD-006 | Guest checkout availability and secure guest order access | Determines identity, ownership, token, cart merge, support, and retention design | Auth/order schema and checkout implementation |
-| OD-007 | Approved admin roles/capability assignments and MFA policy | Determines RLS, server permission map, UI visibility, and staffing | Authorization design |
-| OD-008 | Stripe account region and supported methods/currencies | Determines provider feasibility, settlement, webhook, and legal configuration | Payment implementation |
-| OD-009 | Shipping providers, zones, rates, address formats, and SLAs | Determines shipping schema, checkout options, tracking, and claims | Shipping/checkout implementation |
-| OD-010 | Inventory reservation timing, expiry, backorder, and oversell policy | Determines transactions, concurrency, payment failure, and cancellation handling | Inventory/order implementation |
-| OD-011 | Return, exchange, cancellation, restocking, and refund rules | Determines state machines, inventory movements, payment actions, and legal pages | Order/payment implementation |
-| OD-012 | Manual payment methods, evidence, approval, and expiry rules | Determines payment state, private storage, permissions, and fulfillment eligibility | Manual payment implementation |
-| OD-013 | Coupon stacking, eligibility, redemption reversal, and abuse policy | Determines calculation order, constraints, and usage records | Coupon/order implementation |
-| OD-014 | Loyalty points inclusion and rules | Current prototype grants points, but a production ledger materially expands MVP | Final MVP scope approval |
-| OD-015 | Review eligibility, one-review-per-order-item, edit/delete, and moderation policy | Determines ownership, constraints, aggregate ratings, and abuse handling | Review schema/implementation |
-| OD-016 | Customer-data retention, deletion/export, analytics/cookie consent, and log retention | Determines privacy implementation, backup deletion, and support process | Production data collection |
-| OD-017 | Availability, recovery objectives, backup frequency, and restore targets | Determines platform plan, monitoring, backup, and incident procedures | Production architecture/procurement |
-| OD-018 | Multilingual/LTR roadmap and browser/device support matrix | Determines logical styling, content model, testing matrix, and SEO | Production QA scope and future localization |
-| OD-019 | Product/brand/health claims, store statistics, contact details, and WhatsApp number approval | Prototype content contains claims and sample details that may not be production facts | Content migration and legal review |
-| OD-020 | Vercel/v0 deployment ownership, branch promotion, and rollback policy | README claims automatic deployment without repository-local proof | CI/CD implementation |
+| ID | Decision | Priority | Owner | Status | Required Before |
+| -- | -------- | -------- | ----- | ------ | --------------- |
+| OD-001 | Supported sales and shipping countries | Blocker | Product Owner | Open | Address/schema finalization and Gate B checkout |
+| OD-002 | Merchant legal entity and governing jurisdiction | Blocker | Business/Legal Owner | Open | Production data collection and Gate C |
+| OD-003 | Base catalog and accounting currency, precision, and rounding | Blocker | Finance Owner | Open | Monetary schema and Gate B calculations |
+| OD-004 | Supported charge/display currencies and any exchange-rate source | Blocker | Finance/Product Owner | Open | Gate B checkout/payment architecture |
+| OD-005 | Tax/VAT behavior and price inclusivity | Blocker | Finance/Legal Owner | Open | Gate B order calculation and Gate C launch |
+| OD-006 | Guest checkout availability and secure guest-order access | Blocker | Product Owner | Open | Auth/order schema and Gate B checkout |
+| OD-007 | Core admin capabilities, MFA requirement, and deferred role boundaries | Blocker | Security/Engineering Owner | Open | Authorization implementation and Gate B |
+| OD-008 | Merchant-country eligibility for Stripe or another electronic provider, including methods, currencies, settlement, and account availability | Blocker | Business/Finance Owner | Open | Electronic payment implementation |
+| OD-009 | Shipping providers, zones, rates, address formats, and SLAs | High | Product/Operations Owner | Open | Gate B shipping/checkout scope |
+| OD-010 | Inventory reservation timing, expiry, backorder, and oversell policy | Blocker | Product/Engineering Owner | Open | Inventory/order implementation |
+| OD-011 | Return, exchange, cancellation, restocking, and refund policy | High | Product/Finance Owner | Open | Gate C order/payment operations |
+| OD-012 | Single Core manual payment method, required evidence, and approval/rejection authority | Blocker | Business/Finance Owner | Open | Gate B manual payment implementation |
+| OD-013 | Coupon stacking, eligibility, redemption reversal, and abuse policy | Medium | Product Owner | Open | Coupon/order implementation |
+| OD-014 | Loyalty-points inclusion and ledger rules | Later | Product Owner | Open | Any loyalty implementation |
+| OD-015 | Review eligibility, edit/delete, moderation, and verified-purchase policy | Medium | Product/Support Owner | Open | Review implementation or Gate C inclusion |
+| OD-016 | Customer-data retention, deletion/export, analytics/cookie consent, and log retention | Blocker | Legal/Privacy Owner | Open | Production personal-data collection |
+| OD-017 | Availability/recovery objectives, backup frequency, and restore targets | High | Operations Owner | Open | Production architecture and Gate C |
+| OD-018 | Multilingual/LTR roadmap and browser/device support matrix | Medium | Product/Engineering Owner | Open | Gate C QA scope or future localization |
+| OD-019 | Product/brand/health claims, store statistics, contact details, and WhatsApp number | High | Business/Legal Owner | Open | Content migration and Gate C |
+| OD-020 | Deployment ownership, branch promotion, release approval, and rollback policy | High | Operations Owner | Open | CI/CD implementation and Gate C |
+| OD-021 | Electronic integration mode: Stripe Checkout, Payment Element/Payment Intents, or another provider | Blocker | Engineering/Finance Owner | Open | Electronic payment design and Gate B |
+| OD-022 | Transactional email provider, sender domain, deliverability, and retention policy | High | Engineering/Operations Owner | Open | Production email configuration and Gate C |
+| OD-023 | Supabase project region and data-residency approval | Blocker | Legal/Operations Owner | Open | Production project provisioning and data collection |
+| OD-024 | Administrator bootstrap policy: first admin, assignment/removal authority, final-admin protection, and audit procedure | Blocker | Security/Business Owner | Open | Admin provisioning and Gate B |
+| OD-025 | Whether sellable stock is tracked at product or variant level | Blocker | Product/Engineering Owner | Open | Inventory schema and Gate B catalog/order work |
+| OD-026 | Manual payment/order deadline, expiry/cancellation, inventory release, notification, and evidence rules | Blocker | Finance/Operations Owner | Open | Gate B manual payment and reservation flows |
 
 ## 39. Assumptions and Constraints
 
