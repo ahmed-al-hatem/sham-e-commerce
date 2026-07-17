@@ -4,7 +4,7 @@
 
 **Status:** In Progress
 
-**Implementation:** P0-M1 through P0-M3 complete; P0-M4 through P0-M6 not started
+**Implementation:** P0-M1 through P0-M4 complete; P0-M5 and P0-M6 not started
 
 | Baseline Item | Value |
 | ------------- | ----- |
@@ -12,10 +12,11 @@
 | P0-M1 implementation base | `d321c1d` (`docs: add phase 0 quality baseline plan`) |
 | P0-M2 implementation base | `8d11202` (`fix(deps): upgrade Next.js security patches`) |
 | P0-M3 implementation base | `c3d703e` (`docs: record P0-M2 quality foundation`) |
+| P0-M4 implementation base | `b9a88d2` (`docs: mark P0-M3 complete`) |
 | Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-P0-M1 through P0-M3 are committed and complete. P0-M3 passed lint, strict typecheck, a typed production build, audit review, generated-file cleanup, production-server image smoke checks, and user-confirmed interactive review of public/admin routes, desktop and mobile layouts, image fallbacks, and the mock admin login flow. P0-M4 through P0-M6 remain planned work, so Phase 0 remains in progress. Milestone status is verified from repository files, commit history, executed command results, user-provided manual verification, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 through P0-M4 are complete. P0-M4 adds deterministic Vitest unit/component coverage, passes repeated local and clean-install test runs, proves non-zero failure behavior, and preserves lint, strict typecheck, and the typed production build. P0-M5 and P0-M6 remain planned work, so Phase 0 remains in progress. Milestone status is verified from repository files, commit history, executed command results, user-provided manual verification, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -39,13 +40,13 @@ The phase is limited to:
 | Package manager | npm is the sole supported package manager, evidenced by committed `package-lock.json`, `packageManager: npm@11.17.0`, and npm-only README instructions. | Preserve the npm contract in later local and CI workflows; do not introduce Yarn or pnpm lockfiles. |
 | Lockfile | `package-lock.json` is tracked at lockfile version 3; its root identity and engine metadata match `package.json`, and disposable `npm ci` produced no lockfile drift. | Continue using `npm ci`; reject unintended lockfile churn and do not run `npm update`. |
 | Node/npm versions | `.nvmrc` declares Node `24.18.0`; `engines` supports Node `24.x` with npm `11.x`; `packageManager` records the verified npm `11.17.0` CLI. | Reuse the same contract in future CI and review it before the selected LTS line reaches end of support. |
-| Package scripts | `package.json` defines `dev`, `build`, `start`, `lint`, and strict `typecheck`; no test script exists. | Keep lint/typecheck/build deterministic and add only scripts backed by approved tools. |
+| Package scripts | `package.json` defines `dev`, `build`, `start`, `lint`, strict `typecheck`, deterministic `test`, and interactive `test:watch`. | Keep quality scripts deterministic; P0-M5 may call `npm test` in CI while watch mode remains local-only. |
 | ESLint | ESLint `9.39.5` and `eslint-config-next` `16.2.10` use the official flat `core-web-vitals` plus TypeScript configuration; clean lint reports zero errors and warnings. | Preserve the enforced rule set and extend it only through reviewed evidence. |
 | TypeScript | TypeScript `5.7.3` remains strict with `noEmit`; standalone typecheck and the production build both validate types successfully. | Preserve strictness and prohibit source/config suppressions. |
 | Current type errors | The four baseline `TS2322` `Empty` caller errors were fixed through the existing compositional API; final standalone typecheck reports zero errors. | Treat future errors as blocking and fix them at source. |
 | Build suppression | `typescript.ignoreBuildErrors` is absent; Next.js `16.2.10` completes a typed production build across all 29 routes. | Never restore build-error suppression. |
 | Image optimization | The P0-M3 working tree uses Next.js default image optimization with no global or per-image bypass. All discovered application image strings are local; the fallback now uses tracked `/placeholder.jpg` and guards against repeated fallback errors. | Preserve optimization, local-source validation, responsive sizing, and narrow fallback behavior; add no remote host without evidence. |
-| Test framework | No test dependencies, config, scripts, test directories, or test files were found. | Compare current compatible options and introduce a minimal unit/component foundation without Supabase. |
+| Test framework | Vitest `4.1.10`, React Testing Library `16.3.2`, jsdom `29.1.1`, jest-dom `6.9.1`, and User Event `14.6.1` provide five deterministic unit/component tests with explicit cleanup. | Preserve behavior-focused coverage; keep E2E, coverage thresholds, and CI outside P0-M4. |
 | CI | No `.github/` workflow or repository CI configuration was found. | Add a least-privilege quality workflow after local scripts are stable. |
 | README | Documents Node `24.18.0`, npm `11.x`, `npm ci`, development, lint, typecheck, and build commands; the broader prototype/CI documentation remains incomplete. | Preserve the verified commands and finish limitations/CI documentation in P0-M6. |
 | Development workflow documentation | `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist. | Create them only after tools and commands are selected and verified. |
@@ -458,17 +459,23 @@ Report the image inventory method, missing references found/fixed, canonical fal
 
 ## 14. P0-M4 — Test Framework Foundation
 
+**Status:** Complete on 2026-07-18; deterministic unit/component tests, failure semantics, clean-install reproducibility, lint, strict typecheck, typed production build, and audit review pass.
+
 ### Goal
 
 Select a current compatible unit/component testing stack and establish deterministic representative behavior tests without Supabase, E2E scope, or production-backend claims.
 
 ### Current Evidence
 
-- No test dependency, runner, configuration, setup file, script, test directory, or test file exists.
-- The stack is Next.js `16.2.0`, React `^19`, TypeScript `5.7.3`, App Router, Tailwind 4, and shadcn/Radix-style components.
-- Pure candidates include currency conversion/formatting in `lib/currency.ts` and coupon/shipping/order-total helpers in `lib/data.ts`.
-- Cart quantity behavior is embedded in `StoreProvider` and coupled to browser persistence; testing it may require a small harness but shall not justify a broad refactor.
-- Accessible interactive candidates exist in the product gallery and shared UI primitives; selection shall favor stable behavior over snapshots.
+- Vitest `4.1.10` runs with Vite `8.1.5` and `@vitejs/plugin-react` `6.0.3` on the approved Node `24.18.0` runtime. React Testing Library `16.3.2` supports React/React DOM `19.2.7`; jsdom `29.1.1` supports Node 24; TypeScript remains `5.7.3`.
+- The official Next.js Vitest guide, Vitest/Vite engine and configuration documentation, Testing Library React/setup/User Event documentation, jest-dom Vitest setup, jsdom documentation, and current npm registry metadata were reviewed. Vitest was selected for the official Next.js unit/component path and current ESM compatibility; async Server Components are not claimed as covered.
+- Vite 8's native `resolve.tsconfigPaths: true` resolves the existing `@/*` aliases. The initially inspected `vite-tsconfig-paths` candidate was removed after Vitest reported it redundant and current Vite documentation confirmed native path support.
+- `npm test` uses `vitest run` and exits after one deterministic run; `npm run test:watch` uses interactive `vitest`. The jsdom setup imports jest-dom matchers and performs explicit React Testing Library cleanup after each test without enabling broad globals.
+- Three pure unit tests cover zero/below-threshold shipping, exact/above-threshold free shipping, discount rounding, and post-discount shipping. Two Product Gallery tests cover accessible thumbnail selection and a one-way canonical `/placeholder.jpg` fallback using a narrow local `next/image` mock.
+- Repeated local runs and a disposable clean-install run each passed two files and five tests without network or Supabase access. A deliberately wrong shipping assertion produced exit code `1`; restoring it returned the suite to exit code `0`.
+- The disposable validation ran `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`; all passed, and the build displayed `Running TypeScript` and generated all 29 routes.
+- `npm audit` still reports two moderate PostCSS advisories through Next.js. The proposed forced remediation is breaking and was not applied.
+- No production source file, Supabase resource, backend, authentication, E2E, coverage, browser binary, CI, or P0-M5/P0-M6 implementation was added.
 
 ### Scope
 
@@ -978,8 +985,8 @@ Review rules:
 | P0-Q03 | Resolved in P0-M1: the private package is named `v0-arabic-e-commerce-app`, matching the repository identity without implying npm publication. | Resolved |
 | P0-Q04 | Which current ESLint configuration/packages are approved for Next.js 16.2.0 and this React/TypeScript stack? | P0-M2A |
 | P0-Q05 | Should the `Empty` mismatch be resolved by composing existing `Empty*` primitives at the four callers or by adding a reviewed convenience API to `Empty`? | P0-M2B |
-| P0-Q06 | Is Vitest the approved runner, with React Testing Library, jsdom, and User Event as the default component stack after compatibility review? | P0-M4 |
-| P0-Q07 | Should Playwright/E2E remain deferred to a later phase (recommended) or be authorized as a separate Phase 0 milestone? | P0-M4 scope |
+| P0-Q06 | Resolved in P0-M4: Vitest with React Testing Library, jsdom, jest-dom, and User Event is the approved unit/component stack. | Resolved |
+| P0-Q07 | Resolved for P0-M4: Playwright/E2E remains deferred and requires a separately approved later milestone. | Resolved |
 | P0-Q08 | Are any remote application image domains approved/required? Current evidence shows none. | P0-M3 only if a remote source is introduced |
 | P0-Q09 | Should the gallery reuse `/placeholder.jpg` (recommended from current assets) or add an approved `/images/placeholder.jpg` asset? | P0-M3 fallback |
 | P0-Q10 | Are branch protection and required-check settings managed manually by the user, and which CI job name shall be required? | P0-M5 governance |
@@ -1066,3 +1073,22 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Generated-file cleanup: `next-env.d.ts` is restored and clean after the final build. `tsconfig.tsbuildinfo` was removed from the worktree and `.gitignore` now contains exactly one `tsconfig.tsbuildinfo` rule.
 - Intended files: `.gitignore`, `next.config.mjs`, `components/product/product-gallery.tsx`, `components/product/product-card.tsx`, `app/cart/page.tsx`, `app/admin/categories/page.tsx`, `app/admin/products/page.tsx`, `app/admin/layout.tsx`, and this phase record.
 - Supabase MCP/resource writes, SQL, migrations, database, Auth, Storage, RLS, uploads, tests, CI, and P0-M4 through P0-M6 work: None.
+
+### P0-M4 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `b9a88d2` after the P0-M3 closure was pushed and the worktree was clean.
+- Selected direct development dependencies: `vitest@4.1.10`, `@vitejs/plugin-react@6.0.3`, `jsdom@29.1.1`, `@testing-library/react@16.3.2`, `@testing-library/dom@10.4.1`, `@testing-library/jest-dom@6.9.1`, and `@testing-library/user-event@14.6.1`. Vitest resolves compatible `vite@8.1.5` transitively.
+- Compatibility: Node `24.18.0`, npm `11.17.0`, Next.js `16.2.10`, React/React DOM `19.2.7`, and TypeScript `5.7.3` satisfy the selected packages' current engine and peer ranges.
+- Configuration: `vitest.config.mts` uses the React plugin, Vite 8 native TypeScript-path resolution, jsdom, explicit setup, deterministic `tests/**/*.test.{ts,tsx}` discovery, and mock clearing/restoration. `tests/setup.ts` imports jest-dom's Vitest matchers and calls React Testing Library cleanup after every test.
+- Scripts: `npm test` is the one-shot `vitest run` quality command; `npm run test:watch` is the intentionally interactive local watch command. No redundant `test:unit` alias was added.
+- Unit coverage: `tests/unit/order-totals.test.ts` contains three tests for shipping and order-total boundaries, including zero, immediately below, exactly at, and above the free-shipping threshold plus discount rounding and post-discount shipping.
+- Component coverage: `tests/components/product-gallery.test.tsx` contains two tests that use `userEvent.setup()` to select an accessibly labeled Arabic thumbnail and verify the visible main image/counter, then verify that an image failure switches to `/placeholder.jpg` and does not leave the fallback on repeated error. The only framework mock is a narrow local `next/image` replacement preserving `src`, `alt`, and `onError`.
+- Failure proof: changing the exact-threshold expectation from `0` to `25` made `npm test` fail one of five tests and exit `1`; the correct assertion was restored and subsequent runs exited `0`.
+- Repeated runs: final local runs passed two files and five tests repeatedly. Tests require no network, Supabase, browser binary, database, Auth, or backend.
+- Clean installation: a disposable temporary copy ran `npm ci` successfully, installed 589 packages, and then passed `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The temporary copy was removed after validation.
+- Build: the final network-enabled local build and disposable build both exited `0`, displayed `Running TypeScript`, and generated all 29 routes. The restricted local attempt failed only because Google Fonts was unreachable, not because of test changes.
+- Audit: `npm audit` exited `1` with two moderate PostCSS advisories through Next.js; `npm audit fix --force` would apply a breaking Next.js change and was not run.
+- Generated-file cleanup: incidental `next-env.d.ts` output was restored and `tsconfig.tsbuildinfo` was removed. No generated build output is intended for review.
+- Intended files: `package.json`, `package-lock.json`, `vitest.config.mts`, `tests/setup.ts`, `tests/unit/order-totals.test.ts`, `tests/components/product-gallery.test.tsx`, and this phase record. Production source changes: None.
+- E2E, Playwright, Cypress, coverage thresholds/services, CI, Supabase, database, Auth, Storage, RLS, payment, backend, P0-M5, and P0-M6 work: None.
+- Git staging, commit, and push for P0-M4: None.
