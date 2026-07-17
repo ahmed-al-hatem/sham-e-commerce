@@ -15,7 +15,7 @@
 | Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-P0-M1 and P0-M2 are committed. P0-M3 is implemented and has passed lint, strict typecheck, a typed production build, audit review, generated-file cleanup, and production-server image smoke checks. It remains in review because the in-app browser was unavailable for interactive viewport inspection and visible fallback review. P0-M4 through P0-M6 remain planned work. Milestone status is verified from repository files, commit history, executed command results, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 and P0-M2 are committed. P0-M3 is implemented and has passed lint, strict typecheck, a typed production build, audit review, generated-file cleanup, production-server image smoke checks, and dev-server verification that the admin mock login gate no longer renders blank when unauthenticated. It remains in review because the in-app browser runtime was unavailable for interactive viewport inspection, visible fallback review, and password-form interaction. P0-M4 through P0-M6 remain planned work. Milestone status is verified from repository files, commit history, executed command results, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -366,7 +366,7 @@ Report selected ESLint packages/config and official compatibility source, script
 
 ## 13. P0-M3 — Image and Production Build Foundation
 
-**Status:** In Review on 2026-07-17; implementation, generated-file cleanup, and automated checks pass, while interactive viewport and visible fallback review remain pending.
+**Status:** In Review on 2026-07-17; implementation, generated-file cleanup, automated checks, and admin login-gate HTTP review pass, while interactive viewport, password-form, and visible fallback review remain pending.
 
 ### Goal
 
@@ -380,7 +380,7 @@ Enable Next.js production image optimization, eliminate invalid tracked image re
 - `next.config.mjs` no longer disables image optimization. No per-image `unoptimized`, `remotePatterns`, `dangerouslyAllowSVG`, remote application image source, or arbitrary user-provided URL was added.
 - Product cards, cart images, and admin grids now advertise responsive widths that match their existing Tailwind breakpoints; no layout or visual redesign was made.
 - A network-enabled production build completed all 29 routes and explicitly ran TypeScript after the restricted sandbox build failed only while fetching Google Fonts. The production server returned optimized image responses from `/_next/image` for the hero image, `/placeholder.jpg`, and a product image.
-- `/`, `/categories`, `/categories/oils`, `/products/1`, `/search?q=زيت`, `/cart`, `/checkout`, `/admin/categories`, and `/admin/products` returned HTTP `200` with root `dir="rtl"` and no `/images/placeholder.jpg` in rendered HTML. The in-app browser backend was unavailable, so interactive mobile/desktop inspection remains pending.
+- `/`, `/categories`, `/categories/oils`, `/products/1`, `/search?q=زيت`, `/cart`, `/checkout`, `/admin/categories`, and `/admin/products` returned HTTP `200` with root `dir="rtl"` and no `/images/placeholder.jpg` in rendered HTML. A later dev-server check confirmed `/admin`, `/admin/categories`, and `/admin/products` render the Arabic mock admin login gate instead of a blank page when unauthenticated. The in-app browser runtime was unavailable, so interactive mobile/desktop inspection and password-form review remain pending.
 - `npm audit` reports two moderate PostCSS advisories through Next.js; the available forced fix is breaking and was not applied.
 - `next-env.d.ts` is clean, `tsconfig.tsbuildinfo` was removed, and `.gitignore` now ignores `tsconfig.tsbuildinfo`.
 - The README contains an external HTML `<img>` URL, but that documentation image is not a Next.js application image source and does not require `remotePatterns`.
@@ -1059,8 +1059,9 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Build environment warning: the restricted sandbox build failed only while fetching Noto Sans Arabic from Google Fonts. A network-enabled final `npm run build` then exited `0`, explicitly ran TypeScript, and generated all 29 routes.
 - Audit: `npm audit` reports two moderate PostCSS advisories through Next.js. The available remediation is `npm audit fix --force`, which would install a breaking Next.js version, so no audit fix, forced update, or unrelated dependency change was made.
 - Production-server smoke review: `/`, `/categories`, `/categories/oils`, `/products/1`, `/search?q=زيت`, `/cart`, `/checkout`, `/admin/categories`, and `/admin/products` returned HTTP `200` and root `dir="rtl"`. Public home/category/product HTML contained optimized `/_next/image` URLs; direct hero, fallback, and product optimizer requests returned HTTP `200` image responses.
-- Visual limitation: the in-app browser inventory was empty, so interactive mobile/desktop layout, gallery controls, and visible fallback inspection remain pending and P0-M3 remains `In Review` rather than `Complete`.
+- Admin gate fix and review: `/admin` previously returned HTTP `200` but could render blank because `app/admin/layout.tsx` used a nullable `useSyncExternalStore` server snapshot and returned `null` while `authed === null`. The layout now uses a stable boolean server snapshot, keeps the existing `sessionStorage` key and prototype password `admin123`, and still documents the gate as a client-side mock rather than production authentication. Dev-server HTTP checks on port `3000` confirmed `/admin`, `/admin/categories`, and `/admin/products` return HTTP `200`, preserve root `dir="rtl"`, and include the Arabic admin login title, password text, login button text, and prototype password hint when unauthenticated.
+- Visual limitation: the browser skill runtime was unavailable because the required `scripts/browser-client.mjs` file was missing from the installed plugin path, so interactive mobile/desktop layout, gallery controls, visible fallback inspection, invalid-password behavior, successful login, refresh persistence, and logout review remain pending. P0-M3 remains `In Review` rather than `Complete`.
 - Generated-file cleanup: `next-env.d.ts` is restored and clean after the final build. `tsconfig.tsbuildinfo` was removed from the worktree and `.gitignore` now contains exactly one `tsconfig.tsbuildinfo` rule.
-- Intended files: `.gitignore`, `next.config.mjs`, `components/product/product-gallery.tsx`, `components/product/product-card.tsx`, `app/cart/page.tsx`, `app/admin/categories/page.tsx`, `app/admin/products/page.tsx`, and this phase record.
+- Intended files: `.gitignore`, `next.config.mjs`, `components/product/product-gallery.tsx`, `components/product/product-card.tsx`, `app/cart/page.tsx`, `app/admin/categories/page.tsx`, `app/admin/products/page.tsx`, `app/admin/layout.tsx`, and this phase record.
 - Supabase MCP/resource writes, application dependencies, SQL, migrations, database, Auth, Storage, RLS, uploads, tests, CI, and P0-M4 through P0-M6 work: None.
 - Git staging, commit, and push: None.
