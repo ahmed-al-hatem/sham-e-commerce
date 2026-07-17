@@ -76,7 +76,7 @@ export default function CartPage() {
                           alt={item.product.name}
                           fill
                           className="object-cover"
-                          sizes="128px"
+                          sizes="(max-width: 1023px) 96px, 128px"
                         />
                       </div>
                     </Link>

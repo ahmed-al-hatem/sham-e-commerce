@@ -77,7 +77,7 @@ export default function AdminProductsPage() {
                 alt={product.name}
                 fill
                 className="object-cover"
-                sizes="300px"
+                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
               />
               <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
                 <Link href={`/products/${product.id}`} target="_blank">

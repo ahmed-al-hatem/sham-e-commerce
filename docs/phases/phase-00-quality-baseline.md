@@ -4,17 +4,18 @@
 
 **Status:** In Progress
 
-**Implementation:** P0-M1 and P0-M2 complete; P0-M3 through P0-M6 not started
+**Implementation:** P0-M1 and P0-M2 complete; P0-M3 in review; P0-M4 through P0-M6 not started
 
 | Baseline Item | Value |
 | ------------- | ----- |
 | Baseline commit | `60e0375d3922e12cf71ecd82d67fed717747783d` (`docs: add phased development roadmap`) |
 | P0-M1 implementation base | `d321c1d` (`docs: add phase 0 quality baseline plan`) |
 | P0-M2 implementation base | `8d11202` (`fix(deps): upgrade Next.js security patches`) |
+| P0-M3 implementation base | `c3d703e` (`docs: record P0-M2 quality foundation`) |
 | Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-P0-M1 is committed. P0-M2 is implemented and validated in a clean disposable checkout; its changes remain uncommitted. P0-M3 through P0-M6 remain planned work. Milestone status is verified from repository files, commit history, executed command results, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 and P0-M2 are committed. P0-M3 is implemented and has passed lint, strict typecheck, a typed production build, audit review, generated-file cleanup, and production-server image smoke checks. It remains in review because the in-app browser was unavailable for interactive viewport inspection and visible fallback review. P0-M4 through P0-M6 remain planned work. Milestone status is verified from repository files, commit history, executed command results, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -43,7 +44,7 @@ The phase is limited to:
 | TypeScript | TypeScript `5.7.3` remains strict with `noEmit`; standalone typecheck and the production build both validate types successfully. | Preserve strictness and prohibit source/config suppressions. |
 | Current type errors | The four baseline `TS2322` `Empty` caller errors were fixed through the existing compositional API; final standalone typecheck reports zero errors. | Treat future errors as blocking and fix them at source. |
 | Build suppression | `typescript.ignoreBuildErrors` is absent; Next.js `16.2.10` completes a typed production build across all 29 routes. | Never restore build-error suppression. |
-| Image optimization | `next.config.mjs` sets `images.unoptimized: true` globally. All discovered application image strings are local; `/images/placeholder.jpg` is missing while `public/placeholder.jpg` exists. | Inventory sources, repair fallback, then remove the global bypass; add no remote host without evidence. |
+| Image optimization | The P0-M3 working tree uses Next.js default image optimization with no global or per-image bypass. All discovered application image strings are local; the fallback now uses tracked `/placeholder.jpg` and guards against repeated fallback errors. | Preserve optimization, local-source validation, responsive sizing, and narrow fallback behavior; add no remote host without evidence. |
 | Test framework | No test dependencies, config, scripts, test directories, or test files were found. | Compare current compatible options and introduce a minimal unit/component foundation without Supabase. |
 | CI | No `.github/` workflow or repository CI configuration was found. | Add a least-privilege quality workflow after local scripts are stable. |
 | README | Documents Node `24.18.0`, npm `11.x`, `npm ci`, development, lint, typecheck, and build commands; the broader prototype/CI documentation remains incomplete. | Preserve the verified commands and finish limitations/CI documentation in P0-M6. |
@@ -365,18 +366,24 @@ Report selected ESLint packages/config and official compatibility source, script
 
 ## 13. P0-M3 — Image and Production Build Foundation
 
+**Status:** In Review on 2026-07-17; implementation, generated-file cleanup, and automated checks pass, while interactive viewport and visible fallback review remain pending.
+
 ### Goal
 
 Enable Next.js production image optimization, eliminate invalid tracked image references, and verify meaningful responsive image behavior without redesigning the Arabic storefront.
 
 ### Current Evidence
 
-- `next.config.mjs` globally sets `images.unoptimized: true`.
-- The inspected application uses `next/image`; literal/data image sources resolve under `public/images/` except `/images/placeholder.jpg`.
-- `components/product/product-gallery.tsx` uses `/images/placeholder.jpg` when its image array is empty, but the repository tracks `public/placeholder.jpg` instead.
-- No application remote image source or `remotePatterns` configuration was found.
-- Inspected `Image` instances provide literal/data-derived `alt` text and `sizes`; correctness and layout behavior still require review.
-- The README contains an external HTML `<img>` URL, but that documentation image is not a Next.js application image source.
+- The application contains 12 `next/image` instances. Every `fill` image has a positioned parent with a fixed size or aspect ratio, and every instance has contextual `alt` text and `sizes`.
+- Seventeen unique local content-image paths were traced through literals and `lib/data.ts`; the only invalid source was `/images/placeholder.jpg`.
+- `components/product/product-gallery.tsx` and `components/product/product-card.tsx` now use tracked `/placeholder.jpg` for empty or failed sources and do not reapply the same fallback when it fails.
+- `next.config.mjs` no longer disables image optimization. No per-image `unoptimized`, `remotePatterns`, `dangerouslyAllowSVG`, remote application image source, or arbitrary user-provided URL was added.
+- Product cards, cart images, and admin grids now advertise responsive widths that match their existing Tailwind breakpoints; no layout or visual redesign was made.
+- A network-enabled production build completed all 29 routes and explicitly ran TypeScript after the restricted sandbox build failed only while fetching Google Fonts. The production server returned optimized image responses from `/_next/image` for the hero image, `/placeholder.jpg`, and a product image.
+- `/`, `/categories`, `/categories/oils`, `/products/1`, `/search?q=زيت`, `/cart`, `/checkout`, `/admin/categories`, and `/admin/products` returned HTTP `200` with root `dir="rtl"` and no `/images/placeholder.jpg` in rendered HTML. The in-app browser backend was unavailable, so interactive mobile/desktop inspection remains pending.
+- `npm audit` reports two moderate PostCSS advisories through Next.js; the available forced fix is breaking and was not applied.
+- `next-env.d.ts` is clean, `tsconfig.tsbuildinfo` was removed, and `.gitignore` now ignores `tsconfig.tsbuildinfo`.
+- The README contains an external HTML `<img>` URL, but that documentation image is not a Next.js application image source and does not require `remotePatterns`.
 
 ### Scope
 
@@ -1038,4 +1045,22 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Audit: `npm audit` reports two moderate PostCSS advisories through Next.js; the suggested forced fix is breaking and was not applied.
 - P0-M3 image configuration, tests, CI, Supabase application/project resources, database, Auth, Storage, and RLS changes: None.
 - Final repository review: active source/config contains no TypeScript or ESLint suppression, `next-env.d.ts` has no diff, lockfile changes add only the two approved top-level lint dependencies and their transitive packages, and `git diff --check` passes.
+- Git staging, commit, and push: None.
+
+### P0-M3 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `c3d703e` before milestone changes.
+- Image inventory: 12 `next/image` instances, 17 unique local content-image paths, four local metadata icons, and no remote application image source. All 12 `fill` instances have positioned, dimensioned parents, `sizes`, and contextual `alt` text.
+- Source/fallback repair: the single invalid `/images/placeholder.jpg` reference was changed to tracked `/placeholder.jpg`; gallery and shared product-card failures now switch once per failed source and stop retrying when the fallback itself fails.
+- Responsive sizing: the shared two-/three-/four-column product-card pattern, cart thumbnail breakpoint, and admin category/product grids now declare widths matching their existing layouts.
+- Image configuration: `images.unoptimized` was removed; no per-image bypass, `remotePatterns`, `dangerouslyAllowSVG`, broad host rule, CSP change, remote asset, or arbitrary user-controlled image URL was added.
+- Clean dependency validation: final `npm ci` installed 499 packages and exited `0`; `package.json` and `package-lock.json` are unchanged by P0-M3. Existing Recharts deprecation and npm install-script approval warnings remain outside this milestone.
+- Quality checks: final `npm run lint` and `npm run typecheck` exited `0`. A post-implementation `npm run build` exited `0`, explicitly ran TypeScript, and generated all 29 routes with default image optimization enabled.
+- Build environment warning: the restricted sandbox build failed only while fetching Noto Sans Arabic from Google Fonts. A network-enabled final `npm run build` then exited `0`, explicitly ran TypeScript, and generated all 29 routes.
+- Audit: `npm audit` reports two moderate PostCSS advisories through Next.js. The available remediation is `npm audit fix --force`, which would install a breaking Next.js version, so no audit fix, forced update, or unrelated dependency change was made.
+- Production-server smoke review: `/`, `/categories`, `/categories/oils`, `/products/1`, `/search?q=زيت`, `/cart`, `/checkout`, `/admin/categories`, and `/admin/products` returned HTTP `200` and root `dir="rtl"`. Public home/category/product HTML contained optimized `/_next/image` URLs; direct hero, fallback, and product optimizer requests returned HTTP `200` image responses.
+- Visual limitation: the in-app browser inventory was empty, so interactive mobile/desktop layout, gallery controls, and visible fallback inspection remain pending and P0-M3 remains `In Review` rather than `Complete`.
+- Generated-file cleanup: `next-env.d.ts` is restored and clean after the final build. `tsconfig.tsbuildinfo` was removed from the worktree and `.gitignore` now contains exactly one `tsconfig.tsbuildinfo` rule.
+- Intended files: `.gitignore`, `next.config.mjs`, `components/product/product-gallery.tsx`, `components/product/product-card.tsx`, `app/cart/page.tsx`, `app/admin/categories/page.tsx`, `app/admin/products/page.tsx`, and this phase record.
+- Supabase MCP/resource writes, application dependencies, SQL, migrations, database, Auth, Storage, RLS, uploads, tests, CI, and P0-M4 through P0-M6 work: None.
 - Git staging, commit, and push: None.

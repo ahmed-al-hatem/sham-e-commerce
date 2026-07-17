@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Heart, ShoppingBag, Star } from 'lucide-react'
@@ -10,14 +11,21 @@ import { Product } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
+const FALLBACK_IMAGE = '/placeholder.jpg'
+
 interface ProductCardProps {
   product: Product
   className?: string
 }
 
 export function ProductCard({ product, className }: ProductCardProps) {
+  const [failedImageSource, setFailedImageSource] = useState<string | null>(null)
   const { addToCart, addToWishlist, removeFromWishlist, isInWishlist, formatPrice } = useStore()
   const inWishlist = isInWishlist(product.id)
+  const primaryImageSource = product.images[0]
+  const imageSource = !primaryImageSource || failedImageSource === primaryImageSource
+    ? FALLBACK_IMAGE
+    : primaryImageSource
   const discount = product.originalPrice 
     ? Math.round((1 - product.price / product.originalPrice) * 100) 
     : 0
@@ -31,11 +39,14 @@ export function ProductCard({ product, className }: ProductCardProps) {
       <div className="relative aspect-square overflow-hidden bg-secondary">
         <Link href={`/products/${product.id}`}>
           <Image
-            src={product.images[0]}
+            src={imageSource}
             alt={product.name}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+            onError={() => {
+              if (imageSource !== FALLBACK_IMAGE) setFailedImageSource(imageSource)
+            }}
           />
         </Link>
         
