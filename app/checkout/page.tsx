@@ -1,9 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
 import { CreditCard, Banknote, Building, ShoppingBag, Check, Lock, ChevronLeft, Tag, X } from 'lucide-react'
 import { useStore } from '@/lib/store-context'
 import { Header } from '@/components/layout/header'
@@ -14,7 +13,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
-import { Empty } from '@/components/ui/empty'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { validateCoupon, type Coupon } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
@@ -25,7 +31,6 @@ const paymentMethods = [
 ]
 
 export default function CheckoutPage() {
-  const router = useRouter()
   const {
     cart,
     cartTotal,
@@ -46,20 +51,22 @@ export default function CheckoutPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null)
   const [couponError, setCouponError] = useState('')
 
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
+  const [formData, setFormData] = useState(() => ({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
     country: 'سوريا',
     city: '',
     area: '',
     address: '',
     notes: '',
-  })
+  }))
+  const [formUserId, setFormUserId] = useState<string | null>(user?.id ?? null)
 
-  // Pre-fill from logged-in user
-  useEffect(() => {
+  // Adjust the form once when browser-stored user data becomes available.
+  if ((user?.id ?? null) !== formUserId) {
+    setFormUserId(user?.id ?? null)
     if (user) {
       setFormData((prev) => ({
         ...prev,
@@ -69,7 +76,7 @@ export default function CheckoutPage() {
         phone: user.phone || prev.phone,
       }))
     }
-  }, [user])
+  }
 
   const discount = appliedCoupon
     ? Math.round((cartTotal * appliedCoupon.discountPercent) / 100)
@@ -148,16 +155,21 @@ export default function CheckoutPage() {
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center py-16">
-          <Empty
-            icon={<ShoppingBag className="h-12 w-12" />}
-            title="سلة التسوق فارغة"
-            description="أضف منتجات للسلة أولاً"
-          >
-            <Link href="/categories">
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                تصفح المنتجات
-              </Button>
-            </Link>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <ShoppingBag className="h-12 w-12" />
+              </EmptyMedia>
+              <EmptyTitle>سلة التسوق فارغة</EmptyTitle>
+              <EmptyDescription>أضف منتجات للسلة أولاً</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Link href="/categories">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                  تصفح المنتجات
+                </Button>
+              </Link>
+            </EmptyContent>
           </Empty>
         </main>
         <Footer />

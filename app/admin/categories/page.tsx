@@ -30,7 +30,7 @@ export default function AdminCategoriesPage() {
                 alt={category.name}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
-                sizes="400px"
+                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
               />
               <div className="absolute inset-0 bg-foreground/20" />
               <div className="absolute bottom-0 inset-x-0 p-4">

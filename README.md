@@ -1,35 +1,158 @@
-# v0-arabic-e-commerce-app
+# Sham Arabic E-commerce App
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+Sham Arabic E-commerce App is an Arabic RTL e-commerce prototype built with Next.js App Router and React. The application demonstrates storefront, cart, checkout, profile, order-tracking, and admin-shaped workflows, but it is not production ready.
 
-## Built with v0
+Passing the Phase 0 quality checks proves only the current repository baseline: reproducible npm install, lint, strict typecheck, representative tests, optimized images, a typed production build, CI, and documentation. It does not prove production commerce, identity, authorization, payment, data-security, deployment, or operational readiness.
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+## Current Status
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_ar0oCooNsVfeK10yuHnzUQkHfLYa)
+The current implementation is a browser-based prototype:
 
-## Getting Started
+- Catalog, categories, coupons, reviews, shipping values, and exchange rates are static source-controlled data.
+- Cart, wishlist, selected currency, mock user data, addresses, and orders are stored in browser `localStorage`.
+- Admin access is a development-only client-side gate backed by `sessionStorage`.
+- Login and registration are mock flows and do not create trusted server sessions.
+- Checkout and payment choices are UI-only or browser-local behavior.
+- There is no application Supabase client, database schema, Supabase Auth integration, RLS-backed authorization, Supabase Storage integration, payment provider, webhook, production deployment runbook, or operational readiness claim.
 
-First, run the development server:
+Do not use the current admin gate, browser storage, checkout, or payment screens to protect or process real customer, order, inventory, or payment data.
+
+## Technology Stack
+
+- Next.js `16.2.10` with the App Router
+- React and React DOM `19.2.7`
+- TypeScript `5.7.3` with strict checking
+- Tailwind CSS `4.2.0`
+- shadcn/ui-style Radix components
+- Lucide icons
+- Sonner notifications
+- Vercel Analytics
+- Vitest `4.1.10`, React Testing Library `16.3.2`, jsdom `29.1.1`, jest-dom `6.9.1`, and User Event `14.6.1`
+
+## Prerequisites
+
+Use the repository runtime and package-manager contract:
+
+- Node.js `24.18.0`, declared in [.nvmrc](.nvmrc)
+- Node engine: `24.x`
+- npm engine: `11.x`
+- npm package manager: `npm@11.17.0`
+- npm only, with [package-lock.json](package-lock.json) as the authoritative lockfile
+
+Yarn and pnpm are not supported for this repository. Do not regenerate the lockfile with another package manager, and do not use `npm update` as normal setup.
+
+## Installation
+
+```bash
+nvm use
+node --version
+npm --version
+npm ci
+```
+
+`npm ci` installs exactly from the committed lockfile and is the supported setup command for contributors and CI.
+
+## Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000` after the development server starts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Quality Commands
 
-## Learn More
+Run the repository checks before review:
 
-To learn more, take a look at the following resources:
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+Supported commands:
 
-<a href="https://v0.app/chat/api/kiro/clone/ahmed-al-hatem/v0-arabic-e-commerce-app" alt="Open in Kiro"><img src="https://pdgvvgmkdvyeydso.public.blob.vercel-storage.com/open%20in%20kiro.svg?sanitize=true" /></a>
+- `npm run lint`: ESLint quality checks.
+- `npm run typecheck`: strict TypeScript validation without emitting files.
+- `npm test`: deterministic Vitest run that exits.
+- `npm run test:watch`: interactive local Vitest watch mode.
+- `npm run build`: typed Next.js production build.
+
+## Testing
+
+Current tests are representative unit/component coverage, not full application coverage:
+
+- [tests/unit/order-totals.test.ts](tests/unit/order-totals.test.ts)
+- [tests/components/product-gallery.test.tsx](tests/components/product-gallery.test.tsx)
+
+The current deterministic suite passes 2 test files and 5 test cases. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
+
+See [docs/testing-strategy.md](docs/testing-strategy.md) for the maintained testing guidance.
+
+## Continuous Integration
+
+The repository quality workflow lives at [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+- Workflow name: `Quality`
+- Job/check name: `Quality Gate`
+- Triggers: pull requests and pushes to `main`
+- Runtime: Node from `.nvmrc`
+- npm: verified from `packageManager`
+- Commands: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`
+- Secrets: none required
+- Supabase access: none required
+- Deployment: none
+
+The workflow supplies the `Quality Gate` check. Repository owners may configure it as a required branch-protection check; this repository documentation does not claim branch protection is already configured.
+
+Existing external integrations may create preview or deployment-related checks, but the repository `Quality` workflow itself does not deploy.
+
+## Prototype Limitations
+
+The visible UI is useful for design and workflow discussion, but the current implementation has important boundaries:
+
+- Static/source-controlled catalog and business data.
+- Browser-local state and `localStorage` persistence.
+- `sessionStorage` prototype admin state.
+- Mock user authentication.
+- Client-only mock admin gate.
+- No trustworthy server-side authorization.
+- Browser-local or UI-only orders.
+- UI-only checkout and payment choices.
+- No real payment provider integration.
+- No application Supabase client integration.
+- No database schema or persisted system of record.
+- No Supabase Auth integration.
+- No RLS-backed authorization.
+- No production Storage integration.
+- No production deployment or operational readiness claim.
+
+The current admin gate is development-only and must never protect real data or mutations.
+
+## Supabase Tooling Context
+
+The repository contains Supabase-focused agent skill instructions for later approved phases:
+
+- [.agents/skills/supabase/SKILL.md](.agents/skills/supabase/SKILL.md)
+- [.agents/skills/supabase-postgres-best-practices/SKILL.md](.agents/skills/supabase-postgres-best-practices/SKILL.md)
+
+A Codex environment may expose Supabase MCP for later authorized work. These tools are not application runtime integration, and contributors should not assume they have connected MCP credentials. Phase 1 is the earliest phase where Supabase architecture or tooling integration may begin. The application currently implements no database, Auth, Storage, RLS, migration, or Supabase client capability.
+
+## v0 Provenance
+
+This repository originated from and remains linked to a v0 project:
+
+[Continue working on v0](https://v0.app/chat/projects/prj_ar0oCooNsVfeK10yuHnzUQkHfLYa)
+
+The useful provenance link is preserved, but the previous unsupported statement that every merge to `main` automatically deploys has been removed. Production deployment ownership, promotion, environments, rollback, monitoring, and operational release procedures are not defined in Phase 0.
+
+## Repository Documentation
+
+- [AGENTS.md](AGENTS.md)
+- [docs/agents-audit.md](docs/agents-audit.md)
+- [docs/requirements.md](docs/requirements.md)
+- [docs/roadmap.md](docs/roadmap.md)
+- [docs/development-workflow.md](docs/development-workflow.md)
+- [docs/testing-strategy.md](docs/testing-strategy.md)
+- [docs/phases/phase-00-quality-baseline.md](docs/phases/phase-00-quality-baseline.md)

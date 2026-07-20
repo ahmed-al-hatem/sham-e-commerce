@@ -2,17 +2,23 @@
 
 ## 1. Phase Status
 
-**Status:** Planned
+**Status:** Complete
 
-**Implementation:** Not Started
+**Implementation:** P0-M1 through P0-M6 complete
 
 | Baseline Item | Value |
 | ------------- | ----- |
 | Baseline commit | `60e0375d3922e12cf71ecd82d67fed717747783d` (`docs: add phased development roadmap`) |
-| Current branch | `main` |
+| P0-M1 implementation base | `d321c1d` (`docs: add phase 0 quality baseline plan`) |
+| P0-M2 implementation base | `8d11202` (`fix(deps): upgrade Next.js security patches`) |
+| P0-M3 implementation base | `c3d703e` (`docs: record P0-M2 quality foundation`) |
+| P0-M4 implementation base | `b9a88d2` (`docs: mark P0-M3 complete`) |
+| P0-M5 implementation base | `8d39376` (`docs: record P0-M4 completion`) |
+| P0-M6 implementation base | `e1834d4` (`docs: record P0-M5 completion`) |
+| Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-The requirements, roadmap, and this execution plan document intended work; no Phase 0 implementation has started. Milestone status shall be verified from repository files, commit history, executed command results, and CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 through P0-M6 are complete. P0-M6 rewrites the README around the Sham Arabic RTL prototype, adds maintained development-workflow and testing-strategy documentation, corrects unsupported deployment wording, and records the clean-checkout documentation walkthrough. Phase 0 is complete as a quality and documentation baseline only. It does not claim production commerce, trusted identity, authorization, payment, data isolation, deployment, or Supabase application readiness. Milestone status is verified from repository files, commit history, executed command results, user-provided manual verification, and CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -33,18 +39,18 @@ The phase is limited to:
 
 | Area | Current State | Phase 0 Consequence |
 | ---- | ------------- | ------------------- |
-| Package manager | npm is evidenced by committed `package-lock.json`; README also lists Yarn and pnpm without a repository policy. | Establish npm as the supported workflow and remove ambiguous alternatives from project instructions. |
-| Lockfile | `package-lock.json` is tracked, uses lockfile version 3, and its root dependency specifications match `package.json` in the read-only comparison. | Use `npm ci`; reject unintended lockfile churn and do not run `npm update`. |
-| Node/npm versions | No `.nvmrc`, `.node-version`, `engines`, or `packageManager` contract exists. The planning machine reports Node `v24.18.0` and npm `11.17.0`, but those are observations, not approved support versions. | Select compatible supported versions before adding metadata or CI configuration. |
-| Package scripts | `package.json` defines `dev`, `build`, `start`, and `lint`; no `typecheck` or test script exists. | Add only scripts backed by installed/configured tools and verify every documented command. |
-| ESLint | `lint` calls `eslint .`, but no ESLint dependency, executable, or repository configuration was found. | Research the current Next.js 16/ESLint compatibility path, then add a pinned, reproducible setup. |
-| TypeScript | TypeScript `5.7.3` is declared; `strict: true` and `noEmit: true` are enabled. | Preserve strict mode and add a standalone deterministic typecheck script. |
-| Current type errors | A read-only run of local `tsc --noEmit --incremental false` exited `2` with four `TS2322` errors in cart, checkout, profile, and wishlist use of `components/ui/empty.tsx`. | Split tooling, error remediation, and suppression removal into reviewable P0-M2 subchanges. Re-run diagnostics after tool/runtime selection. |
-| Build suppression | `next.config.mjs` sets `typescript.ignoreBuildErrors: true`. | Remove only after typecheck passes; never restore it to declare completion. |
-| Image optimization | `next.config.mjs` sets `images.unoptimized: true` globally. All discovered application image strings are local; `/images/placeholder.jpg` is missing while `public/placeholder.jpg` exists. | Inventory sources, repair fallback, then remove the global bypass; add no remote host without evidence. |
-| Test framework | No test dependencies, config, scripts, test directories, or test files were found. | Compare current compatible options and introduce a minimal unit/component foundation without Supabase. |
-| CI | No `.github/` workflow or repository CI configuration was found. | Add a least-privilege quality workflow after local scripts are stable. |
-| README | Generic v0/Next.js instructions list three package managers and claim every `main` merge deploys automatically without repository-local evidence. | Document the actual Sham prototype, verified npm workflow, commands, limitations, and CI boundary. |
+| Package manager | npm is the sole supported package manager, evidenced by committed `package-lock.json`, `packageManager: npm@11.17.0`, and npm-only README instructions. | Preserve the npm contract in later local and CI workflows; do not introduce Yarn or pnpm lockfiles. |
+| Lockfile | `package-lock.json` is tracked at lockfile version 3; its root identity and engine metadata match `package.json`, and disposable `npm ci` produced no lockfile drift. | Continue using `npm ci`; reject unintended lockfile churn and do not run `npm update`. |
+| Node/npm versions | `.nvmrc` declares Node `24.18.0`; `engines` supports Node `24.x` with npm `11.x`; `packageManager` records the verified npm `11.17.0` CLI. | Reuse the same contract in future CI and review it before the selected LTS line reaches end of support. |
+| Package scripts | `package.json` defines `dev`, `build`, `start`, `lint`, strict `typecheck`, deterministic `test`, and interactive `test:watch`. | Keep quality scripts deterministic; P0-M5 may call `npm test` in CI while watch mode remains local-only. |
+| ESLint | ESLint `9.39.5` and `eslint-config-next` `16.2.10` use the official flat `core-web-vitals` plus TypeScript configuration; clean lint reports zero errors and warnings. | Preserve the enforced rule set and extend it only through reviewed evidence. |
+| TypeScript | TypeScript `5.7.3` remains strict with `noEmit`; standalone typecheck and the production build both validate types successfully. | Preserve strictness and prohibit source/config suppressions. |
+| Current type errors | The four baseline `TS2322` `Empty` caller errors were fixed through the existing compositional API; final standalone typecheck reports zero errors. | Treat future errors as blocking and fix them at source. |
+| Build suppression | `typescript.ignoreBuildErrors` is absent; Next.js `16.2.10` completes a typed production build across all 29 routes. | Never restore build-error suppression. |
+| Image optimization | The P0-M3 working tree uses Next.js default image optimization with no global or per-image bypass. All discovered application image strings are local; the fallback now uses tracked `/placeholder.jpg` and guards against repeated fallback errors. | Preserve optimization, local-source validation, responsive sizing, and narrow fallback behavior; add no remote host without evidence. |
+| Test framework | Vitest `4.1.10`, React Testing Library `16.3.2`, jsdom `29.1.1`, jest-dom `6.9.1`, and User Event `14.6.1` provide five deterministic unit/component tests with explicit cleanup. | Preserve behavior-focused coverage; keep E2E, coverage thresholds, and CI outside P0-M4. |
+| CI | `.github/workflows/ci.yml` defines the `Quality` workflow with the `Quality Gate` job for all pull requests and pushes to `main`. It uses least-privilege `contents: read`, concurrency cancellation, a 20-minute timeout, Node `24.18.0` from `.nvmrc`, npm `11.17.0` from `packageManager`, npm cache keyed by `package-lock.json`, `NEXT_TELEMETRY_DISABLED=1`, `persist-credentials: false`, and immutable action SHAs. | Preserve install, lint, typecheck, test, and build as required fail-fast checks; branch-protection configuration remains repository-owner work. |
+| README | Documents Node `24.18.0`, npm `11.x`, `npm ci`, development, lint, typecheck, and build commands; the broader prototype/CI documentation remains incomplete. | Preserve the verified commands and finish limitations/CI documentation in P0-M6. |
 | Development workflow documentation | `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist. | Create them only after tools and commands are selected and verified. |
 | Existing application behavior | Arabic RTL UI is rooted at `app/layout.tsx` with `lang="ar"` and `dir="rtl"`; catalog is static, state/orders/users are browser-local, auth/admin/payment are mock or UI-only. | Preserve presentation and behavior; do not turn quality fixes into backend, auth, commerce, or redesign work. |
 
@@ -70,13 +76,13 @@ Both skills shall be re-read when a relevant Supabase milestone begins. The gene
 | Tool | Current Evidence | Phase 0 Use |
 | ---- | ---------------- | ----------- |
 | Git | Tracked history and clean baseline on `main`; read-only commands require the per-command safe-directory override in this environment. | Diff/status/history review; focused branches/commits during later implementation. |
-| npm | Committed lockfile version 3; observed npm `11.17.0`; no supported version declared. | Package-manager baseline and later `npm ci` after approval. |
-| Next.js | `next` `16.2.0`, App Router, local Next executable present. | Production build and image behavior after quality configuration is implemented. |
-| React | React/React DOM `^19`. | Test-tool compatibility input; no framework change in Phase 0. |
-| TypeScript | `5.7.3`, local compiler present, strict configuration. | Read-only diagnostics now; standalone `typecheck` after P0-M2 tooling. |
+| npm | Committed lockfile version 3; npm `11.x` is supported and npm `11.17.0` is the verified package manager recorded in the manifest. | Reproducible `npm ci` for local work and later CI. |
+| Next.js | `next` `16.2.10`, App Router, typed production build verified. | Production build and image behavior; P0-M3 still owns image optimization. |
+| React | React/React DOM `19.2.7`. | Test-tool compatibility input; no framework change in P0-M2. |
+| TypeScript | `5.7.3`, strict configuration, standalone `typecheck` passing. | Blocking local and future CI validation. |
 | Tailwind CSS | Tailwind `4.2.0` through `@tailwindcss/postcss`; active CSS is `app/globals.css`. | Preserve styles/RTL; no design-system migration. |
 | shadcn/ui-style components | `components.json` selects New York style, RSC, TSX, CSS variables, Lucide, and repository aliases. | Candidate for a small component behavior test; preserve generated primitive conventions. |
-| Existing scripts | `npm run dev`, `npm run build`, `npm run start`, `npm run lint`. | `lint` is currently incomplete; build is not trustworthy while suppression remains. |
+| Existing scripts | `npm run dev`, `npm run build`, `npm run start`, `npm run lint`, `npm run typecheck`. | Lint/typecheck/build are verified; test scripts remain P0-M4 work. |
 | Existing pure helpers | `lib/currency.ts`, coupon/shipping/total helpers in `lib/data.ts`, and storage parsing helpers. | Candidates for representative unit tests after a test runner is approved. |
 
 > Phase 0 may inspect Supabase MCP connectivity and installed skills for planning context only. It shall not perform any Supabase application, database, Auth, Storage, RLS, project, or environment modification.
@@ -101,7 +107,7 @@ Both skills shall be re-read when a relevant Supabase milestone begins. The gene
 - `AGENTS.md`, `docs/agents-audit.md`, `docs/requirements.md`, and `docs/roadmap.md` exist and are the controlling sources for this phase.
 - This Phase 0 plan is reviewed and approved before implementation.
 - Supabase implementation is explicitly excluded; MCP/skills are planning context only.
-- npm is supported by the committed lockfile; the exact Node/npm support versions remain an approval item for P0-M1.
+- npm is supported by the committed lockfile; P0-M1 approved Node `24.18.0`/`24.x` and npm `11.x` with npm `11.17.0` as the verified package-manager version.
 - The worktree is inspected before every milestone and unrelated user changes are preserved.
 - The current prototype limitations and Arabic RTL behavior are documented as baseline behavior.
 - ESLint, test-runner, DOM environment, component-testing, and CI choices are reviewed for the actual Next.js/React/Node matrix inside their milestone.
@@ -173,17 +179,20 @@ Phase 0 enables later requirements but does not satisfy backend, Supabase, Auth,
 
 ## 11. P0-M1 — Runtime and Package Manager Baseline
 
+**Status:** Complete on 2026-07-16; changes are validated and uncommitted.
+
 ### Goal
 
 Establish npm as the supported package manager, approve compatible Node.js/npm versions, and demonstrate a reproducible clean dependency installation from the committed lockfile without unrelated dependency updates.
 
 ### Current Evidence
 
-- `package-lock.json` is committed at lockfile version 3 and has the same package name/version and top-level dependency specifications as `package.json`.
-- No pnpm/Yarn lockfile was found, but README presents npm, Yarn, and pnpm as equivalent choices.
-- No supported Node/npm version, `.nvmrc`, `.node-version`, `engines`, or `packageManager` metadata exists.
-- The planning machine reports Node `v24.18.0` and npm `11.17.0`; compatibility/support shall be approved rather than inferred from this observation.
-- The package name is still `my-project`, which does not identify Sham.
+- npm is the sole documented package manager, supported by the committed lockfile and `packageManager: npm@11.17.0`; no pnpm or Yarn lockfile was introduced.
+- `.nvmrc` pins Node `24.18.0`, while manifest/lockfile engine metadata supports Node `24.x` and npm `11.x`.
+- The private package identity changed from generic `my-project` to npm-safe `v0-arabic-e-commerce-app` in both the manifest and lockfile root metadata.
+- A disposable clean snapshot completed `npm ci` with Node `v24.18.0` and npm `11.17.0`; the lockfile SHA-256 remained unchanged before and after installation.
+- The install reported two existing audit findings (one moderate and one high), a Recharts deprecation warning, and a pending `sharp` install-script approval warning; no dependency update or audit fix was run because those actions are outside P0-M1.
+- `npm run build` compiled successfully but failed while prerendering `/search` because the pre-existing `useSearchParams()` call is not wrapped in Suspense. P0-M1 did not modify application code, so remediation remains later-milestone work.
 
 ### Scope
 
@@ -263,22 +272,21 @@ Report the approved Node/npm versions, version files/metadata selected, exact cl
 
 ## 12. P0-M2 — ESLint and TypeScript Foundation
 
+**Status:** Complete on 2026-07-17; changes are validated and uncommitted.
+
 ### Goal
 
 Provide a current compatible ESLint configuration, deterministic `lint` and strict `typecheck` scripts, focused remediation of existing errors, and removal of TypeScript build suppression without changing runtime behavior.
 
 ### Current Evidence
 
-- `package.json` defines `lint: eslint .`, but no ESLint dependency, local executable, or configuration is present.
-- Next.js is `16.2.0`, React is `^19`, TypeScript is `5.7.3`, and `strict: true`/`noEmit: true` are active.
-- `next.config.mjs` sets `typescript.ignoreBuildErrors: true`.
-- A read-only local diagnostic using `tsc --noEmit --incremental false --pretty false` exited `2` with four errors:
-  - `app/cart/page.tsx:24`
-  - `app/checkout/page.tsx:152`
-  - `app/profile/page.tsx:199`
-  - `app/wishlist/page.tsx:22`
-- All four are `TS2322`: callers pass `icon`, `title`, and `description` to `Empty`, while `components/ui/empty.tsx` accepts ordinary `div` props and exposes composition primitives separately.
-- No `@ts-ignore` or `@ts-nocheck` was found in the inspected application paths.
+- The clean baseline had no ESLint executable/configuration, four strict `TS2322` `Empty` errors, skipped build type validation, and the `/search` missing-Suspense prerender failure.
+- ESLint `9.39.5` and `eslint-config-next` `16.2.10` are exact development dependencies; the config package resolves compatible `typescript-eslint` `8.64.0` tooling for TypeScript `5.7.3`.
+- The official flat Next.js `core-web-vitals` and TypeScript configurations initially reported 14 errors and 23 warnings; source remediation reduced both counts to zero without rule overrides.
+- The four `Empty` callers now compose `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, and `EmptyContent`; strict typecheck reports zero errors.
+- `/search` is a Server Component shell with a lightweight Arabic Suspense fallback around the existing client search implementation. Production HTTP smoke checks returned `200` with root RTL for `/search` and `/search?q=زيت`.
+- `typescript.ignoreBuildErrors` is removed. The final build explicitly ran TypeScript and prerendered all 29 routes successfully while `images.unoptimized: true` remained untouched for P0-M3.
+- No `@ts-ignore`, `@ts-nocheck`, broad `any`, relaxed strictness, source exclusion, or lint-rule override was introduced.
 
 ### Scope
 
@@ -314,7 +322,7 @@ P0-M2 should be split even though the current diagnostic shows only four errors,
 
 ### Verification Commands
 
-`typecheck` is a planned script until P0-M2A creates it:
+The implemented verification commands are:
 
 ```bash
 npm run lint
@@ -328,7 +336,7 @@ For diagnosis during implementation, use the installed script rather than an unp
 
 ### Acceptance Criteria
 
-- ESLint packages/configuration are compatible with the approved Node, Next.js 16.2.0, React 19, and TypeScript setup.
+- ESLint packages/configuration are compatible with the approved Node, Next.js 16.2.10, React 19, and TypeScript setup.
 - `npm run lint` succeeds from a clean install with a deterministic exit code.
 - `npm run typecheck` exists, uses strict TypeScript without emission, and succeeds.
 - All current TypeScript errors are fixed at source; the four known `Empty` call sites are covered by review/testing.
@@ -361,18 +369,25 @@ Report selected ESLint packages/config and official compatibility source, script
 
 ## 13. P0-M3 — Image and Production Build Foundation
 
+**Status:** Complete on 2026-07-18; implementation, generated-file cleanup, automated checks, image/fallback review, responsive desktop/mobile review, and the mock admin login-flow review pass.
+
 ### Goal
 
 Enable Next.js production image optimization, eliminate invalid tracked image references, and verify meaningful responsive image behavior without redesigning the Arabic storefront.
 
 ### Current Evidence
 
-- `next.config.mjs` globally sets `images.unoptimized: true`.
-- The inspected application uses `next/image`; literal/data image sources resolve under `public/images/` except `/images/placeholder.jpg`.
-- `components/product/product-gallery.tsx` uses `/images/placeholder.jpg` when its image array is empty, but the repository tracks `public/placeholder.jpg` instead.
-- No application remote image source or `remotePatterns` configuration was found.
-- Inspected `Image` instances provide literal/data-derived `alt` text and `sizes`; correctness and layout behavior still require review.
-- The README contains an external HTML `<img>` URL, but that documentation image is not a Next.js application image source.
+- The application contains 12 `next/image` instances. Every `fill` image has a positioned parent with a fixed size or aspect ratio, and every instance has contextual `alt` text and `sizes`.
+- Seventeen unique local content-image paths were traced through literals and `lib/data.ts`; the only invalid source was `/images/placeholder.jpg`.
+- `components/product/product-gallery.tsx` and `components/product/product-card.tsx` now use tracked `/placeholder.jpg` for empty or failed sources and do not reapply the same fallback when it fails.
+- `next.config.mjs` no longer disables image optimization. No per-image `unoptimized`, `remotePatterns`, `dangerouslyAllowSVG`, remote application image source, or arbitrary user-provided URL was added.
+- Product cards, cart images, and admin grids now advertise responsive widths that match their existing Tailwind breakpoints; no layout or visual redesign was made.
+- A network-enabled production build completed all 29 routes and explicitly ran TypeScript after the restricted sandbox build failed only while fetching Google Fonts. The production server returned optimized image responses from `/_next/image` for the hero image, `/placeholder.jpg`, and a product image.
+- `/`, `/categories`, `/categories/oils`, `/products/1`, `/search?q=زيت`, `/cart`, `/checkout`, `/admin/categories`, and `/admin/products` returned HTTP `200` with root `dir="rtl"` and no `/images/placeholder.jpg` in rendered HTML. User-provided manual verification confirmed that the public storefront, product cards, product gallery main image and thumbnails, cart thumbnails, admin category/product image grids, missing-image fallback, desktop/mobile layouts, and Arabic RTL presentation work as intended.
+- The admin mock gate initially exposed blank/non-responsive behavior during review. `app/admin/layout.tsx` now uses direct React client state with post-mount `sessionStorage` initialization. User-provided manual verification confirmed the Arabic invalid-password error, login by submit-button click and Enter with the existing mock password, authenticated `/admin`, `/admin/categories`, and `/admin/products`, refresh persistence while `sessionStorage` is available, and logout back to the login screen. This remains a browser-local prototype and is not production authentication or authorization; no dependency change was required.
+- `npm audit` reports two moderate PostCSS advisories through Next.js; the available forced fix is breaking and was not applied.
+- `next-env.d.ts` is clean, `tsconfig.tsbuildinfo` was removed, and `.gitignore` now ignores `tsconfig.tsbuildinfo`.
+- The README contains an external HTML `<img>` URL, but that documentation image is not a Next.js application image source and does not require `remotePatterns`.
 
 ### Scope
 
@@ -446,17 +461,23 @@ Report the image inventory method, missing references found/fixed, canonical fal
 
 ## 14. P0-M4 — Test Framework Foundation
 
+**Status:** Complete on 2026-07-18; deterministic unit/component tests, failure semantics, clean-install reproducibility, lint, strict typecheck, typed production build, and audit review pass.
+
 ### Goal
 
 Select a current compatible unit/component testing stack and establish deterministic representative behavior tests without Supabase, E2E scope, or production-backend claims.
 
 ### Current Evidence
 
-- No test dependency, runner, configuration, setup file, script, test directory, or test file exists.
-- The stack is Next.js `16.2.0`, React `^19`, TypeScript `5.7.3`, App Router, Tailwind 4, and shadcn/Radix-style components.
-- Pure candidates include currency conversion/formatting in `lib/currency.ts` and coupon/shipping/order-total helpers in `lib/data.ts`.
-- Cart quantity behavior is embedded in `StoreProvider` and coupled to browser persistence; testing it may require a small harness but shall not justify a broad refactor.
-- Accessible interactive candidates exist in the product gallery and shared UI primitives; selection shall favor stable behavior over snapshots.
+- Vitest `4.1.10` runs with Vite `8.1.5` and `@vitejs/plugin-react` `6.0.3` on the approved Node `24.18.0` runtime. React Testing Library `16.3.2` supports React/React DOM `19.2.7`; jsdom `29.1.1` supports Node 24; TypeScript remains `5.7.3`.
+- The official Next.js Vitest guide, Vitest/Vite engine and configuration documentation, Testing Library React/setup/User Event documentation, jest-dom Vitest setup, jsdom documentation, and current npm registry metadata were reviewed. Vitest was selected for the official Next.js unit/component path and current ESM compatibility; async Server Components are not claimed as covered.
+- Vite 8's native `resolve.tsconfigPaths: true` resolves the existing `@/*` aliases. The initially inspected `vite-tsconfig-paths` candidate was removed after Vitest reported it redundant and current Vite documentation confirmed native path support.
+- `npm test` uses `vitest run` and exits after one deterministic run; `npm run test:watch` uses interactive `vitest`. The jsdom setup imports jest-dom matchers and performs explicit React Testing Library cleanup after each test without enabling broad globals.
+- Three pure unit tests cover zero/below-threshold shipping, exact/above-threshold free shipping, discount rounding, and post-discount shipping. Two Product Gallery tests cover accessible thumbnail selection and a one-way canonical `/placeholder.jpg` fallback using a narrow local `next/image` mock.
+- Repeated local runs and a disposable clean-install run each passed two files and five tests without network or Supabase access. A deliberately wrong shipping assertion produced exit code `1`; restoring it returned the suite to exit code `0`.
+- The disposable validation ran `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`; all passed, and the build displayed `Running TypeScript` and generated all 29 routes.
+- `npm audit` still reports two moderate PostCSS advisories through Next.js. The proposed forced remediation is breaking and was not applied.
+- No production source file, Supabase resource, backend, authentication, E2E, coverage, browser binary, CI, or P0-M5/P0-M6 implementation was added.
 
 ### Scope
 
@@ -537,16 +558,21 @@ Report options compared, compatibility sources, selected versions and rationale,
 
 ## 15. P0-M5 — CI Quality Gate Foundation
 
+**Status:** Complete on 2026-07-20
+
 ### Goal
 
 Add a least-privilege GitHub Actions workflow that reproducibly installs and runs lint, strict typecheck, tests, and production build on pull requests and approved `main` pushes without secrets, deployment, or Supabase access.
 
 ### Current Evidence
 
-- No `.github/` directory or workflow was found.
-- README claims every merge to `main` deploys automatically, but repository-local deployment controls are absent.
-- P0-M1 has not yet approved a runtime; P0-M2/P0-M4 scripts do not currently exist or pass.
-- No Supabase application integration or CI environment variables are required for Phase 0.
+- `.github/workflows/ci.yml` exists on `agent/p0-quality-baseline` from workflow commit `246ef3b84b7e157919917ac22cc410d889dd10e9`.
+- The workflow is named `Quality` and the job/check is named `Quality Gate`.
+- It runs on all pull requests and pushes to `main`, uses `contents: read`, cancels superseded runs through concurrency, sets a 20-minute job timeout, sets `NEXT_TELEMETRY_DISABLED=1`, checks out with `persist-credentials: false`, and pins `actions/checkout` and `actions/setup-node` to full immutable commit SHAs with release comments.
+- Runtime setup uses Node `24.18.0` from `.nvmrc`, installs/verifies npm `11.17.0` from `packageManager`, and enables npm cache using `package-lock.json`.
+- The required command order is `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`, with no `continue-on-error`.
+- Post-recovery CI proof on PR #3 demonstrated a green run, a controlled failing `Test` step with non-zero watch exit code, and a restored green run.
+- No secret, deployment step, Vercel configuration change, Supabase operation, SQL, database, Auth, Storage, RLS, payment, backend, or P0-M6 work was included.
 
 ### Scope
 
@@ -629,16 +655,18 @@ Report workflow path, triggers, runner/Node/npm/cache setup, permissions, concur
 
 ## 16. P0-M6 — Documentation Foundation
 
+**Status:** Complete on 2026-07-20
+
 ### Goal
 
 Publish accurate project identity, prototype limitations, prerequisites, verified development/quality commands, CI behavior, and future Supabase-tooling context without speculative backend documentation.
 
 ### Current Evidence
 
-- README is a generic v0 bootstrap document, lists npm/Yarn/pnpm, and makes an unverified automatic-deployment claim.
-- `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist.
-- `AGENTS.md`, audit, requirements, roadmap, and this phase plan already distinguish the current prototype from planned target behavior.
-- Supabase MCP is connected and two skills are installed, but no Next.js Supabase application integration exists.
+- README identifies Sham as an Arabic RTL e-commerce prototype, documents npm-only setup, links repository documentation, preserves useful v0 provenance, and removes the unsupported automatic-deployment claim.
+- `docs/development-workflow.md` documents the verified Phase 0 setup, quality gate, Git review workflow, generated-file boundaries, CI behavior, PR evidence, ownership/update triggers, and phase boundaries.
+- `docs/testing-strategy.md` documents the actual Vitest/React Testing Library/jsdom stack, commands, configuration, current test files, 2-file/5-test coverage, conventions, exclusions, and future expansion boundaries.
+- Supabase MCP/skills are documented only as later agent tooling context. No Next.js Supabase application integration, database, Auth, Storage, RLS, or migration capability exists.
 
 ### Scope
 
@@ -861,23 +889,23 @@ Phase 0 is not an Auth/backend security phase, but every milestone shall confirm
 
 Phase 0 is complete only when all items below are evidenced and reviewed:
 
-- [ ] Supported Node.js and npm versions and npm-only package-manager policy are documented.
-- [ ] `package-lock.json` is committed/current and `npm ci` succeeds from a clean checkout with no unintended tracked changes.
-- [ ] `npm run lint` exists, uses compatible installed/configured tooling, and succeeds.
-- [ ] `npm run typecheck` exists, preserves strict TypeScript, and succeeds.
-- [ ] Current type errors are fixed at source without suppression or broad behavior changes.
-- [ ] `typescript.ignoreBuildErrors` is absent.
-- [ ] Production image optimization is enabled and the invalid placeholder fallback is resolved.
-- [ ] Inspected image paths, responsive behavior, and meaningful `alt` text pass representative checks.
-- [ ] `npm run test` succeeds deterministically and includes at least one meaningful pure unit test plus one component behavior test when feasible.
-- [ ] `npm run build` succeeds without ignored type errors or global image bypass.
-- [ ] CI uses `npm ci` and runs lint, typecheck, tests, and production build on approved triggers.
-- [ ] Any mandatory CI step failure fails the workflow; no secret, deployment, or Supabase access is required.
-- [ ] README, development workflow, and testing strategy match actual versions, scripts, behavior, CI, and prototype limitations.
-- [ ] Arabic `lang="ar"`, `dir="rtl"`, visual identity, responsive behavior, and affected user flows remain intact.
-- [ ] No Supabase application dependency/client, MCP write, SQL, migration, Auth, Storage, RLS, database, or data change occurred.
-- [ ] No unrelated feature, business-rule change, broad refactor, redesign, or deployment automation is included.
-- [ ] Completion evidence, diffs, warnings, risks, and milestone reports are reviewed.
+- [x] Supported Node.js and npm versions and npm-only package-manager policy are documented.
+- [x] `package-lock.json` is committed/current and `npm ci` succeeds from a clean checkout with no unintended tracked changes.
+- [x] `npm run lint` exists, uses compatible installed/configured tooling, and succeeds.
+- [x] `npm run typecheck` exists, preserves strict TypeScript, and succeeds.
+- [x] Current type errors are fixed at source without suppression or broad behavior changes.
+- [x] `typescript.ignoreBuildErrors` is absent.
+- [x] Production image optimization is enabled and the invalid placeholder fallback is resolved.
+- [x] Inspected image paths, responsive behavior, and meaningful `alt` text pass representative checks.
+- [x] `npm run test` succeeds deterministically and includes at least one meaningful pure unit test plus one component behavior test when feasible.
+- [x] `npm run build` succeeds without ignored type errors or global image bypass.
+- [x] CI uses `npm ci` and runs lint, typecheck, tests, and production build on approved triggers.
+- [x] Any mandatory CI step failure fails the workflow; no secret, deployment, or Supabase access is required.
+- [x] README, development workflow, and testing strategy match actual versions, scripts, behavior, CI, and prototype limitations.
+- [x] Arabic `lang="ar"`, `dir="rtl"`, visual identity, responsive behavior, and affected user flows remain intact.
+- [x] No Supabase application dependency/client, MCP write, SQL, migration, Auth, Storage, RLS, database, or data change occurred.
+- [x] No unrelated feature, business-rule change, broad refactor, redesign, or deployment automation is included.
+- [x] Completion evidence, diffs, warnings, risks, and milestone reports are reviewed.
 
 Passing this exit gate satisfies only the Phase 0 quality baseline. It does not complete all requirements Gate A items because Supabase clients, migrations, generated types, RLS, Storage policies, and related tests belong to later phases.
 
@@ -957,21 +985,21 @@ Review rules:
 - Do not rewrite shared history, force push, discard user changes, or stage build/generated artifacts.
 - No commit or push is part of this planning task.
 
-## 27. Open Questions
+## 27. Decisions and Open Questions
 
 | ID | Phase 0 Question | Blocks |
 | -- | ---------------- | ------ |
-| P0-Q01 | Which exact supported Node.js LTS and npm versions shall be the project/CI contract? | P0-M1 and all later milestones |
-| P0-Q02 | Should `.nvmrc`, `.node-version`, or both be committed, and which metadata is authoritative if `engines`/`packageManager` are also used? | P0-M1 |
-| P0-Q03 | Should the private package name change from `my-project`; if yes, what approved npm-safe name shall be used? | P0-M1 metadata/documentation |
+| P0-Q01 | Resolved in P0-M1: Node `24.18.0` LTS is the exact baseline; Node `24.x` and npm `11.x` are supported, with npm `11.17.0` verified and recorded. | Resolved; reuse in later milestones and CI |
+| P0-Q02 | Resolved in P0-M1: `.nvmrc` is the exact local/CI selector; `engines` declares supported major lines; `packageManager` identifies the verified npm CLI. No `.node-version` is needed. | Resolved |
+| P0-Q03 | Resolved in P0-M1: the private package is named `v0-arabic-e-commerce-app`, matching the repository identity without implying npm publication. | Resolved |
 | P0-Q04 | Which current ESLint configuration/packages are approved for Next.js 16.2.0 and this React/TypeScript stack? | P0-M2A |
 | P0-Q05 | Should the `Empty` mismatch be resolved by composing existing `Empty*` primitives at the four callers or by adding a reviewed convenience API to `Empty`? | P0-M2B |
-| P0-Q06 | Is Vitest the approved runner, with React Testing Library, jsdom, and User Event as the default component stack after compatibility review? | P0-M4 |
-| P0-Q07 | Should Playwright/E2E remain deferred to a later phase (recommended) or be authorized as a separate Phase 0 milestone? | P0-M4 scope |
+| P0-Q06 | Resolved in P0-M4: Vitest with React Testing Library, jsdom, jest-dom, and User Event is the approved unit/component stack. | Resolved |
+| P0-Q07 | Resolved for P0-M4: Playwright/E2E remains deferred and requires a separately approved later milestone. | Resolved |
 | P0-Q08 | Are any remote application image domains approved/required? Current evidence shows none. | P0-M3 only if a remote source is introduced |
 | P0-Q09 | Should the gallery reuse `/placeholder.jpg` (recommended from current assets) or add an approved `/images/placeholder.jpg` asset? | P0-M3 fallback |
-| P0-Q10 | Are branch protection and required-check settings managed manually by the user, and which CI job name shall be required? | P0-M5 governance |
-| P0-Q11 | Should CI run on every branch push, or only pull requests plus pushes to `main` (recommended baseline)? | P0-M5 triggers |
+| P0-Q10 | Resolved for P0-M5: the required-check candidate is `Quality Gate`; branch-protection and required-check settings remain repository-owner work and were not modified. | Resolved |
+| P0-Q11 | Resolved for P0-M5: CI runs on all pull requests and pushes to `main`; it does not run on every branch push. | Resolved |
 | P0-Q12 | Should README retain the external v0 project link while removing or qualifying the unsupported automatic-deployment claim? | P0-M6 |
 
 No business, payment, tax, legal, or Supabase schema decision is needed for Phase 0.
@@ -997,7 +1025,7 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 
 - Supabase MCP connectivity was directly observed, not merely user-provided: `codex mcp list` showed the project-scoped `supabase` server as `enabled` with `OAuth` authentication.
 - No Supabase MCP resource/tool was invoked beyond the Codex configuration status check; no project data/resource was read or modified through MCP.
-- Observed local runtime: Node `v24.18.0`, npm `11.17.0`; these remain unapproved environment observations.
+- At plan creation, the observed local Node `v24.18.0` and npm `11.17.0` were unapproved environment observations; P0-M1 subsequently approved and verified that runtime contract.
 - Read-only TypeScript diagnostic: exit code `2`, four `TS2322` errors; it ran with `--noEmit --incremental false` and produced no tracked worktree change.
 - No install, lint, test, build, CI, browser, SQL, migration, Auth, Storage, RLS, or database command was executed.
 
@@ -1009,3 +1037,99 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Supabase operations executed: None; the MCP status listing was read-only and outside application/project resource mutation.
 - Phase 0 implementation performed: None.
 - File staged, committed, or pushed: None.
+
+### P0-M1 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `d321c1d` before milestone changes.
+- Runtime/package manager: Node `24.18.0` LTS, Node `24.x` engines policy, npm `11.x` policy, and verified `npm@11.17.0` package manager.
+- Clean install: disposable-snapshot `npm ci` exited `0`, installed 198 packages, and did not change the lockfile hash.
+- Manifest/lockfile consistency: package identity, version, engine metadata, and every root dependency/devDependency specification match; lockfile version remains `3`.
+- Build: `npm run build` compiled, then exited `1` on the existing `/search` Suspense requirement; no P0-M1 file caused the failure and no later-milestone fix was included.
+- Intended files: `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, and this phase record.
+- Application, ESLint, TypeScript, test, CI, image configuration, Supabase, database, Auth, Storage, and RLS changes: None.
+- Final `git diff --check`: Passed with no whitespace errors; `.nvmrc` also passed a no-index whitespace check.
+- Git staging, commit, and push: None.
+
+### P0-M2 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `8d11202` before milestone changes.
+- Clean dependency validation: disposable-checkout `npm ci` installed 499 packages from the updated lockfile and exited `0`.
+- ESLint baseline/final: missing executable initially; after configuration, 14 errors and 23 warnings were remediated to zero errors and zero warnings.
+- TypeScript baseline/final: four `TS2322` errors became zero; `npm run typecheck` exited `0` with strict/no-emit settings unchanged.
+- Build baseline/final: skipped types and failed `/search` prerender initially; final `npm run build` ran TypeScript and completed all 29 routes with exit `0`.
+- `/search` smoke checks: `/search` and `/search?q=زيت` returned HTTP `200`, contained the Arabic loading fallback, and retained root `dir="rtl"`. Interactive browser verification was unavailable because no in-app browser backend was exposed in the session.
+- Generated file: the incidental `next-env.d.ts` build change was restored and is excluded from the intended diff.
+- Audit: `npm audit` reports two moderate PostCSS advisories through Next.js; the suggested forced fix is breaking and was not applied.
+- P0-M3 image configuration, tests, CI, Supabase application/project resources, database, Auth, Storage, and RLS changes: None.
+- Final repository review: active source/config contains no TypeScript or ESLint suppression, `next-env.d.ts` has no diff, lockfile changes add only the two approved top-level lint dependencies and their transitive packages, and `git diff --check` passes.
+- Git staging, commit, and push: None.
+
+### P0-M3 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `c3d703e` before milestone changes.
+- Image inventory: 12 `next/image` instances, 17 unique local content-image paths, four local metadata icons, and no remote application image source. All 12 `fill` instances have positioned, dimensioned parents, `sizes`, and contextual `alt` text.
+- Source/fallback repair: the single invalid `/images/placeholder.jpg` reference was changed to tracked `/placeholder.jpg`; gallery and shared product-card failures now switch once per failed source and stop retrying when the fallback itself fails.
+- Responsive sizing: the shared two-/three-/four-column product-card pattern, cart thumbnail breakpoint, and admin category/product grids now declare widths matching their existing layouts.
+- Image configuration: `images.unoptimized` was removed; no per-image bypass, `remotePatterns`, `dangerouslyAllowSVG`, broad host rule, CSP change, remote asset, or arbitrary user-controlled image URL was added.
+- Clean dependency validation: final `npm ci` installed 499 packages and exited `0`; `package.json` and `package-lock.json` are unchanged by P0-M3. Existing Recharts deprecation and npm install-script approval warnings remain outside this milestone.
+- Quality checks: final `npm run lint` and `npm run typecheck` exited `0`. A post-implementation `npm run build` exited `0`, explicitly ran TypeScript, and generated all 29 routes with default image optimization enabled.
+- Closure quality gate on 2026-07-18: `npm run lint`, `npm run typecheck`, and the network-enabled `npm run build` exited `0`; the build output included `Running TypeScript` and generated all 29 routes. `git diff --check` reported no whitespace errors after generated-file cleanup.
+- Build environment warning: the restricted sandbox build failed only while fetching Noto Sans Arabic from Google Fonts. A network-enabled final `npm run build` then exited `0`, explicitly ran TypeScript, and generated all 29 routes.
+- Audit: `npm audit` reports two moderate PostCSS advisories through Next.js. The available remediation is `npm audit fix --force`, which would install a breaking Next.js version, so no audit fix, forced update, or unrelated dependency change was made.
+- Production-server smoke review: `/`, `/categories`, `/categories/oils`, `/products/1`, `/search?q=زيت`, `/cart`, `/checkout`, `/admin/categories`, and `/admin/products` returned HTTP `200` and root `dir="rtl"`. Public home/category/product HTML contained optimized `/_next/image` URLs; direct hero, fallback, and product optimizer requests returned HTTP `200` image responses.
+- Manual image and layout review: user-provided verification confirmed public storefront routes, desktop and mobile layouts, Arabic RTL presentation, product cards, gallery main images and thumbnails, cart thumbnails, admin category/product image grids, and the canonical `/placeholder.jpg` fallback behavior.
+- Admin gate fix and review: `/admin` previously returned HTTP `200` but could render blank/non-responsive during interactive review. `app/admin/layout.tsx` now uses direct React client state and initializes the existing `sessionStorage` key after mount, while retaining the prototype password `admin123`. User-provided verification confirmed the Arabic invalid-password error, successful login by button and Enter, authenticated `/admin`, `/admin/categories`, and `/admin/products`, refresh persistence while `sessionStorage` is available, and logout back to the login screen. This mechanism remains a browser-local client-side prototype, not production authentication or authorization, and required no dependency change.
+- Generated-file cleanup: `next-env.d.ts` is restored and clean after the final build. `tsconfig.tsbuildinfo` was removed from the worktree and `.gitignore` now contains exactly one `tsconfig.tsbuildinfo` rule.
+- Intended files: `.gitignore`, `next.config.mjs`, `components/product/product-gallery.tsx`, `components/product/product-card.tsx`, `app/cart/page.tsx`, `app/admin/categories/page.tsx`, `app/admin/products/page.tsx`, `app/admin/layout.tsx`, and this phase record.
+- Supabase MCP/resource writes, SQL, migrations, database, Auth, Storage, RLS, uploads, tests, CI, and P0-M4 through P0-M6 work: None.
+
+### P0-M4 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `b9a88d2` after the P0-M3 closure was pushed and the worktree was clean.
+- Selected direct development dependencies: `vitest@4.1.10`, `@vitejs/plugin-react@6.0.3`, `jsdom@29.1.1`, `@testing-library/react@16.3.2`, `@testing-library/dom@10.4.1`, `@testing-library/jest-dom@6.9.1`, and `@testing-library/user-event@14.6.1`. Vitest resolves compatible `vite@8.1.5` transitively.
+- Compatibility: Node `24.18.0`, npm `11.17.0`, Next.js `16.2.10`, React/React DOM `19.2.7`, and TypeScript `5.7.3` satisfy the selected packages' current engine and peer ranges.
+- Configuration: `vitest.config.mts` uses the React plugin, Vite 8 native TypeScript-path resolution, jsdom, explicit setup, deterministic `tests/**/*.test.{ts,tsx}` discovery, and mock clearing/restoration. `tests/setup.ts` imports jest-dom's Vitest matchers and calls React Testing Library cleanup after every test.
+- Scripts: `npm test` is the one-shot `vitest run` quality command; `npm run test:watch` is the intentionally interactive local watch command. No redundant `test:unit` alias was added.
+- Unit coverage: `tests/unit/order-totals.test.ts` contains three tests for shipping and order-total boundaries, including zero, immediately below, exactly at, and above the free-shipping threshold plus discount rounding and post-discount shipping.
+- Component coverage: `tests/components/product-gallery.test.tsx` contains two tests that use `userEvent.setup()` to select an accessibly labeled Arabic thumbnail and verify the visible main image/counter, then verify that an image failure switches to `/placeholder.jpg` and does not leave the fallback on repeated error. The only framework mock is a narrow local `next/image` replacement preserving `src`, `alt`, and `onError`.
+- Failure proof: changing the exact-threshold expectation from `0` to `25` made `npm test` fail one of five tests and exit `1`; the correct assertion was restored and subsequent runs exited `0`.
+- Repeated runs: final local runs passed two files and five tests repeatedly. Tests require no network, Supabase, browser binary, database, Auth, or backend.
+- Clean installation: a disposable temporary copy ran `npm ci` successfully, installed 589 packages, and then passed `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The temporary copy was removed after validation.
+- Build: the final network-enabled local build and disposable build both exited `0`, displayed `Running TypeScript`, and generated all 29 routes. The restricted local attempt failed only because Google Fonts was unreachable, not because of test changes.
+- Audit: `npm audit` exited `1` with two moderate PostCSS advisories through Next.js; `npm audit fix --force` would apply a breaking Next.js change and was not run.
+- Generated-file cleanup: incidental `next-env.d.ts` output was restored and `tsconfig.tsbuildinfo` was removed. No generated build output is intended for review.
+- Intended files: `package.json`, `package-lock.json`, `vitest.config.mts`, `tests/setup.ts`, `tests/unit/order-totals.test.ts`, `tests/components/product-gallery.test.tsx`, and this phase record. Production source changes: None.
+- E2E, Playwright, Cypress, coverage thresholds/services, CI, Supabase, database, Auth, Storage, RLS, payment, backend, P0-M5, and P0-M6 work: None.
+- Git staging, commit, and push for P0-M4: None.
+
+### P0-M5 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `8d39376` after P0-M4 was complete and the worktree was clean.
+- Workflow file: `.github/workflows/ci.yml`, committed as `246ef3b84b7e157919917ac22cc410d889dd10e9` (`ci: add Phase 0 quality gate`) and pushed to `origin/agent/p0-quality-baseline`.
+- Workflow shape: `Quality` workflow, `Quality Gate` job, all pull requests plus pushes to `main`, `permissions: contents: read`, concurrency cancellation, 20-minute timeout, and `NEXT_TELEMETRY_DISABLED=1`.
+- Supply-chain/runtime controls: `actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0` (`v7.0.0`) with `persist-credentials: false`; `actions/setup-node@820762786026740c76f36085b0efc47a31fe5020` (`v7.0.0`) using `.nvmrc`; Node `v24.18.0` and npm `11.17.0` verified in CI; npm cache uses `package-lock.json`.
+- Required CI command order: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`; no `continue-on-error`, secrets, deployment step, Supabase URL/token, database, Auth, Storage, RLS, payment, backend, or external network service dependency was added.
+- Local parity validation: a disposable clean copy completed `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`; tests passed `2 files, 5 tests`, the typed production build generated 29 routes, and `git diff --check` passed. Root Windows validation initially encountered a locked Tailwind native binary and later timeout, so those blocked root attempts are not counted as passing evidence. Final root validation on 2026-07-20 completed `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check`; tests passed `2 files, 5 tests`, the typed production build generated 29 routes, and the build displayed `Running TypeScript`.
+- External incident: the initial GitHub-hosted Actions proof was delayed by a GitHub Actions incident. Outage-era run `29709071173` and retry outage-era run `29709550378` ended before meaningful job execution due to external service degradation; they are not application or workflow quality failures.
+- Temporary proof PR: #3, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/pull/3`, targeted `agent/p0-quality-baseline` from `ci/p0-m5-proof-20260720-030043` and was used only to prove CI behavior.
+- Post-recovery green proof: commit `8f34233869e668954676d861e0a0160c17725ced`, run `29733061521`, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/actions/runs/29733061521`, workflow `Quality`, job `Quality Gate`, conclusion `success`; Checkout, Set up Node, Verify runtime, Install dependencies, Lint, Typecheck, Test, and Build all succeeded.
+- Controlled failure proof: commit `3bbc72720d43020158d76f99bf7b925a9eb5f025`, run `29733249307`, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/actions/runs/29733249307`, conclusion `failure`; Checkout, runtime setup, `npm ci`, lint, and typecheck succeeded, the deliberate `expect(1).toBe(2)` assertion failed in the `Test` step, `Build` was skipped, and `gh run watch --exit-status` returned exit code `1`.
+- Restored green proof: commit `0342a6530868f10c298f0a1490bf75d2bc191457`, run `29733406115`, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/actions/runs/29733406115`, workflow `Quality`, job `Quality Gate`, conclusion `success`; Checkout, Set up Node, Verify runtime, Install dependencies, Lint, Typecheck, Test, and Build all succeeded.
+- Proof cleanup: PR #3 was commented with the three proof run URLs and commit SHAs, then closed without merge. The remote proof branch and local proof branch were deleted. `tests/ci/quality-gate-proof.test.ts` is not present on `agent/p0-quality-baseline`.
+- Existing Vercel preview checks on the temporary PR came from repository integrations, not from the Phase 0 CI workflow. No Vercel configuration, branch-protection setting, deployment configuration, secret, environment variable, or workflow deployment step was added or modified.
+- At P0-M5 completion time, P0-M6 had not started, Phase 0 remained in progress, and nothing had been merged into `main`.
+
+### P0-M6 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `e1834d4` after P0-M5 was complete and the worktree was clean.
+- Core documentation commit: `716da3f159d5af27a2d6e22d1e902cf8d1774c9c` (`docs: add development and testing guidance`) changed only `README.md`, `docs/development-workflow.md`, and `docs/testing-strategy.md`.
+- README evidence: rewritten around the Sham Arabic RTL prototype identity; documents Node `24.18.0`, Node `24.x`, npm `11.x`, `npm@11.17.0`, npm-only setup, `npm ci`, all actual scripts, CI workflow/job behavior, current prototype limitations, Supabase tooling context as non-runtime agent context, and repository-relative documentation links.
+- Deployment wording: the unsupported automatic-deployment claim was removed and replaced with accurate wording that the repository `Quality` workflow does not deploy, while external integrations may create distinct preview/deployment checks.
+- Development workflow evidence: `docs/development-workflow.md` documents setup, day-to-day development, canonical local quality gate, Git staging/review policy, generated-file boundaries, CI behavior, PR evidence expectations, ownership/update triggers, and Phase 0/Phase 1 boundaries.
+- Testing strategy evidence: `docs/testing-strategy.md` documents Vitest `4.1.10`, React Testing Library `16.3.2`, `@testing-library/dom` `10.4.1`, jsdom `29.1.1`, jest-dom `6.9.1`, User Event `14.6.1`, `@vitejs/plugin-react` `6.0.3`, transitive Vite `8.1.5`, `resolve.tsconfigPaths: true`, `vitest.config.mts`, `tests/setup.ts`, current test files, 2 test files, 5 test cases, test conventions, current exclusions, and planned future test categories as non-existing coverage.
+- Prototype limitations documented: static/source-controlled catalog and business data, browser-local persistence, mock user/auth flows, client-only admin gate, UI-only checkout and payment choices, local/browser orders, no trustworthy server authorization, no Supabase client/Auth/RLS/Storage/database/migrations, no real payment provider, and no production deployment or operational readiness.
+- Supabase scope: no Supabase MCP/resource write, SQL, migration, Auth, Storage, RLS, database, or application integration occurred. The skills are documented only as later tooling context, and Phase 1 remains the earliest approved integration phase.
+- Clean-checkout walkthrough: disposable clone `sham-p0-m6-5269bde939134528af6590e9a162f834` checked out core documentation commit `716da3f159d5af27a2d6e22d1e902cf8d1774c9c`; `node --version` returned `v24.18.0`; `npm --version` returned `11.17.0`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check` passed; tests passed 2 files and 5 tests; the build displayed `Running TypeScript` and generated 29 routes; documented paths were verified; generated `next-env.d.ts` was restored and the disposable worktree was clean before removal.
+- Final root validation: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check` passed after documentation updates; tests passed 2 files and 5 tests; the build displayed `Running TypeScript` and generated 29 routes; incidental `next-env.d.ts` output was restored and `tsconfig.tsbuildinfo` removed.
+- Phase closure files: `docs/roadmap.md` and this phase file were updated after the clean-checkout walkthrough passed. Phase 0 is marked complete, P0-M6 is marked complete, Phase 1 remains not started, and no final PR to `main` was opened.
+- Scope exclusions: no application source, dependency, test, CI workflow, Supabase file, environment file, branch-protection setting, deployment configuration, backend, Auth, database, Storage, RLS, payment, E2E, coverage tooling, or Phase 1 work changed.

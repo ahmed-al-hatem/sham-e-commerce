@@ -23,9 +23,11 @@ Before implementation begins, each active phase shall receive a focused executio
 - Prototype behavior and target behavior remain separately documented until cutover evidence exists.
 - Arabic RTL behavior and the current visual identity are preserved unless a separate redesign is approved.
 
-## 3. Current Baseline
+## 3. Phase 0 Starting Baseline
 
 The verified baseline is the repository at `b676c7e9c571bb65f68571d0c86d614bfea1693e` on `main`. It is a demonstrable Arabic RTL prototype, not a trusted commerce backend.
+
+This table records the pre-Phase-0 baseline used to plan the quality work. It is historical evidence, not the current state of `agent/p0-quality-baseline` after Phase 0 implementation.
 
 | Area | Current State | Roadmap Consequence |
 | ---- | ------------- | ------------------- |
@@ -140,7 +142,9 @@ All decisions are currently `Open`. An unresolved decision never becomes an impl
 
 ### Objective
 
-Status: **Not Started**. Establish a trustworthy, reproducible engineering baseline before introducing backend dependencies or changing commerce authority.
+Status: **Complete on 2026-07-20**. Phase 0 established a trustworthy, reproducible engineering baseline before introducing backend dependencies or changing commerce authority.
+
+Completion summary: Node `24.18.0` and npm `11.17.0` are documented as the npm-only runtime contract; `npm ci`, lint, strict typecheck, representative unit/component tests, and the typed production build pass; image optimization is enabled; the `Quality` / `Quality Gate` GitHub Actions workflow runs the required quality commands on pull requests and pushes to `main`; README, development workflow, testing strategy, roadmap, and phase evidence are current. No backend, Supabase application integration, Auth, database, RLS, Storage, payment, deployment automation, or production-readiness capability is claimed.
 
 ### Entry Criteria
 
@@ -224,7 +228,7 @@ Status: **Not Started**. Establish a trustworthy, reproducible engineering basel
 
 ### Testing and Verification
 
-Run clean install in a disposable checkout, lint, strict typecheck, representative tests, production build, CI failure-path validation, `git diff --check`, and changed-file review.
+Exit gate passed with `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `git diff --check`, and changed-file review. P0-M5 captured CI green, controlled-failure, and restored-green evidence. P0-M6 captured a clean-checkout documentation walkthrough and verified repository-relative documentation paths. See [docs/phases/phase-00-quality-baseline.md](phases/phase-00-quality-baseline.md), [docs/development-workflow.md](development-workflow.md), and [docs/testing-strategy.md](testing-strategy.md).
 
 ### Security Review
 

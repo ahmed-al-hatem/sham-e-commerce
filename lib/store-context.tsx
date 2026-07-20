@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react'
-import { Product, CartItem, ProductVariant, User, Order, Address, OrderStatus, orderStatusLabels } from './types'
+import { Product, CartItem, ProductVariant, User, Order, Address, orderStatusLabels } from './types'
 import { CurrencyCode, defaultCurrency, formatPrice as formatPriceUtil, getCurrencyLabel, currencies } from './currency'
 import { storage } from './storage'
 
@@ -97,12 +97,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Hydrate from localStorage on mount
   useEffect(() => {
-    setCart(storage.getCart())
-    setWishlist(storage.getWishlist())
-    setCurrencyState(storage.getCurrency())
-    setUser(storage.getUser())
-    setOrders(storage.getOrders())
-    setIsHydrated(true)
+    const frame = window.requestAnimationFrame(() => {
+      setCart(storage.getCart())
+      setWishlist(storage.getWishlist())
+      setCurrencyState(storage.getCurrency())
+      setUser(storage.getUser())
+      setOrders(storage.getOrders())
+      setIsHydrated(true)
+    })
+
+    return () => window.cancelAnimationFrame(frame)
   }, [])
 
   // Persist cart changes
@@ -231,8 +235,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // AUTH METHODS
   // ============================================
 
-  const login = useCallback(async (email: string, _password: string): Promise<boolean> => {
+  const login = useCallback(async (email: string, password: string): Promise<boolean> => {
     // Frontend-only mock login
+    void password
     await new Promise(resolve => setTimeout(resolve, 800))
     
     const mockUser: User = {

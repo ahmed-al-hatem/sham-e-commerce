@@ -3,14 +3,13 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Search, Plus, Edit, Star, Package, Tag } from 'lucide-react'
+import { Search, Plus, Star, Tag } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { products, categories } from '@/lib/data'
 import { useStore } from '@/lib/store-context'
-import { cn } from '@/lib/utils'
 
 export default function AdminProductsPage() {
   const { formatPrice } = useStore()
@@ -78,7 +77,7 @@ export default function AdminProductsPage() {
                 alt={product.name}
                 fill
                 className="object-cover"
-                sizes="300px"
+                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
               />
               <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
                 <Link href={`/products/${product.id}`} target="_blank">

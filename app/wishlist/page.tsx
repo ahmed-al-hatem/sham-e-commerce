@@ -8,7 +8,14 @@ import { Footer } from '@/components/layout/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 import { ProductCard } from '@/components/product/product-card'
 import { Button } from '@/components/ui/button'
-import { Empty } from '@/components/ui/empty'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 
 export default function WishlistPage() {
   const { wishlist } = useStore()
@@ -18,16 +25,23 @@ export default function WishlistPage() {
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center py-16">
-          <Empty
-            icon={<Heart className="h-12 w-12" />}
-            title="قائمة المفضلة فارغة"
-            description="لم تقم بإضافة أي منتجات للمفضلة بعد"
-          >
-            <Link href="/categories">
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                تصفح المنتجات
-              </Button>
-            </Link>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <Heart className="h-12 w-12" />
+              </EmptyMedia>
+              <EmptyTitle>قائمة المفضلة فارغة</EmptyTitle>
+              <EmptyDescription>
+                لم تقم بإضافة أي منتجات للمفضلة بعد
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Link href="/categories">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                  تصفح المنتجات
+                </Button>
+              </Link>
+            </EmptyContent>
           </Empty>
         </main>
         <Footer />

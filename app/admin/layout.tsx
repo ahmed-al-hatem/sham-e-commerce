@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard,
   Package,
@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils'
 // ── Admin guard (client-side mock) ──────────────────────────
 // In production this would verify a real admin session/role.
 const ADMIN_PASSWORD = 'admin123'
+const ADMIN_AUTH_KEY = 'admin_authed'
 
 const navItems = [
   { href: '/admin', label: 'لوحة التحكم', icon: LayoutDashboard, exact: true },
@@ -43,59 +44,99 @@ const navItems = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [authed, setAuthed] = useState<boolean | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+  const [authed, setAuthed] = useState(false)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const stored = sessionStorage.getItem('admin_authed')
-    setAuthed(stored === 'true')
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        setAuthed(sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true')
+      } catch {
+        setAuthed(false)
+      } finally {
+        setAuthReady(true)
+      }
+    })
+
+    return () => window.cancelAnimationFrame(frame)
   }, [])
 
-  if (authed === null) return null // Hydrating
+  const updateAuthentication = (authenticated: boolean) => {
+    setAuthed(authenticated)
+
+    try {
+      if (authenticated) {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, 'true')
+      } else {
+        sessionStorage.removeItem(ADMIN_AUTH_KEY)
+      }
+    } catch {
+      // The mounted admin layout state still works when sessionStorage is unavailable.
+    }
+  }
+
+  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (password !== ADMIN_PASSWORD) {
+      setError('كلمة المرور غير صحيحة')
+      return
+    }
+
+    setError('')
+    setPassword('')
+    updateAuthentication(true)
+  }
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-secondary p-4">
+        <p className="text-sm text-muted-foreground">
+          جارٍ تحميل لوحة الإدارة...
+        </p>
+      </div>
+    )
+  }
 
   if (!authed) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-secondary p-4">
         <div className="bg-card border border-border rounded-2xl p-8 w-full max-w-sm">
           <h1 className="text-xl font-bold text-center mb-6">دخول لوحة الإدارة</h1>
-          {error && (
-            <div className="mb-4 p-3 bg-destructive/10 text-destructive text-sm rounded-lg">
-              {error}
-            </div>
-          )}
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                if (password === ADMIN_PASSWORD) {
-                  sessionStorage.setItem('admin_authed', 'true')
-                  setAuthed(true)
-                } else {
-                  setError('كلمة المرور غير صحيحة')
-                }
-              }
-            }}
-            placeholder="كلمة المرور"
-            className="w-full border border-border rounded-xl px-4 py-3 mb-4 bg-background focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <Button
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-            onClick={() => {
-              if (password === ADMIN_PASSWORD) {
-                sessionStorage.setItem('admin_authed', 'true')
-                setAuthed(true)
-              } else {
-                setError('كلمة المرور غير صحيحة')
-              }
-            }}
-          >
-            دخول
-          </Button>
+          <form onSubmit={handleLogin}>
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 p-3 bg-destructive/10 text-destructive text-sm rounded-lg"
+              >
+                {error}
+              </div>
+            )}
+            <label htmlFor="admin-password" className="sr-only">
+              كلمة المرور
+            </label>
+            <input
+              id="admin-password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                if (error) setError('')
+              }}
+              placeholder="كلمة المرور"
+              className="w-full border border-border rounded-xl px-4 py-3 mb-4 bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+            <Button
+              type="submit"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+            >
+              دخول
+            </Button>
+          </form>
           <p className="text-xs text-muted-foreground text-center mt-4">
             كلمة المرور التجريبية: admin123
           </p>
@@ -109,7 +150,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return pathname.startsWith(item.href)
   }
 
-  const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
+  const renderSidebar = (mobile = false) => (
     <nav className={cn('flex flex-col h-full', mobile && 'p-4')}>
       <div className="px-6 py-5 border-b border-border">
         <Link href="/admin" className="text-xl font-bold text-primary">
@@ -149,10 +190,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           variant="ghost"
           size="sm"
           className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
-          onClick={() => {
-            sessionStorage.removeItem('admin_authed')
-            setAuthed(false)
-          }}
+          onClick={() => updateAuthentication(false)}
         >
           <LogOut className="ml-2 h-4 w-4" />
           خروج
@@ -165,7 +203,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen flex bg-secondary/30">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-card border-l border-border fixed inset-y-0 right-0 z-40">
-        <Sidebar />
+        {renderSidebar()}
       </aside>
 
       {/* Mobile sidebar overlay */}
@@ -187,7 +225,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <X className="h-5 w-5" />
           </Button>
         </div>
-        <Sidebar mobile />
+        {renderSidebar(true)}
       </aside>
 
       {/* Main content */}
