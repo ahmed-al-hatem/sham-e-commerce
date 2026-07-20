@@ -2,16 +2,17 @@
 
 ## 1. Phase Status
 
-- **Status:** In Progress — P1-M1 In Review
-- **Implementation:** Not Started
-- **Active milestone branch:** `agent/p1-m1-architecture-decisions`
+- **Status:** In Progress — P1-M1 Complete; P1-M2 Not Started
+- **Implementation:** P1-M1 architecture documentation complete; application and Supabase implementation not started.
+- **Active milestone branch:** None
 - **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
+- **P1-M1 PR:** merged to `main` in commit `bf6ae7dd2e8975368fee2831bd20901b68337d1a`
 - **Baseline commit:** `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **Dependency:** Phase 0 — Quality and Repository Baseline is complete.
 - **Current blockers:** OD-023 (Supabase region and data residency) is open and blocks production project provisioning.
 - **Requirements approval:** the project owner and stakeholder approved the `docs/requirements.md` version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` on 2026-07-20 as the baseline for Phase 1 planning and implementation. This approval does not mean production readiness and does not resolve any open decision.
 
-No Phase 1 implementation exists. This document plans P1-M1 through P1-M4; it does not install Supabase, provision a project, create a schema, introduce server primitives, or alter application behavior.
+P1-M1 is complete as an architecture documentation milestone. No application or Supabase implementation exists. This document continues to plan P1-M2 through P1-M4; it does not install Supabase, provision a project, create a schema, introduce server primitives, or alter application behavior.
 
 ## 2. Purpose
 
@@ -105,11 +106,17 @@ Phase 1 excludes a complete commerce schema, production Supabase project, produc
 
 ## 8. P1-M1 — Architecture Decisions
 
-**Status:** In Review
+**Status:** Complete
 
-**Branch:** `agent/p1-m1-architecture-decisions`
+**Historical implementation branch:** `agent/p1-m1-architecture-decisions`
 
-**Output under review:** `docs/architecture.md`
+**Output:** `docs/architecture.md`
+
+**Merged PR:** #7
+
+**Implementation commit:** `1c2ee8dabf623c4ae25d6a99760edfc74b8cbbab`
+
+**Merge commit:** `bf6ae7dd2e8975368fee2831bd20901b68337d1a`
 
 ### Goal
 
@@ -165,7 +172,9 @@ P1-M1 implementation recorded the following review evidence in `docs/architectur
 - Current official Supabase guidance for Next.js SSR client separation, API keys, sessions, Data API security, local development workflow, and the breaking-change changelog was reviewed on 2026-07-20.
 - Relevant changelog topics reviewed include the publishable/secret API-key transition, Data API/GraphQL exposure requiring explicit grants, OpenAPI anon-key access removal, OAuth token endpoint status-code change, pg_graphql default changes, and self-hosted Postgres/Studio changes.
 - Representative future flows reviewed: authentication/session validation, admin catalog mutation, checkout/order creation, payment webhook, and health request.
-- Validation commands run for this milestone are recorded in the completion report. P1-M1 created architecture documentation only; no application implementation code, Supabase package, client, configuration, project provisioning, SQL, migration, schema, Auth, RLS, Storage, Server Action, Route Handler, service, repository, validator, permission helper, or health endpoint was created.
+- Quality Gate and Vercel checks passed on reviewed head `1c2ee8dabf623c4ae25d6a99760edfc74b8cbbab` before merge.
+- PR #7 was marked ready for review, merged with a normal merge commit, and synchronized to `main` at `bf6ae7dd2e8975368fee2831bd20901b68337d1a` on 2026-07-20.
+- P1-M1 created architecture documentation only; no application implementation code, Supabase package, client, configuration, project provisioning, SQL, migration, schema, Auth, RLS, Storage, Server Action, Route Handler, service, repository, validator, permission helper, or health endpoint was created.
 
 ### Acceptance Criteria
 
@@ -528,6 +537,11 @@ Planning rollback is limited to reverting or amending this document and the narr
 - `.env` files, Supabase directories/clients/configuration, server utilities, validators, services, repositories, permissions, Route Handlers, Server Actions, and health endpoint: not created.
 - Supabase project/database/Auth/Storage/RLS/settings/data mutations: none.
 - SQL, migrations, generated database types, and seeds: none.
-- P1-M1 through P1-M4: Not Started.
+- P1-M1: Complete.
+- P1-M2: Not Started.
+- P1-M3: Not Started.
+- P1-M4: Not Started.
 - Phase 2: Not Started.
-- Required next action: begin P1-M1 only through an explicit implementation task after reconfirming entry criteria, current documentation, clean Git state, and OD-023 production-provisioning limits.
+- OD-023: Open and still blocks production Supabase provisioning.
+- No Supabase implementation or operation has occurred.
+- Required next action: human review and merge of the P1-M1 completion-record PR. Only after that PR is merged may a separate explicit P1-M2 task begin.
