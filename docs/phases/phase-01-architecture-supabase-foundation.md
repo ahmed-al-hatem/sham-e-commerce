@@ -544,4 +544,4 @@ Planning rollback is limited to reverting or amending this document and the narr
 - Phase 2: Not Started.
 - OD-023: Open and still blocks production Supabase provisioning.
 - No Supabase implementation or operation has occurred.
-- Required next action: human review and merge of the P1-M1 completion-record PR. Only after that PR is merged may a separate explicit P1-M2 task begin.
+- Required next action: P1-M2 may begin only through a separate explicit implementation task after this completion record is merged and the P1-M2 entry criteria, current official guidance, clean Git state, local/disposable target, and OD-023 production-provisioning limits are revalidated. No P1-M2 work is part of this completion-record PR.
