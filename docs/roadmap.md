@@ -258,11 +258,12 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **Planning**. The execution plan is being reviewed on `agent/p1-architecture-plan`; implementation has not started, P1-M1 through P1-M4 remain **Not Started**, and OD-023 blocks production Supabase project provisioning. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md). Phase 2 remains **Not Started**.
+Status: **Planning**. The execution plan has been merged to `main`, stakeholder approval of `docs/requirements.md` is recorded for commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`, implementation has not started, P1-M1 through P1-M4 remain **Not Started**, and OD-023 blocks production Supabase project provisioning. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md). Phase 2 remains **Not Started**.
 
 ### Entry Criteria
 
 - Phase 0 exit gate passes.
+- Stakeholder approval of `docs/requirements.md` is recorded.
 - Supabase remains the approved target in requirements.
 - OD-023 is resolved before any production project is provisioned; local/disposable planning may proceed earlier.
 - Current official Supabase changelog and documentation are reviewed when implementation begins.
