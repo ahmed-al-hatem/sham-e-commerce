@@ -2,8 +2,9 @@
 
 ## 1. Phase Status
 
-- **Status:** Planning
+- **Status:** In Progress — P1-M1 In Review
 - **Implementation:** Not Started
+- **Active milestone branch:** `agent/p1-m1-architecture-decisions`
 - **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **Baseline commit:** `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **Dependency:** Phase 0 — Quality and Repository Baseline is complete.
@@ -104,7 +105,11 @@ Phase 1 excludes a complete commerce schema, production Supabase project, produc
 
 ## 8. P1-M1 — Architecture Decisions
 
-**Status:** Not Started
+**Status:** In Review
+
+**Branch:** `agent/p1-m1-architecture-decisions`
+
+**Output under review:** `docs/architecture.md`
 
 ### Goal
 
@@ -153,6 +158,14 @@ Create reviewed decision records in `docs/architecture.md` for:
 ### Verification Commands and Review
 
 Use the existing Phase 0 quality commands. Review the architecture checklist, dependency direction, all representative flows, secret/business-authority placement, client import prohibitions, cache behavior for authenticated reads, and the absence of unnecessary REST endpoints. Any future architecture-specific validation command must first be added and documented by its implementation milestone.
+
+P1-M1 implementation recorded the following review evidence in `docs/architecture.md`:
+
+- Current official Next.js guidance for Server and Client Components, updating data / Server Actions, Route Handlers, cookies, caching, error handling, data security, environment variables, and production behavior was reviewed on 2026-07-20.
+- Current official Supabase guidance for Next.js SSR client separation, API keys, sessions, Data API security, local development workflow, and the breaking-change changelog was reviewed on 2026-07-20.
+- Relevant changelog topics reviewed include the publishable/secret API-key transition, Data API/GraphQL exposure requiring explicit grants, OpenAPI anon-key access removal, OAuth token endpoint status-code change, pg_graphql default changes, and self-hosted Postgres/Studio changes.
+- Representative future flows reviewed: authentication/session validation, admin catalog mutation, checkout/order creation, payment webhook, and health request.
+- Validation commands run for this milestone are recorded in the completion report. P1-M1 created architecture documentation only; no application implementation code, Supabase package, client, configuration, project provisioning, SQL, migration, schema, Auth, RLS, Storage, Server Action, Route Handler, service, repository, validator, permission helper, or health endpoint was created.
 
 ### Acceptance Criteria
 
@@ -382,7 +395,7 @@ Test responsibilities by milestone:
 
 | Milestone | Planned evidence |
 | --- | --- |
-| P1-M1 | Architecture checklist, dependency graph review, representative flow reviews, and test-boundary decisions |
+| P1-M1 | Architecture checklist, dependency graph review, representative flow reviews, and test-boundary decisions under review in `docs/architecture.md` |
 | P1-M2 | Environment validation, browser-secret scan, client/server import test, dependency/lockfile review, disposable connectivity |
 | P1-M3 | Typed error cases, import failure, safe unexpected error, redaction, health response scan, production bundle |
 | P1-M4 | Target selection, migration replay/listing, seed determinism, generated-type reproducibility/staleness, clean output |

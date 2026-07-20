@@ -258,7 +258,7 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **Planning**. The execution plan has been merged to `main`, stakeholder approval of `docs/requirements.md` is recorded for commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`, implementation has not started, P1-M1 through P1-M4 remain **Not Started**, and OD-023 blocks production Supabase project provisioning. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md). Phase 2 remains **Not Started**.
+Status: **In Progress — P1-M1 In Review**. The execution plan has been merged to `main`, stakeholder approval of `docs/requirements.md` is recorded for commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`, and the P1-M1 architecture document is under review in `docs/architecture.md`. P1-M2 through P1-M4 remain **Not Started**, no Supabase implementation exists, OD-023 blocks production Supabase project provisioning, and Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
 
 ### Entry Criteria
 
