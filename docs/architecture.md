@@ -1,0 +1,347 @@
+# Sham Application Architecture
+
+## 1. Document Status
+
+| Item | Value |
+| --- | --- |
+| Status | Approved Architecture Baseline for P1-M1 |
+| Milestone | P1-M1 — Architecture Decisions |
+| Implementation branch | `agent/p1-m1-architecture-decisions` |
+| Baseline main commit | `cab0a5f8f90a21fc59b0870d73b7b4a305a76523` |
+| Approval / last-review date | 2026-07-20 |
+| Owners | Project owner/stakeholder and engineering reviewer |
+| Update triggers | New entry-point category, changed client/server boundary, changed authentication or Supabase key/session guidance, new provider/integration, caching contract change, result/error contract change, generated-type location change, resolved open decision, or approved exception request |
+
+This document records architecture decisions only. It does not install packages, configure Supabase, create server code, create database objects, or change application behavior. P1-M2, P1-M3, P1-M4, Phase 2, and production readiness remain unimplemented.
+
+## 2. Current Architecture
+
+Repository evidence at `cab0a5f8f90a21fc59b0870d73b7b4a305a76523` shows a quality-gated Arabic RTL prototype:
+
+- The app uses Next.js App Router. `app/layout.tsx` sets `lang="ar"` and `dir="rtl"` and mounts the Client Component provider boundary in `app/providers.tsx`.
+- `rg -n "use client" app components hooks lib` found 74 Client Component files across app routes, shared components, UI primitives, hooks, and `lib/store-context.tsx`.
+- Static business data lives in `lib/data.ts` and `lib/currency.ts`: categories, products, reviews, coupons, shipping helpers, search helpers, and exchange-rate display helpers.
+- `lib/store-context.tsx` is the broad browser Store Context for cart, wishlist, currency, mock user data, addresses, orders, mock login/registration, and order creation.
+- `lib/storage.ts` reads and writes browser `localStorage`; cart, wishlist, currency, user, and orders are device-local and user-editable.
+- `app/admin/layout.tsx` is a Client Component that checks a hard-coded development password and stores `admin_authed` in `sessionStorage`. It is not authorization.
+- Login and registration synthesize browser-local users. They do not validate a trusted server session.
+- Checkout and order creation run in the browser through `app/checkout/page.tsx` and `lib/store-context.tsx`; totals, discounts, shipping, payment method, order identifier, and loyalty points are not server-authoritative.
+- Searches found no `app/**/route.ts`, middleware/proxy file, `use server` directive, `server-only` import, Supabase client, database schema, migration, generated database type, RLS policy, Storage integration, service layer, repository layer, permission helper, or health endpoint.
+- Phase 0 quality gates exist and are current: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and the `Quality Gate` GitHub Actions workflow.
+
+Stale pre-Phase-0 limitations about missing lint, tests, CI, strict typecheck, image optimization, or typed builds are historical and are not the current baseline.
+
+## 3. Architecture Principles
+
+- Server authority owns trusted identity, authorization, pricing, inventory, orders, payments, persisted state, and privileged integration behavior.
+- Server Components are the default for pages and layouts. Client Components are used only for browser APIs, local UI state, effects, event handlers, and interactive libraries.
+- `"use client"` boundaries stay as narrow as practical. Server authority must not be moved into Client Components.
+- Every untrusted boundary is runtime-validated. TypeScript types help developers but do not validate runtime input.
+- Authentication and authorization are separate. Capability checks and resource ownership checks are also separate.
+- Entry points stay thin. Server Actions and Route Handlers orchestrate validation, identity, permission, services, repositories, and safe responses.
+- Services own use-case rules, transaction intent, idempotency, and business decisions. Repositories own persistence access and record mapping.
+- Raw database, provider, and framework errors are never exposed to users.
+- Logs use structured allowlisted fields and minimize PII and secrets.
+- Generated database types are not domain models, validated input types, DTOs, or client view models.
+- Arabic RTL behavior, current route intent, and visual identity are preserved unless a separate milestone approves a change.
+- Later milestones must not bypass these boundaries to preserve prototype behavior.
+
+## 4. Approved Dependency Direction
+
+```mermaid
+flowchart TD
+  UI[UI and view components] --> Entry[Server Action or Route Handler]
+  Entry --> Validator[Runtime validator]
+  Validator --> Authn[Authentication]
+  Authn --> Authz[Capability and ownership check]
+  Authz --> Service[Service / use case]
+  Service --> Repo[Repository]
+  Repo --> Provider[Data provider / Supabase client / database]
+
+  SC[Server Component read path] --> DTO[Server DTO / view-model mapper]
+  DTO --> AuthRead[Optional auth and permission read boundary]
+  AuthRead --> Service
+```
+
+Allowed read paths:
+
+- Public Server Component reads may call a safe server DTO/read service when the data is public, published, cache-safe, and stripped to view-model fields.
+- Authenticated or capability-dependent Server Component reads must validate the current identity and permission before returning DTOs.
+- Client Components receive view models and safe action results, not records containing secrets, internal fields, or privileged provider data.
+
+Prohibited imports:
+
+- Client Components importing server-only modules, privileged clients, repositories, or secret configuration.
+- UI importing repositories or database/provider clients directly.
+- Route Handlers duplicating business logic that belongs in services.
+- Services importing React, UI components, browser storage, or route modules.
+- Repositories owning capability policy or presentation decisions.
+- Browser modules importing secret, privileged, payment, database, or server environment configuration.
+- Shared modules importing environment-specific clients accidentally.
+
+## 5. Server Components and Client Components
+
+Server Components are the default. Use Client Components only for state, event handlers, effects, browser APIs such as `localStorage` and `window`, custom hooks that require the browser, and interactive third-party libraries.
+
+The `"use client"` directive declares a client module graph; everything imported by that graph can enter the browser bundle. Future migrations must place the directive on the smallest practical component. Existing client-heavy files remain until the owning domain milestone migrates them; P1-M1 does not broadly refactor UI or state.
+
+Server-only authority, secret access, database access, pricing authority, payment authority, inventory authority, and authorization logic cannot be moved into Client Components.
+
+## 6. Server Actions and Route Handlers
+
+Use Server Actions for:
+
+- Internal application mutations initiated by the UI.
+- Trusted form/action orchestration.
+- Operations that are not public HTTP contracts.
+
+Use Route Handlers for:
+
+- Public or externally invoked endpoints.
+- Webhooks.
+- OAuth and payment callbacks.
+- Health checks.
+- Third-party integrations.
+- Endpoints requiring explicit HTTP methods, status codes, headers, body parsing, or signature handling.
+
+Neither entry type owns duplicated business logic. Both call the same validators, identity helpers, permission helpers, services, repositories, and result/error mapping.
+
+## 7. Runtime Validation
+
+All untrusted input is parsed at the server boundary before it reaches services or repositories. This includes IDs, slugs, quantities, money, statuses, URLs, upload metadata, redirects, integration payloads, cookies, headers, search parameters, and form fields when those surfaces are introduced.
+
+Validators produce structured failures with stable machine-readable codes and safe field-level details. Domain validators live outside React components and do not depend on browser state. The exact Zod schema implementation belongs to P1-M3 or the relevant domain milestone; P1-M1 adds no validators.
+
+## 8. Authentication Boundary
+
+Browser state is never trusted as identity. `localStorage`, `sessionStorage`, hidden fields, redirects, UI state, and client context are not authentication.
+
+Protected server work must validate a current server-compatible identity before sensitive reads or mutations. Unvalidated session data is insufficient for customer, admin, order, payment, or privileged work. Supabase Auth client setup, cookies, middleware/proxy strategy if any, and provider flows belong to later milestones. Mock browser authentication remains prototype behavior until Phase 3 cutover.
+
+## 9. Authorization Boundary
+
+Authentication answers who the actor is. Capabilities answer what the actor may do. Ownership answers which resource the actor may access.
+
+UI hiding is presentation only. Permissions are server controlled and checked before services perform protected work. Database RLS is mandatory defense in depth for exposed customer- and administration-sensitive data, but it does not replace server authorization. Repositories must not silently bypass authorization by using privileged clients; any privileged boundary requires a narrow approved use case and a compensating server permission check.
+
+The current Core role vocabulary remains `customer` and `admin`. Open decisions such as OD-007, OD-020, OD-023, OD-024, OD-003, OD-006, OD-010, OD-021, and related payment/inventory decisions remain open and are not resolved by this architecture baseline.
+
+## 10. Services and Repositories
+
+Services:
+
+- Implement use cases and business rules.
+- Own orchestration, transaction intent, idempotency, and state transitions.
+- Remain provider-independent where practical.
+- Return typed results.
+- Do not import UI or browser modules.
+
+Repositories:
+
+- Encapsulate persistence access.
+- Map persisted records into persistence/domain-facing shapes.
+- Avoid UI and presentation concerns.
+- Prevent raw provider errors from escaping.
+- Do not decide capabilities, ownership, Arabic labels, or user-facing messages.
+
+Transaction ownership is a service/use-case concern executed through the appropriate repository/database boundary. A repository can expose transaction primitives or callbacks, but the service decides the atomic business operation.
+
+## 11. Typed Result and Error Contract
+
+Approved shape: discriminated union. This is the Phase 1 baseline because it forces exhaustive handling of success and failure states.
+
+Illustrative only, not an implemented API:
+
+```ts
+type AppResult<T> =
+  | { ok: true; data: T; correlationId: string }
+  | {
+      ok: false
+      error: {
+        kind:
+          | 'validation'
+          | 'unauthenticated'
+          | 'forbidden'
+          | 'not_found'
+          | 'conflict'
+          | 'unavailable'
+          | 'internal'
+        code: string
+        retryable: boolean
+        fieldErrors?: Record<string, string[]>
+        correlationId: string
+      }
+    }
+```
+
+Required error categories:
+
+| Kind | Meaning |
+| --- | --- |
+| `validation` | Input failed runtime validation. |
+| `unauthenticated` | No valid server-compatible identity exists. |
+| `forbidden` | Actor lacks capability or ownership. |
+| `not_found` | Resource is absent or intentionally hidden. |
+| `conflict` | State changed, duplicate exists, or invariant prevents completion. |
+| `unavailable` | Dependency or retryable service failure. |
+| `internal` | Unexpected server failure. |
+
+Stable machine-readable codes are owned by server contracts. Arabic user-safe message mapping belongs at the presentation boundary. Raw causes, provider payloads, stack traces, and SQL errors remain server-only. Expected errors are returned as typed failures; unexpected errors are logged with a safe correlation reference. The UI must never report success after failed persistence.
+
+## 12. Logging and Correlation
+
+Every server entry point should create or propagate a correlation/request identifier. Logs are structured and use an explicit field allowlist.
+
+Allowed log concepts include event name, route/action name, safe actor identifier, resource type and opaque identifier when needed, status, stable error code, duration, and correlation id.
+
+Prohibited log content includes tokens, passwords, API keys, secret keys, full payment data, full provider payloads, raw database URLs, connection strings, raw request bodies containing PII, stack traces in client responses, and excessive customer data.
+
+The client receives only a safe reference/code. Production monitoring, alerting, retention, and dashboards remain Phase 8 work.
+
+## 13. Environment Architecture
+
+Environment classes:
+
+- `local/disposable`: isolated development or rehearsal targets. No production data. Destructive rehearsal requires explicit disposable target confirmation.
+- `shared non-production`: preview/staging-like targets with controlled secrets, non-production data, and non-destructive default commands.
+- `production`: real customer/payment/data environment. Blocked for Supabase provisioning by OD-023 and later deployment/security approvals.
+
+Variable classes:
+
+- Browser-exposed: values intentionally bundled for public clients. Public prefixes expose values to the browser.
+- Server-only: secrets, OAuth, payment, database, webhook, and operational values. They never use public prefixes.
+- Privileged: service-role or secret-key-compatible values. They are server-only, narrowly scoped, and never used to bypass authorization or RLS design failures.
+- Build metadata: safe commit/version/timestamp values only when useful and non-sensitive.
+
+Real variable names, key terminology, validation code, `.env.example`, and tooling are finalized in P1-M2. OD-023 blocks production Supabase project provisioning. OD-020 remains open for deployment promotion and rollback ownership.
+
+## 14. Caching and Revalidation
+
+Public reads may use explicit caching when correctness permits and only for published, non-sensitive data. Authenticated, capability-dependent, user-owned, order, payment, inventory, pricing, and permission-sensitive reads must not be accidentally shared through static or public cache state.
+
+Mutation paths must explicitly invalidate or revalidate affected reads. Pricing, stock, order status, payment status, coupon validity, and authorization decisions cannot rely on stale browser state or unsafe shared cache state. Exact cache tags, paths, private cache use, and revalidation calls belong to the implementing milestone.
+
+## 15. Type Boundaries
+
+Keep these type layers separate:
+
+- Generated database types.
+- Persistence records.
+- Domain models.
+- Validated input types.
+- Service command/result types.
+- Server DTOs.
+- API/handler/action response types.
+- Client view models.
+
+Generated DB types describe database shape and should not become the universal application model. Domain models express business concepts; DTOs and view models expose only the fields a boundary needs.
+
+## 16. Health Endpoint Boundary
+
+A future health endpoint is a minimal Route Handler. It may return service status, safe build/version identifier, and timestamp when useful.
+
+It must not expose secrets, environment values, connection strings, database URLs, table names, stack traces, customer data, provider payloads, internal dependency topology, or privileged details. P1-M1 does not create the handler.
+
+## 17. Testing Boundaries
+
+- Unit tests: pure calculations, validators, permission maps, result mappers, and business rules.
+- Architecture/import-boundary tests: client modules cannot import server-only or privileged modules.
+- Validator tests: accepted and rejected runtime inputs with structured failures.
+- Service tests: use-case success/failure, idempotency, transaction intent, and no false success.
+- Repository integration tests: persistence mapping, constraints, query bounds, and provider error mapping on local/disposable targets.
+- Handler/action tests: HTTP/action status, validation, auth, authorization, typed results, safe errors, and logging boundary.
+- Database/RLS tests: positive and negative access, grants, RLS, ownership, and capability policies.
+- Component tests: user-observable Arabic RTL states and action-result rendering.
+- E2E tests: registration, login, protected routes, product discovery, cart, checkout, order access, admin denial/allowance, and payment flows once implemented.
+
+P1-M1 adds no test framework or test files. P1-M3 owns server primitive tests. P1-M4 owns migration/type/seed rehearsal. Phase 2 owns domain database/RLS tests.
+
+## 18. Representative Flow Reviews
+
+| Flow | Entry point | Validation | Identity | Permission / ownership | Service | Repository / provider | Result and logging | Owning phase |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Authentication/session validation | Future Auth form action and protected Server Component read boundary | Credentials, callback params, redirect target, and session/cookie shape | Server-compatible Supabase identity validation; browser state ignored | Customer profile ownership where applicable | Auth/profile service | Supabase Auth and profile repository later | Typed result; safe auth error; correlation id; no tokens in logs | Phase 3 |
+| Admin catalog mutation | Server Action from admin UI | Product/category command, IDs, media references, statuses | Current server-validated admin actor | Required catalog capability plus resource constraints | Catalog service | Catalog repository/database later | No success before commit; raw DB errors hidden; audit/correlation planned | Phase 4 after Phase 3 protection |
+| Checkout/order creation | Server Action or Route Handler selected by P5 | Cart proposal, address, coupon, shipping/tax inputs, idempotency key | Authenticated user or approved guest token policy | Customer ownership or approved guest access | Checkout/order service | Catalog, coupon, inventory, order, payment-attempt repositories later | Atomic typed outcome; conflict for stock/state; safe error and correlation | Phase 5 |
+| Payment webhook | Route Handler | Signature, timestamp, event id, provider payload shape | Provider signature, not browser user | Provider event authority and order/payment relation | Payment service | Payment/order repositories and provider SDK later | Idempotent response; no raw payload to client; replay/failure logged safely | Phase 6 |
+| Health request | Route Handler | Method and optional safe probe params | Usually none or operational policy later | No customer/admin data access | Health service or inline minimal check | Optional safe dependency probe later | Minimal status; no secrets, tables, URLs, stacks, or customer data | P1-M3 or Phase 8 as approved |
+
+## 19. Decision Register
+
+| ID | Decision | Status | Rationale | Consequences | Review trigger |
+| --- | --- | --- | --- | --- | --- |
+| ARCH-001 | Server Components are default; Client Components stay narrow. | Approved for Phase 1 baseline | Matches Next.js App Router and reduces browser authority. | Existing client-heavy files migrate only by domain milestone. | New client boundary or broad UI migration. |
+| ARCH-002 | Server Actions handle internal mutations; Route Handlers handle public HTTP, callbacks, webhooks, and health. | Approved for Phase 1 baseline | Keeps internal actions distinct from public contracts. | No duplicated business logic in entry points. | New endpoint category. |
+| ARCH-003 | Runtime validation is mandatory at server boundaries. | Approved for Phase 1 baseline | TypeScript does not validate runtime input. | Validators live outside React; exact implementation comes later. | New input surface or validator package change. |
+| ARCH-004 | Server-compatible identity validation is required for protected work. | Approved for Phase 1 baseline | Browser storage cannot prove identity. | Mock auth remains prototype until Phase 3. | Supabase Auth/session guidance changes. |
+| ARCH-005 | Capability and ownership checks are separate from authentication. | Approved for Phase 1 baseline | Prevents role-only and UI-only enforcement. | Server checks plus RLS defense in depth later. | OD-007/OD-024 resolution or permission model change. |
+| ARCH-006 | Services own use cases; repositories own persistence. | Approved for Phase 1 baseline | Keeps business policy out of UI and persistence adapters. | Domain phases introduce services/repositories incrementally. | New domain service or repository pattern. |
+| ARCH-007 | Transaction intent belongs to services/use cases. | Approved for Phase 1 baseline | Commerce operations need atomic business outcomes. | Repositories may expose transaction mechanics but not choose business transitions. | Order, payment, inventory, or coupon implementation. |
+| ARCH-008 | Typed results use a discriminated union. | Approved for Phase 1 baseline | Encourages exhaustive handling and avoids ambiguous optional fields. | P1-M3 should implement or refine this shape. | Result contract exception. |
+| ARCH-009 | Error codes are stable and user messages map at presentation. | Approved for Phase 1 baseline | Prevents raw internals and supports Arabic UI mapping. | Services return codes, not final Arabic copy. | New public error family. |
+| ARCH-010 | Logging uses correlation ids and allowlisted structured fields. | Approved for Phase 1 baseline | Supports support/debugging without leaking PII/secrets. | P1-M3 defines primitives; Phase 8 adds monitoring. | Logging platform or retention decision. |
+| ARCH-011 | Environment classes are local/disposable, shared non-production, and production. | Approved for Phase 1 baseline | Prevents wrong-target Supabase/database actions. | OD-023 blocks production provisioning. | Environment or release policy change. |
+| ARCH-012 | Browser-exposed, server-only, privileged, and build metadata variables are separate. | Approved for Phase 1 baseline | Public prefixes expose values to the browser. | `.env.example` and validation wait for P1-M2. | Supabase key guidance or provider secret change. |
+| ARCH-013 | Public caching must be explicit; protected reads must avoid shared leakage. | Approved for Phase 1 baseline | Prevents stale or cross-user data exposure. | Mutation milestones must revalidate affected reads. | New caching or revalidation strategy. |
+| ARCH-014 | Health endpoint returns only minimal safe status. | Approved for Phase 1 baseline | Health must not become an information leak. | Handler not created in P1-M1. | Health endpoint implementation. |
+| ARCH-015 | Generated DB types are separate from domain, DTO, input, and view-model types. | Approved for Phase 1 baseline | Database shape is not the whole application model. | P1-M4/Phase 2 choose path and generation checks. | Generated type location or schema workflow change. |
+| ARCH-016 | Testing expands by boundary and domain risk. | Approved for Phase 1 baseline | Security and commerce need targeted denial/failure evidence. | P1-M1 adds no tests; later milestones own their suites. | New boundary or domain implementation. |
+| ARCH-017 | Dependency direction prohibits client-to-server-only and UI-to-repository imports. | Approved for Phase 1 baseline | Keeps trust boundaries auditable. | Import-boundary tests belong to P1-M2/P1-M3. | Module layout or exception request. |
+
+Open product and operations decisions remain Open. Architecture approval does not approve OD-007, OD-020, OD-023, OD-024, currency, guest checkout, inventory, payment, legal, or production launch decisions.
+
+## 20. Security Review
+
+| Threat | Boundary | Architecture response |
+| --- | --- | --- |
+| Browser secret exposure | Environment and client bundle | Public prefixes only for browser-exposed values; secret/privileged variables are server-only. |
+| Client importing privileged modules | Module graph | Prohibit client imports of server-only modules, repositories, privileged clients, and secret config; add import tests later. |
+| Trusting browser identity | Auth boundary | Server-compatible identity validation required for protected work; browser state ignored. |
+| Missing authorization | Permission boundary | Capabilities and ownership checked server-side before protected services. |
+| Cross-user access | Ownership boundary | Customer-owned resources require explicit ownership checks and later RLS denial tests. |
+| Raw error exposure | Result/error boundary | Stable safe errors leave server; raw causes stay in server logs only. |
+| PII logging | Logging boundary | Structured allowlist and redaction; no tokens, passwords, keys, full payment data, or raw provider payloads. |
+| Unsafe shared caching | Cache boundary | Protected reads must not use shared public cache; mutations revalidate affected reads. |
+| Wrong environment targeting | Environment boundary | Explicit environment classes; local/disposable target required for rehearsal; OD-023 blocks production provisioning. |
+| Service-role misuse | Privileged client boundary | Privileged clients are narrow, server-only, and never a workaround for missing auth/RLS design. |
+| Duplicated business logic | Entry/service boundary | Server Actions and Route Handlers call shared services; no duplicated commerce policy. |
+| Open decisions silently assumed | Decision boundary | Open decisions remain open and stop implementation at their documented default actions. |
+
+## 21. Non-Goals
+
+P1-M1 explicitly excludes package installation, Supabase clients, Supabase CLI/config, environment files, project provisioning, schema, migrations, generated DB types, seeds, Auth, RLS, Storage, services/repositories implementation, validators implementation, permissions implementation, Server Actions, Route Handlers, health endpoint, catalog/checkout/order/payment code, broad Client Component refactor, Phase 2 work, and production-readiness claims.
+
+## 22. Implementation Consequences
+
+- P1-M2 must follow the environment and variable classifications, current Supabase key terminology, local/disposable target rules, browser/server client separation, and no-production-provisioning rule while OD-023 is open.
+- P1-M3 must implement any server primitives according to the approved result union, validation/auth/permission sequence, logging/correlation policy, server-only import boundary, and health-output limits.
+- P1-M4 must follow immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance.
+- Later domain phases must introduce services, repositories, validators, permission helpers, and tests only for their approved scope.
+
+P1-M2, P1-M3, P1-M4, Phase 2, and production operations remain Not Started.
+
+## 23. Review and Update Triggers
+
+Review this architecture when:
+
+- A new entry-point category is added.
+- Client/server boundaries change.
+- Authentication guidance changes.
+- Supabase key/session guidance changes.
+- A new provider or third-party integration is introduced.
+- Caching or revalidation rules change.
+- Result/error contracts change.
+- Generated database type location or schema workflow changes.
+- An open decision is resolved.
+- A later milestone needs an exception.
+
+## Official Guidance Reviewed
+
+Reviewed on 2026-07-20:
+
+- Next.js official docs for Server and Client Components, updating data / Server Actions, Route Handlers, cookies, caching, error handling, data security, environment variables, and production behavior.
+- Supabase official docs for Next.js SSR client separation, API keys, sessions, Data API security, local development workflow, and breaking-change changelog.
+- Supabase changelog items relevant to architecture: publishable/secret API-key transition, Data API/GraphQL exposure requiring explicit grants, OpenAPI anon-key access removal, OAuth token endpoint status-code change, pg_graphql default changes, and self-hosted Postgres/Studio changes.
+- Repository skills: `.agents/skills/supabase/SKILL.md` and `.agents/skills/supabase-postgres-best-practices/SKILL.md`.
+
+No Supabase MCP query, SQL, advisor, project inspection, Auth, Storage, RLS, settings, or data mutation was performed.
