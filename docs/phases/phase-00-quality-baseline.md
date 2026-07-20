@@ -4,7 +4,7 @@
 
 **Status:** In Progress
 
-**Implementation:** P0-M1 through P0-M4 complete; P0-M5 and P0-M6 not started
+**Implementation:** P0-M1 through P0-M5 complete; P0-M6 not started
 
 | Baseline Item | Value |
 | ------------- | ----- |
@@ -13,10 +13,11 @@
 | P0-M2 implementation base | `8d11202` (`fix(deps): upgrade Next.js security patches`) |
 | P0-M3 implementation base | `c3d703e` (`docs: record P0-M2 quality foundation`) |
 | P0-M4 implementation base | `b9a88d2` (`docs: mark P0-M3 complete`) |
+| P0-M5 implementation base | `8d39376` (`docs: record P0-M4 completion`) |
 | Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-P0-M1 through P0-M4 are complete. P0-M4 adds deterministic Vitest unit/component coverage, passes repeated local and clean-install test runs, proves non-zero failure behavior, and preserves lint, strict typecheck, and the typed production build. P0-M5 and P0-M6 remain planned work, so Phase 0 remains in progress. Milestone status is verified from repository files, commit history, executed command results, user-provided manual verification, and future CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 through P0-M5 are complete. P0-M5 adds a least-privilege GitHub Actions quality workflow for pull requests and pushes to `main`, proves the required quality gate with post-recovery green, controlled failing, and restored green runs, and preserves lint, strict typecheck, tests, and the typed production build. P0-M6 remains planned work, so Phase 0 remains in progress. Milestone status is verified from repository files, commit history, executed command results, user-provided manual verification, and CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -47,7 +48,7 @@ The phase is limited to:
 | Build suppression | `typescript.ignoreBuildErrors` is absent; Next.js `16.2.10` completes a typed production build across all 29 routes. | Never restore build-error suppression. |
 | Image optimization | The P0-M3 working tree uses Next.js default image optimization with no global or per-image bypass. All discovered application image strings are local; the fallback now uses tracked `/placeholder.jpg` and guards against repeated fallback errors. | Preserve optimization, local-source validation, responsive sizing, and narrow fallback behavior; add no remote host without evidence. |
 | Test framework | Vitest `4.1.10`, React Testing Library `16.3.2`, jsdom `29.1.1`, jest-dom `6.9.1`, and User Event `14.6.1` provide five deterministic unit/component tests with explicit cleanup. | Preserve behavior-focused coverage; keep E2E, coverage thresholds, and CI outside P0-M4. |
-| CI | No `.github/` workflow or repository CI configuration was found. | Add a least-privilege quality workflow after local scripts are stable. |
+| CI | `.github/workflows/ci.yml` defines the `Quality` workflow with the `Quality Gate` job for all pull requests and pushes to `main`. It uses least-privilege `contents: read`, concurrency cancellation, a 20-minute timeout, Node `24.18.0` from `.nvmrc`, npm `11.17.0` from `packageManager`, npm cache keyed by `package-lock.json`, `NEXT_TELEMETRY_DISABLED=1`, `persist-credentials: false`, and immutable action SHAs. | Preserve install, lint, typecheck, test, and build as required fail-fast checks; branch-protection configuration remains repository-owner work. |
 | README | Documents Node `24.18.0`, npm `11.x`, `npm ci`, development, lint, typecheck, and build commands; the broader prototype/CI documentation remains incomplete. | Preserve the verified commands and finish limitations/CI documentation in P0-M6. |
 | Development workflow documentation | `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist. | Create them only after tools and commands are selected and verified. |
 | Existing application behavior | Arabic RTL UI is rooted at `app/layout.tsx` with `lang="ar"` and `dir="rtl"`; catalog is static, state/orders/users are browser-local, auth/admin/payment are mock or UI-only. | Preserve presentation and behavior; do not turn quality fixes into backend, auth, commerce, or redesign work. |
@@ -556,16 +557,21 @@ Report options compared, compatibility sources, selected versions and rationale,
 
 ## 15. P0-M5 — CI Quality Gate Foundation
 
+**Status:** Complete on 2026-07-20
+
 ### Goal
 
 Add a least-privilege GitHub Actions workflow that reproducibly installs and runs lint, strict typecheck, tests, and production build on pull requests and approved `main` pushes without secrets, deployment, or Supabase access.
 
 ### Current Evidence
 
-- No `.github/` directory or workflow was found.
-- README claims every merge to `main` deploys automatically, but repository-local deployment controls are absent.
-- P0-M1 has not yet approved a runtime; P0-M2/P0-M4 scripts do not currently exist or pass.
-- No Supabase application integration or CI environment variables are required for Phase 0.
+- `.github/workflows/ci.yml` exists on `agent/p0-quality-baseline` from workflow commit `246ef3b84b7e157919917ac22cc410d889dd10e9`.
+- The workflow is named `Quality` and the job/check is named `Quality Gate`.
+- It runs on all pull requests and pushes to `main`, uses `contents: read`, cancels superseded runs through concurrency, sets a 20-minute job timeout, sets `NEXT_TELEMETRY_DISABLED=1`, checks out with `persist-credentials: false`, and pins `actions/checkout` and `actions/setup-node` to full immutable commit SHAs with release comments.
+- Runtime setup uses Node `24.18.0` from `.nvmrc`, installs/verifies npm `11.17.0` from `packageManager`, and enables npm cache using `package-lock.json`.
+- The required command order is `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`, with no `continue-on-error`.
+- Post-recovery CI proof on PR #3 demonstrated a green run, a controlled failing `Test` step with non-zero watch exit code, and a restored green run.
+- No secret, deployment step, Vercel configuration change, Supabase operation, SQL, database, Auth, Storage, RLS, payment, backend, or P0-M6 work was included.
 
 ### Scope
 
@@ -989,8 +995,8 @@ Review rules:
 | P0-Q07 | Resolved for P0-M4: Playwright/E2E remains deferred and requires a separately approved later milestone. | Resolved |
 | P0-Q08 | Are any remote application image domains approved/required? Current evidence shows none. | P0-M3 only if a remote source is introduced |
 | P0-Q09 | Should the gallery reuse `/placeholder.jpg` (recommended from current assets) or add an approved `/images/placeholder.jpg` asset? | P0-M3 fallback |
-| P0-Q10 | Are branch protection and required-check settings managed manually by the user, and which CI job name shall be required? | P0-M5 governance |
-| P0-Q11 | Should CI run on every branch push, or only pull requests plus pushes to `main` (recommended baseline)? | P0-M5 triggers |
+| P0-Q10 | Resolved for P0-M5: the required-check candidate is `Quality Gate`; branch-protection and required-check settings remain repository-owner work and were not modified. | Resolved |
+| P0-Q11 | Resolved for P0-M5: CI runs on all pull requests and pushes to `main`; it does not run on every branch push. | Resolved |
 | P0-Q12 | Should README retain the external v0 project link while removing or qualifying the unsupported automatic-deployment claim? | P0-M6 |
 
 No business, payment, tax, legal, or Supabase schema decision is needed for Phase 0.
@@ -1092,3 +1098,20 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Intended files: `package.json`, `package-lock.json`, `vitest.config.mts`, `tests/setup.ts`, `tests/unit/order-totals.test.ts`, `tests/components/product-gallery.test.tsx`, and this phase record. Production source changes: None.
 - E2E, Playwright, Cypress, coverage thresholds/services, CI, Supabase, database, Auth, Storage, RLS, payment, backend, P0-M5, and P0-M6 work: None.
 - Git staging, commit, and push for P0-M4: None.
+
+### P0-M5 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `8d39376` after P0-M4 was complete and the worktree was clean.
+- Workflow file: `.github/workflows/ci.yml`, committed as `246ef3b84b7e157919917ac22cc410d889dd10e9` (`ci: add Phase 0 quality gate`) and pushed to `origin/agent/p0-quality-baseline`.
+- Workflow shape: `Quality` workflow, `Quality Gate` job, all pull requests plus pushes to `main`, `permissions: contents: read`, concurrency cancellation, 20-minute timeout, and `NEXT_TELEMETRY_DISABLED=1`.
+- Supply-chain/runtime controls: `actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0` (`v7.0.0`) with `persist-credentials: false`; `actions/setup-node@820762786026740c76f36085b0efc47a31fe5020` (`v7.0.0`) using `.nvmrc`; Node `v24.18.0` and npm `11.17.0` verified in CI; npm cache uses `package-lock.json`.
+- Required CI command order: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`; no `continue-on-error`, secrets, deployment step, Supabase URL/token, database, Auth, Storage, RLS, payment, backend, or external network service dependency was added.
+- Local parity validation: a disposable clean copy completed `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`; tests passed `2 files, 5 tests`, the typed production build generated 29 routes, and `git diff --check` passed. Root Windows validation initially encountered a locked Tailwind native binary and later timeout, so those blocked root attempts are not counted as passing evidence. Final root validation on 2026-07-20 completed `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check`; tests passed `2 files, 5 tests`, the typed production build generated 29 routes, and the build displayed `Running TypeScript`.
+- External incident: the initial GitHub-hosted Actions proof was delayed by a GitHub Actions incident. Outage-era run `29709071173` and retry outage-era run `29709550378` ended before meaningful job execution due to external service degradation; they are not application or workflow quality failures.
+- Temporary proof PR: #3, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/pull/3`, targeted `agent/p0-quality-baseline` from `ci/p0-m5-proof-20260720-030043` and was used only to prove CI behavior.
+- Post-recovery green proof: commit `8f34233869e668954676d861e0a0160c17725ced`, run `29733061521`, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/actions/runs/29733061521`, workflow `Quality`, job `Quality Gate`, conclusion `success`; Checkout, Set up Node, Verify runtime, Install dependencies, Lint, Typecheck, Test, and Build all succeeded.
+- Controlled failure proof: commit `3bbc72720d43020158d76f99bf7b925a9eb5f025`, run `29733249307`, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/actions/runs/29733249307`, conclusion `failure`; Checkout, runtime setup, `npm ci`, lint, and typecheck succeeded, the deliberate `expect(1).toBe(2)` assertion failed in the `Test` step, `Build` was skipped, and `gh run watch --exit-status` returned exit code `1`.
+- Restored green proof: commit `0342a6530868f10c298f0a1490bf75d2bc191457`, run `29733406115`, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/actions/runs/29733406115`, workflow `Quality`, job `Quality Gate`, conclusion `success`; Checkout, Set up Node, Verify runtime, Install dependencies, Lint, Typecheck, Test, and Build all succeeded.
+- Proof cleanup: PR #3 was commented with the three proof run URLs and commit SHAs, then closed without merge. The remote proof branch and local proof branch were deleted. `tests/ci/quality-gate-proof.test.ts` is not present on `agent/p0-quality-baseline`.
+- Existing Vercel preview checks on the temporary PR came from repository integrations, not from the Phase 0 CI workflow. No Vercel configuration, branch-protection setting, deployment configuration, secret, environment variable, or workflow deployment step was added or modified.
+- P0-M6 remains not started, Phase 0 remains in progress, and nothing was merged into `main`.
