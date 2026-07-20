@@ -2,9 +2,9 @@
 
 ## 1. Phase Status
 
-**Status:** In Progress
+**Status:** Complete
 
-**Implementation:** P0-M1 through P0-M5 complete; P0-M6 not started
+**Implementation:** P0-M1 through P0-M6 complete
 
 | Baseline Item | Value |
 | ------------- | ----- |
@@ -14,10 +14,11 @@
 | P0-M3 implementation base | `c3d703e` (`docs: record P0-M2 quality foundation`) |
 | P0-M4 implementation base | `b9a88d2` (`docs: mark P0-M3 complete`) |
 | P0-M5 implementation base | `8d39376` (`docs: record P0-M4 completion`) |
+| P0-M6 implementation base | `e1834d4` (`docs: record P0-M5 completion`) |
 | Current implementation branch | `agent/p0-quality-baseline` |
 | Plan created from | Repository source, configuration, requirements, audit, roadmap, installed skills, and read-only tooling inspection |
 
-P0-M1 through P0-M5 are complete. P0-M5 adds a least-privilege GitHub Actions quality workflow for pull requests and pushes to `main`, proves the required quality gate with post-recovery green, controlled failing, and restored green runs, and preserves lint, strict typecheck, tests, and the typed production build. P0-M6 remains planned work, so Phase 0 remains in progress. Milestone status is verified from repository files, commit history, executed command results, user-provided manual verification, and CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
+P0-M1 through P0-M6 are complete. P0-M6 rewrites the README around the Sham Arabic RTL prototype, adds maintained development-workflow and testing-strategy documentation, corrects unsupported deployment wording, and records the clean-checkout documentation walkthrough. Phase 0 is complete as a quality and documentation baseline only. It does not claim production commerce, trusted identity, authorization, payment, data isolation, deployment, or Supabase application readiness. Milestone status is verified from repository files, commit history, executed command results, user-provided manual verification, and CI evidence. Documentation or an agent completion statement alone is not evidence of implementation.
 
 ## 2. Purpose
 
@@ -654,16 +655,18 @@ Report workflow path, triggers, runner/Node/npm/cache setup, permissions, concur
 
 ## 16. P0-M6 — Documentation Foundation
 
+**Status:** Complete on 2026-07-20
+
 ### Goal
 
 Publish accurate project identity, prototype limitations, prerequisites, verified development/quality commands, CI behavior, and future Supabase-tooling context without speculative backend documentation.
 
 ### Current Evidence
 
-- README is a generic v0 bootstrap document, lists npm/Yarn/pnpm, and makes an unverified automatic-deployment claim.
-- `docs/development-workflow.md` and `docs/testing-strategy.md` do not exist.
-- `AGENTS.md`, audit, requirements, roadmap, and this phase plan already distinguish the current prototype from planned target behavior.
-- Supabase MCP is connected and two skills are installed, but no Next.js Supabase application integration exists.
+- README identifies Sham as an Arabic RTL e-commerce prototype, documents npm-only setup, links repository documentation, preserves useful v0 provenance, and removes the unsupported automatic-deployment claim.
+- `docs/development-workflow.md` documents the verified Phase 0 setup, quality gate, Git review workflow, generated-file boundaries, CI behavior, PR evidence, ownership/update triggers, and phase boundaries.
+- `docs/testing-strategy.md` documents the actual Vitest/React Testing Library/jsdom stack, commands, configuration, current test files, 2-file/5-test coverage, conventions, exclusions, and future expansion boundaries.
+- Supabase MCP/skills are documented only as later agent tooling context. No Next.js Supabase application integration, database, Auth, Storage, RLS, or migration capability exists.
 
 ### Scope
 
@@ -886,23 +889,23 @@ Phase 0 is not an Auth/backend security phase, but every milestone shall confirm
 
 Phase 0 is complete only when all items below are evidenced and reviewed:
 
-- [ ] Supported Node.js and npm versions and npm-only package-manager policy are documented.
-- [ ] `package-lock.json` is committed/current and `npm ci` succeeds from a clean checkout with no unintended tracked changes.
-- [ ] `npm run lint` exists, uses compatible installed/configured tooling, and succeeds.
-- [ ] `npm run typecheck` exists, preserves strict TypeScript, and succeeds.
-- [ ] Current type errors are fixed at source without suppression or broad behavior changes.
-- [ ] `typescript.ignoreBuildErrors` is absent.
-- [ ] Production image optimization is enabled and the invalid placeholder fallback is resolved.
-- [ ] Inspected image paths, responsive behavior, and meaningful `alt` text pass representative checks.
-- [ ] `npm run test` succeeds deterministically and includes at least one meaningful pure unit test plus one component behavior test when feasible.
-- [ ] `npm run build` succeeds without ignored type errors or global image bypass.
-- [ ] CI uses `npm ci` and runs lint, typecheck, tests, and production build on approved triggers.
-- [ ] Any mandatory CI step failure fails the workflow; no secret, deployment, or Supabase access is required.
-- [ ] README, development workflow, and testing strategy match actual versions, scripts, behavior, CI, and prototype limitations.
-- [ ] Arabic `lang="ar"`, `dir="rtl"`, visual identity, responsive behavior, and affected user flows remain intact.
-- [ ] No Supabase application dependency/client, MCP write, SQL, migration, Auth, Storage, RLS, database, or data change occurred.
-- [ ] No unrelated feature, business-rule change, broad refactor, redesign, or deployment automation is included.
-- [ ] Completion evidence, diffs, warnings, risks, and milestone reports are reviewed.
+- [x] Supported Node.js and npm versions and npm-only package-manager policy are documented.
+- [x] `package-lock.json` is committed/current and `npm ci` succeeds from a clean checkout with no unintended tracked changes.
+- [x] `npm run lint` exists, uses compatible installed/configured tooling, and succeeds.
+- [x] `npm run typecheck` exists, preserves strict TypeScript, and succeeds.
+- [x] Current type errors are fixed at source without suppression or broad behavior changes.
+- [x] `typescript.ignoreBuildErrors` is absent.
+- [x] Production image optimization is enabled and the invalid placeholder fallback is resolved.
+- [x] Inspected image paths, responsive behavior, and meaningful `alt` text pass representative checks.
+- [x] `npm run test` succeeds deterministically and includes at least one meaningful pure unit test plus one component behavior test when feasible.
+- [x] `npm run build` succeeds without ignored type errors or global image bypass.
+- [x] CI uses `npm ci` and runs lint, typecheck, tests, and production build on approved triggers.
+- [x] Any mandatory CI step failure fails the workflow; no secret, deployment, or Supabase access is required.
+- [x] README, development workflow, and testing strategy match actual versions, scripts, behavior, CI, and prototype limitations.
+- [x] Arabic `lang="ar"`, `dir="rtl"`, visual identity, responsive behavior, and affected user flows remain intact.
+- [x] No Supabase application dependency/client, MCP write, SQL, migration, Auth, Storage, RLS, database, or data change occurred.
+- [x] No unrelated feature, business-rule change, broad refactor, redesign, or deployment automation is included.
+- [x] Completion evidence, diffs, warnings, risks, and milestone reports are reviewed.
 
 Passing this exit gate satisfies only the Phase 0 quality baseline. It does not complete all requirements Gate A items because Supabase clients, migrations, generated types, RLS, Storage policies, and related tests belong to later phases.
 
@@ -1114,4 +1117,19 @@ No business, payment, tax, legal, or Supabase schema decision is needed for Phas
 - Restored green proof: commit `0342a6530868f10c298f0a1490bf75d2bc191457`, run `29733406115`, `https://github.com/ahmed-al-hatem/v0-arabic-e-commerce-app/actions/runs/29733406115`, workflow `Quality`, job `Quality Gate`, conclusion `success`; Checkout, Set up Node, Verify runtime, Install dependencies, Lint, Typecheck, Test, and Build all succeeded.
 - Proof cleanup: PR #3 was commented with the three proof run URLs and commit SHAs, then closed without merge. The remote proof branch and local proof branch were deleted. `tests/ci/quality-gate-proof.test.ts` is not present on `agent/p0-quality-baseline`.
 - Existing Vercel preview checks on the temporary PR came from repository integrations, not from the Phase 0 CI workflow. No Vercel configuration, branch-protection setting, deployment configuration, secret, environment variable, or workflow deployment step was added or modified.
-- P0-M6 remains not started, Phase 0 remains in progress, and nothing was merged into `main`.
+- At P0-M5 completion time, P0-M6 had not started, Phase 0 remained in progress, and nothing had been merged into `main`.
+
+### P0-M6 Completion Evidence
+
+- Implementation branch/base: `agent/p0-quality-baseline` at `e1834d4` after P0-M5 was complete and the worktree was clean.
+- Core documentation commit: `716da3f159d5af27a2d6e22d1e902cf8d1774c9c` (`docs: add development and testing guidance`) changed only `README.md`, `docs/development-workflow.md`, and `docs/testing-strategy.md`.
+- README evidence: rewritten around the Sham Arabic RTL prototype identity; documents Node `24.18.0`, Node `24.x`, npm `11.x`, `npm@11.17.0`, npm-only setup, `npm ci`, all actual scripts, CI workflow/job behavior, current prototype limitations, Supabase tooling context as non-runtime agent context, and repository-relative documentation links.
+- Deployment wording: the unsupported automatic-deployment claim was removed and replaced with accurate wording that the repository `Quality` workflow does not deploy, while external integrations may create distinct preview/deployment checks.
+- Development workflow evidence: `docs/development-workflow.md` documents setup, day-to-day development, canonical local quality gate, Git staging/review policy, generated-file boundaries, CI behavior, PR evidence expectations, ownership/update triggers, and Phase 0/Phase 1 boundaries.
+- Testing strategy evidence: `docs/testing-strategy.md` documents Vitest `4.1.10`, React Testing Library `16.3.2`, `@testing-library/dom` `10.4.1`, jsdom `29.1.1`, jest-dom `6.9.1`, User Event `14.6.1`, `@vitejs/plugin-react` `6.0.3`, transitive Vite `8.1.5`, `resolve.tsconfigPaths: true`, `vitest.config.mts`, `tests/setup.ts`, current test files, 2 test files, 5 test cases, test conventions, current exclusions, and planned future test categories as non-existing coverage.
+- Prototype limitations documented: static/source-controlled catalog and business data, browser-local persistence, mock user/auth flows, client-only admin gate, UI-only checkout and payment choices, local/browser orders, no trustworthy server authorization, no Supabase client/Auth/RLS/Storage/database/migrations, no real payment provider, and no production deployment or operational readiness.
+- Supabase scope: no Supabase MCP/resource write, SQL, migration, Auth, Storage, RLS, database, or application integration occurred. The skills are documented only as later tooling context, and Phase 1 remains the earliest approved integration phase.
+- Clean-checkout walkthrough: disposable clone `sham-p0-m6-5269bde939134528af6590e9a162f834` checked out core documentation commit `716da3f159d5af27a2d6e22d1e902cf8d1774c9c`; `node --version` returned `v24.18.0`; `npm --version` returned `11.17.0`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check` passed; tests passed 2 files and 5 tests; the build displayed `Running TypeScript` and generated 29 routes; documented paths were verified; generated `next-env.d.ts` was restored and the disposable worktree was clean before removal.
+- Final root validation: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check` passed after documentation updates; tests passed 2 files and 5 tests; the build displayed `Running TypeScript` and generated 29 routes; incidental `next-env.d.ts` output was restored and `tsconfig.tsbuildinfo` removed.
+- Phase closure files: `docs/roadmap.md` and this phase file were updated after the clean-checkout walkthrough passed. Phase 0 is marked complete, P0-M6 is marked complete, Phase 1 remains not started, and no final PR to `main` was opened.
+- Scope exclusions: no application source, dependency, test, CI workflow, Supabase file, environment file, branch-protection setting, deployment configuration, backend, Auth, database, Storage, RLS, payment, E2E, coverage tooling, or Phase 1 work changed.
