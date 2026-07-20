@@ -1,0 +1,519 @@
+# Phase 1 — Architecture and Supabase Foundation
+
+## 1. Phase Status
+
+- **Status:** Planning
+- **Implementation:** Not Started
+- **Planning branch:** `agent/p1-architecture-plan`
+- **Baseline commit:** `a536363de3f6689bc152706e5e96c71b569eaeaa`
+- **Dependency:** Phase 0 — Quality and Repository Baseline is complete.
+- **Current blockers:** stakeholder approval of `docs/requirements.md` is not recorded; OD-023 (Supabase region and data residency) is open and blocks production project provisioning; this plan requires review and merge before implementation.
+
+No Phase 1 implementation exists. This document plans P1-M1 through P1-M4; it does not install Supabase, provision a project, create a schema, introduce server primitives, or alter application behavior.
+
+## 2. Purpose
+
+Phase 1 will establish the trust boundaries, server/client module boundaries, environment separation, Supabase tooling conventions, server entry-point conventions, and migration/type/seed workflow needed before domain work begins. It creates an auditable foundation for later phases; it does not create the complete commerce backend, trusted production identity, domain schema, catalog persistence, checkout, orders, or payments.
+
+## 3. Current Baseline
+
+Repository evidence at the baseline commit shows:
+
+- Next.js App Router `16.2.10`, React and React DOM `19.2.7`, and strict TypeScript `5.7.3`.
+- Node `24.18.0` is pinned in `.nvmrc`; `package.json` declares Node `24.x`, npm `11.x`, and `npm@11.17.0`. `package-lock.json` is authoritative.
+- Phase 0 quality gates exist: `npm ci`, ESLint, strict `tsc --noEmit`, Vitest, and a typed Next.js production build.
+- `.github/workflows/ci.yml` runs those gates with read-only contents permission, immutable action SHAs, runtime verification, npm caching, concurrency, and no repository secrets.
+- The deterministic test baseline is two files and five test cases.
+- Inspection found 74 files marked as Client Components across `app/`, `components/`, `hooks/`, and `lib/`; this is evidence of current client concentration, not a Phase 1 refactor target.
+- `lib/store-context.tsx` is the central browser Store Context. Products, categories, coupons, reviews, shipping values, and exchange rates are static source data.
+- Cart, wishlist, selected currency, mock user data, addresses, and orders use `localStorage`; the development-only admin gate uses `sessionStorage`.
+- Login and registration synthesize a browser user. They do not create or validate a trusted server session.
+- There are no Server Actions, Route Handlers, shared server services, repositories, server permission helpers, or backend health endpoint.
+- There is no application Supabase package or client, Supabase configuration, schema, migration history, seed workflow, generated database types, RLS policy, Storage integration, or trusted server session.
+
+The repository is therefore a quality-gated Arabic RTL prototype. Phase 0 corrected earlier quality limitations, so stale pre-Phase-0 statements about missing lint, tests, CI, strict typecheck, image optimization, or typed builds are not part of this baseline.
+
+## 4. Target Boundary
+
+The intended request boundary is:
+
+```text
+UI
+→ Server Action or Route Handler
+→ runtime validator
+→ authentication/permission boundary
+→ service
+→ repository
+→ Supabase client/database
+```
+
+- UI modules render trusted view models and gather input; they do not decide identity, privileges, prices, stock, payment, or order state.
+- Validators parse every untrusted boundary input and return structured failures.
+- Authentication establishes a current server-validated identity. Permission helpers separately enforce capabilities and resource ownership.
+- Services own use-case orchestration, transactions, and business rules.
+- Repositories own persistence queries and map database records without duplicating business policy.
+- Server Actions and Route Handlers stay thin and call the same validators, permission helpers, services, and repositories.
+- Browser modules cannot import server-only modules. Secrets, privileged clients, database access, and commercial authority remain server-only.
+- Raw provider/database errors and stacks never reach users. Logs use correlation context and an explicit allowlist that minimizes PII and secrets.
+
+This boundary is a planned constraint. P1-M1 must approve it before code depends on it.
+
+## 5. Requirement Coverage
+
+| Requirement | Phase 1 contribution | Not completed by Phase 1 | Later completion |
+| --- | --- | --- | --- |
+| `API-001` | Decide and document when internal mutations use Server Actions and when public/integration/health requests use Route Handlers. | No domain mutation, webhook, callback, or public API is delivered. | Phases 3–6 implement Auth, catalog, checkout/order, and payment entry points. |
+| `API-002` | Establish thin-entry-point and shared validator/permission/service/repository dependency rules. | No complete domain service path exists. | Phases 3–7 implement and verify domain paths. |
+| `API-003` | Define runtime-validation and typed user-safe result conventions; add only a narrow reference path in P1-M3 if approved. | Domain inputs and all public outcomes are not covered. | Each domain phase adds its validators and behavior tests. |
+| `API-004` | Define authentication, capability, and ownership boundaries without treating redirects or UI state as enforcement. | Auth, permissions, ownership, `401`/`403`, and cross-user denial are not implemented. | Phase 3 establishes identity/authorization; later domain phases enforce it. |
+| `API-007` | Define correlation identifiers, safe error mapping, and PII/secret-minimizing logs. | Production monitoring, retention, and all domain instrumentation remain absent. | Domain phases apply the convention; Phase 8 completes operational evidence. |
+| `DATA-001` | Establish versioned migration and target-selection conventions. | No production entity or complete commerce schema is created. | Phase 2 creates and verifies the domain schema. |
+| `DATA-004` | Define a reproducible generated-type command, canonical path, and stale-type check. | No domain database types exist yet. | Phase 2 generates types for the approved schema and CI verifies them. |
+| `DATA-005` | Define deterministic, non-sensitive seed policy and rehearsal. | No commerce seed data or production import exists. | Phase 2 adds approved domain seeds; later import work remains separate. |
+| `FR-SEC-002` | Select the current server-compatible Supabase session-validation boundary and test strategy. | Supabase Auth and protected routes are not implemented. | Phase 3 replaces mock identity and proves server validation. |
+| `FR-SEC-004` | Classify browser-exposed and server-only environment values and enforce import/bundle checks. | No production secret lifecycle or payment secret is configured. | Phases 3–8 apply and operationally verify secret controls. |
+| `NFR-MAINT-001` | Approve dependency direction and separation among UI, validators, permissions, services, repositories, and entry points. | Existing client-heavy UI is not broadly refactored. | Each later phase applies the boundary to its domain. |
+| `OPS-001` | Define environment classes and explicit target verification. | Deployment ownership, production promotion, and Supabase region are unresolved. | Phase 8 completes environment/release operations after OD-020 and OD-023. |
+| `OPS-002` | Plan environment validation and safe missing/invalid-variable behavior. | No complete production environment inventory is configured. | Each integration phase adds variables; Phase 8 validates deployment environments. |
+| `OPS-004` | Approve versioned migration, immutable-history, review, and forward-fix conventions. | No staging/production migration is executed. | Phase 2 applies domain migrations; Phase 8 verifies release operations. |
+| `DOC-001` | P1-M2 updates setup/workflow documentation only after real commands exist. | Current docs do not yet document a runnable Supabase setup. | P1-M2 and later environment changes keep the commands current. |
+| `DOC-002` | P1-M1 creates maintained `docs/architecture.md`; later documents activate only with implemented subjects. | Database, security, API, payment, deployment, and admin documents are not created here. | Phases 2–8 create and maintain them when their subjects become real. |
+| `DOC-003` | Require each milestone to update directly affected documentation with verified evidence. | No later-phase documentation is pre-declared complete. | Every implementation milestone owns its documentation updates. |
+| `DOC-004` | Define variable-name, purpose, scope, and environment documentation without values. | No `.env.example` or real variable contract is created during planning. | P1-M2 creates it after implementation-time terminology review. |
+
+Phase 1 enables these requirements but does not satisfy database, Auth, RLS, catalog, checkout, order, inventory, or payment acceptance.
+
+## 6. Entry Criteria
+
+Implementation may begin only when:
+
+- Phase 0 remains complete and its quality gate passes.
+- This planning document is reviewed, approved, and merged.
+- Stakeholder approval of `docs/requirements.md` is recorded. Planning may proceed while it remains a review draft, but Phase 1 implementation must not begin without that approval.
+- Current official Supabase changelog and relevant Supabase and Next.js documentation are rechecked at milestone start.
+- OD-023 is respected: local/disposable planning may proceed, but production project provisioning remains blocked.
+- A local or explicitly disposable environment is identified before connectivity or migration rehearsal.
+- No shared or production database is used for rehearsal.
+- The worktree is clean and the target branch/baseline are confirmed.
+- `.agents/skills/supabase/SKILL.md` and `.agents/skills/supabase-postgres-best-practices/SKILL.md` are re-read, with applicable topic references selected before database work.
+
+## 7. Explicit Non-Goals
+
+Phase 1 excludes a complete commerce schema, production Supabase project, production data or secrets, Auth UI replacement, Google OAuth, customer-session rollout, admin-authorization rollout, catalog migration, product/category CRUD, checkout, orders, inventory transactions, coupons, payments, webhooks, Storage uploads, domain RLS policies, browser-state cutover, deployment automation, monitoring platform, Phase 2 domain migrations, and broad React refactoring.
+
+## 8. P1-M1 — Architecture Decisions
+
+**Status:** Not Started
+
+### Goal
+
+Define module, trust, request, error, logging, caching, testing, and environment boundaries before code depends on them.
+
+### Entry Criteria
+
+- Phase 0 is complete; this plan and stakeholder requirements are approved; open-decision status is reviewed; the global Section 6 gates remain satisfied; worktree is clean.
+- Current Next.js `16.2.10` guidance for Server/Client Components, Server Functions/Actions, Route Handlers, environment variables, cookies, caching, errors, and data security is reviewed.
+
+### Exact Scope and Implementation Steps
+
+Create reviewed decision records in `docs/architecture.md` for:
+
+1. Server Components versus Client Components and the narrow placement of `use client`.
+2. Server Actions for internal application mutations versus Route Handlers for public endpoints, webhooks, callbacks, and health checks.
+3. Runtime validation at every untrusted boundary.
+4. Server-compatible authentication and session validation.
+5. Capability and ownership authorization as a separate check.
+6. Services versus repositories and transaction ownership.
+7. Typed success/error results, including whether to use a discriminated union or optional-field interface.
+8. Stable error-code taxonomy and user-safe messages.
+9. Correlation identifiers and request context.
+10. Structured logging with PII/secret redaction and allowlists.
+11. Local/disposable, shared non-production, and production environment classes.
+12. Browser-safe versus server-only modules and environment variables.
+13. Caching rules for public reads, authenticated reads, and mutation revalidation.
+14. Minimal health-endpoint responsibility.
+15. Generated database types versus domain models, validated inputs, DTOs, and client view models.
+16. Unit, boundary, handler, integration, database, RLS, and E2E testing boundaries.
+17. Dependency direction and prohibited imports.
+
+### Representative Flow Reviews
+
+- **Authentication:** future Auth UI supplies credentials/OAuth intent to an approved server/provider flow; the server validates the resulting current session before protected work; identity is never inferred from browser storage. Final Auth UI and provider setup remain Phase 3.
+- **Catalog administration:** `Admin UI → Server Action → validator → server authentication → capability check → catalog service → repository → database`. P1-M1 reviews this path only; Phase 4 implements catalog CRUD.
+- **Checkout/order creation:** UI sends a cart proposal and customer inputs to a server entry point; validation, identity/guest policy, pricing, coupon, shipping, inventory, idempotency, transaction, and persisted order happen under server authority. Open currency, guest, inventory, and payment decisions remain unresolved; Phase 5 implements the flow.
+- **Payment webhook:** `Provider → Route Handler → signature/replay validation → payment service → repository/transaction → safe response`. It is a Route Handler because it is an externally initiated HTTP callback, not an internal UI mutation. Provider selection and integration remain Phase 6.
+- **Health endpoint:** a Route Handler may return only minimal service status and a safe build/version identifier or timestamp when useful. It must not expose keys, environment values, database URLs, stacks, user data, table names, or privileged connectivity details.
+
+### Expected Files
+
+- `docs/architecture.md` (created during P1-M1, not during this planning task).
+- Potential narrow updates to `docs/development-workflow.md` and `docs/testing-strategy.md` if an approved decision changes their contracts.
+
+### Verification Commands and Review
+
+Use the existing Phase 0 quality commands. Review the architecture checklist, dependency direction, all representative flows, secret/business-authority placement, client import prohibitions, cache behavior for authenticated reads, and the absence of unnecessary REST endpoints. Any future architecture-specific validation command must first be added and documented by its implementation milestone.
+
+### Acceptance Criteria
+
+- All 17 decisions are explicit and reviewable.
+- Trust, identity, permission, environment, cache, and error boundaries are unambiguous.
+- Client modules cannot import server-only modules.
+- Server Actions and Route Handlers have distinct use cases and call shared logic.
+- Business logic is not duplicated across entry points.
+- Error and logging policies expose no raw internals and minimize PII/secrets.
+- No implementation begins before P1-M1 approval.
+
+### Security Review
+
+Trace every secret, identity claim, permission check, commercial authority, and provider/database error through the representative flows. Reject any design that trusts browser identity or imports privileged code into the client graph.
+
+### Non-Goals, Risks, and Rollback
+
+No clients, schema, Auth, CRUD, checkout, payment, or health code. Risks are premature abstraction, accidental client expansion, and unresolved business decisions leaking into architecture. The document may be revised before implementation; planning creates no compatibility promise. Revert or amend the decision record rather than preserving an unsafe design.
+
+### Completion Report
+
+Report decisions approved, flows reviewed, prohibited imports, cache/auth/error conclusions, files changed, validation results, unresolved decisions, and confirmation that no Supabase/application implementation occurred.
+
+## 9. P1-M2 — Supabase Project and Local Tooling
+
+**Status:** Not Started
+
+**Depends on:** P1-M1
+
+### Goal and Entry Criteria
+
+Add a reproducible Supabase development boundary only after P1-M1 approval, recorded stakeholder approval of the requirements, current changelog/documentation review, and identification of a local or disposable target. OD-023 continues to block production project provisioning.
+
+### Exact Scope and Implementation Steps
+
+At implementation time:
+
+1. Recheck current Supabase breaking changes, JavaScript client, Next.js SSR, Auth/session, key, local-development, CLI, MCP, and security guidance.
+2. Inspect current npm metadata and compatibility with Next.js `16.2.10`, React `19.2.7`, Node `24.18.0`, and the committed lockfile before selecting exact pinned dependencies.
+3. Discover the installed/selected CLI through `supabase --version` and relevant `supabase <group> <command> --help`; do not choose a workflow from memory.
+4. Evaluate and add the approved JavaScript client and current Next.js SSR integration.
+5. Create narrowly separated browser and server client utilities. Add a privileged server-only boundary only if an approved use case genuinely requires it; never use it to bypass RLS or authorization design.
+6. Add environment validation, names-only `.env.example`, safe missing-variable behavior, local/disposable tooling structure, and accurate setup/testing documentation.
+7. Review every package and lockfile change; no unrelated upgrade is permitted.
+
+### Environment Classification
+
+- **Browser-exposed:** only current, officially approved public/publishable values that must be bundled. Implementation must verify current terminology; legacy names are not assumed.
+- **Server-only:** secret, privileged, service-role-compatible, database, OAuth, provider, or operational values. They never use a public prefix and never enter browser code or logs.
+- **Local/disposable:** non-production identifiers and connectivity used only for isolated development/rehearsal.
+- **Shared/non-production:** requires explicit target verification, authorization, isolated secrets/data, and non-destructive commands.
+- **Production:** blocked by OD-023 plus later deployment/security approvals. No region or data-residency assumption is allowed.
+
+### Provisional Expected Files
+
+`lib/supabase/`, `lib/env/`, `.env.example`, `supabase/config.toml`, `package.json`, `package-lock.json`, `README.md`, `docs/development-workflow.md`, `docs/testing-strategy.md`, and focused tests. Exact paths are approved during implementation.
+
+### Verification
+
+- Missing-variable and, where appropriate, invalid URL/key-shape tests.
+- Browser-bundle secret scan and client/server import-boundary test.
+- Explicit local/disposable connectivity check without shared-data mutation.
+- Lockfile/dependency and official-documentation compatibility review.
+- Existing `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check` gates.
+- Supabase commands are future commands until the milestone pins a strategy; each must be confirmed with `--help` before execution.
+
+### Acceptance Criteria and Security Review
+
+The browser uses only approved public credentials; secret/privileged clients are server-only and narrowly justified; missing values fail safely; target selection is explicit; no secret appears in Git, logs, or bundles; local/disposable connectivity is proven; dependencies and lockfile are reviewed; documentation matches executed commands.
+
+### Blockers and Non-Goals
+
+OD-023 blocks production provisioning. The missing stakeholder approval of the requirements blocks Phase 1 implementation until recorded. Exact packages/versions and CLI workflow require implementation-time verification. No tables, domain schema, Auth replacement, production project/data, shared destructive command, Storage bucket, or domain RLS policy is included.
+
+### Risks and Rollback
+
+Risks include key terminology drift, cookie/session API drift, environment confusion, secret leakage, and dependency incompatibility. Recovery removes unused scaffolding/dependencies through a reviewed forward change, restores the prior lockfile only when it belongs solely to this milestone, revokes any exposed credential immediately, and never resets a shared environment.
+
+### Completion Report
+
+Report official sources/dates, package and CLI decisions, environment categories and variable names (never values), exact target class, files and lockfile changes, connectivity evidence, bundle/import/validation results, security review, and all blockers.
+
+## 10. P1-M3 — Server-Side Foundation
+
+**Status:** Not Started
+
+**Depends on:** P1-M1 and P1-M2
+
+### Goal and Entry Criteria
+
+After architecture and client/environment conventions are approved, add only the minimal reusable server primitives needed to prove the boundary. The global Section 6 gates, including stakeholder requirements approval, remain mandatory. Reconfirm current Next.js guidance and keep the worktree/target clean.
+
+### Exact Scope and Implementation Steps
+
+- Enforce server-only modules and dependency direction.
+- Decide and implement a typed result format: discriminated union versus optional-field interface.
+- Define stable user-safe codes for validation, authentication, authorization, not-found, conflict, and unexpected failures while retaining internal causes only server-side.
+- Establish runtime-validation convention, correlation context, and PII-safe structured logging.
+- Add one minimal reference entry path and, only if approved, one minimal health Route Handler.
+- Add focused tests proving client/server boundaries and safe outcomes.
+
+Any code syntax shown during review is illustrative until the decision is approved.
+
+### Health Boundary
+
+A health response may contain service status, a safe build/version identifier, and a timestamp only when useful. Dependency status may be included only when it reveals no internals. It must never include keys, environment values, database URLs, internal stacks, user data, table names, or privileged connectivity details.
+
+### Provisional Expected Files
+
+Narrow areas under `lib/server/`, `lib/validators/`, `lib/permissions/`, focused tests, and possibly `app/api/health/route.ts`; exact paths follow P1-M1. No domain service/repository suite is created.
+
+### Verification
+
+- Client import fails for a server-only module.
+- Invalid input produces the approved typed error.
+- Unexpected errors return a safe result while retaining a server-only correlation reference.
+- Logging tests prove PII/secret redaction.
+- Health output passes a secret/internal-detail scan.
+- Existing Phase 0 suite and production build pass; inspect the production bundle boundary.
+
+### Acceptance Criteria and Security Review
+
+The result/error contract is explicit, privileged modules cannot enter the client graph, untrusted input is validated, unexpected failures are safe, logs minimize PII, and the reference path contains no domain business logic. Review imports, serialized results, logs, and health output.
+
+### Non-Goals, Risks, and Rollback
+
+No generic framework abstraction, complete service layer, domain repositories, Auth middleware replacement, public API suite, or commerce logic. Risks include leaky abstractions, over-broad error details, unstable code taxonomy, and correlation values containing PII. Remove unused primitives or revise them before domain adoption; never weaken server-only enforcement to recover a build.
+
+### Completion Report
+
+Report the chosen result/error/logging contracts, reference path, files, exact tests and build results, bundle/secret review, known limitations, and confirmation that no domain implementation was added.
+
+## 11. P1-M4 — Migration, Type, and Seed Workflow
+
+**Status:** Not Started
+
+**Depends on:** P1-M2
+
+### Goal and Entry Criteria
+
+Define and safely rehearse a versioned workflow using an explicitly local/disposable environment. The global Section 6 gates, including stakeholder requirements approval, plus P1-M2, current CLI/docs inspection, applicable PostgreSQL skill references, target confirmation, and destructive-command approval rules are mandatory.
+
+### Workflow Decision
+
+Implementation must compare a declarative schema workflow with an imperative migration workflow using current official CLI guidance, repository structure, team review needs, migration readability, generated-type reproducibility, local/disposable verification, CI behavior, and rollback/forward-fix policy. The project-level choice is recorded and applied consistently; it is not selected solely from agent memory.
+
+### Migration Principles
+
+- Shared applied migrations are immutable; schema changes are versioned and reviewed.
+- Phase 1 does not create an oversized Phase 2 commerce migration.
+- Target environment is explicit before every command; defaults are not trusted when local/linked behavior differs.
+- Shared environments are never casually reset. Destructive commands require explicit authorization and an exact disposable target.
+- Errors in applied history are repaired through new reviewed forward migrations, not rewritten history.
+- Iteration must not pollute migration history with repeated `apply_migration`-style entries.
+- Every CLI command and flag is confirmed using `--help` for the selected version.
+
+### Generated Types
+
+Decide the canonical generated database-type path and documented command; prove clean reproducibility and stale-type detection; keep generated DB types separate from domain models, validated inputs, server DTOs, API/action results, and client view models.
+
+### Seeds
+
+Define deterministic, non-sensitive development/test seeds with no credentials, real customer data, production payment data, or imported prototype `localStorage` users/orders. Use stable identifiers or a documented reconciliation strategy where needed. Production import is a separate future process.
+
+### Disposable Rehearsal and Provisional Files
+
+On an explicitly disposable target, rehearse target selection, migration creation, migration listing, type generation, seed invocation, clean-worktree verification, and cleanup. Do not create the commerce schema. Provisional areas are `supabase/config.toml`, `supabase/schemas/` or `supabase/migrations/`, `supabase/seed.sql`, generated `types/`, scripts, and workflow/testing documentation.
+
+All Supabase CLI commands in this plan are future/pending until the implementation milestone selects a version and confirms its `--help` output.
+
+### Verification and Acceptance Criteria
+
+- Recreate the harmless state from zero on the disposable environment.
+- Verify migration order/history, clean generation, deterministic seed execution, generated-type reproducibility/staleness, and no untracked output.
+- Review SQL/security with the applicable Supabase/Postgres guidance and run available local advisors only against the disposable target.
+- Run existing lint, typecheck, tests, build, and diff checks.
+- Accept only when the workflow is documented, target-safe, reproducible, immutable for shared applied history, and contains no real data or full domain schema.
+
+### Security Review, Non-Goals, Risks, and Rollback
+
+Review target identity, credentials, grants versus RLS assumptions, generated artifacts, seed content, and destructive commands. No commerce entities, production migration, shared reset, real data, domain RLS policies, or catalog import. Risks are wrong-target execution, history drift, non-reproducible types, sensitive seeds, and unsafe generated SQL. Stop on target ambiguity; discard only confirmed disposable state; repair committed/shared history with reviewed forward fixes.
+
+### Completion Report
+
+Report workflow decision and sources, CLI version/help evidence, exact target class, rehearsal commands/results, migration/type/seed artifacts, advisor/security review, cleanup, quality gates, risks, and confirmation that no shared/production resource or Phase 2 schema was changed.
+
+## 12. Cross-Milestone Dependencies
+
+```mermaid
+flowchart TD
+  P0[Phase 0 Complete] --> M1[P1-M1 Architecture Decisions]
+  M1 --> M2[P1-M2 Supabase Project and Local Tooling]
+  M2 --> M3[P1-M3 Server-Side Foundation]
+  M2 --> M4[P1-M4 Migration, Type, and Seed Workflow]
+  M1 --> EXIT[Phase 1 Exit Gate]
+  M2 --> EXIT
+  M3 --> EXIT
+  M4 --> EXIT
+  EXIT --> P2[Phase 2 Planning]
+```
+
+P1-M2 cannot finalize client structure before P1-M1 approval. P1-M3 cannot implement primitives before client/environment conventions exist. P1-M4 may be planned alongside P1-M3 after P1-M2, but its acceptance is independent. Phase 2 schema work cannot start until all four milestones and the exit gate pass.
+
+## 13. Security Threat Review
+
+These are required planned mitigations, not implemented controls.
+
+| Threat | Boundary | Required mitigation |
+| --- | --- | --- |
+| Secret key bundled to browser | Environment/client modules | Server-only variables and production bundle inspection |
+| Client imports privileged module | Module graph | `server-only` boundary and import test |
+| Unvalidated session trusted | Server entry point | Current supported server validation before protected work |
+| Raw DB/provider error exposed | Typed result/error boundary | Safe mapping plus internal-only cause/correlation logging |
+| PII written to logs | Logging | Structured allowlist and redaction tests |
+| Wrong Supabase environment targeted | CLI/environment | Explicit target class and identity verification |
+| Shared database reset | Migration workflow | Destructive-command authorization gate and disposable-only rehearsal |
+| Migration history rewritten | Schema workflow | Immutable applied migrations and forward fixes |
+| Data API exposure assumed | Grants/RLS | Separate explicit grants, exposed-schema, and RLS review |
+| Service role used as permission workaround | Server/database | Narrow approved use; never bypass authorization or RLS design failure |
+| Requirements/open decisions silently assumed | Planning | Stop gates and maintained decision register |
+
+## 14. Testing Strategy
+
+Each milestone plans the smallest applicable unit tests plus import-boundary, environment-validation, typed-error, safe-logging, and health-handler tests. P1-M2/P1-M4 add disposable connectivity and migration/type/seed rehearsals. Production bundle inspection and the full Phase 0 quality suite remain mandatory for every implementation milestone.
+
+Test responsibilities by milestone:
+
+| Milestone | Planned evidence |
+| --- | --- |
+| P1-M1 | Architecture checklist, dependency graph review, representative flow reviews, and test-boundary decisions |
+| P1-M2 | Environment validation, browser-secret scan, client/server import test, dependency/lockfile review, disposable connectivity |
+| P1-M3 | Typed error cases, import failure, safe unexpected error, redaction, health response scan, production bundle |
+| P1-M4 | Target selection, migration replay/listing, seed determinism, generated-type reproducibility/staleness, clean output |
+
+Phase 2—not Phase 1 planning—owns database constraints, positive/negative RLS CRUD, domain migration tests, and schema performance/index validation.
+
+## 15. Planned Documentation Changes
+
+- **P1-M1:** create `docs/architecture.md` after architecture approval work begins.
+- **P1-M2:** update `README.md`, `docs/development-workflow.md`, and `docs/testing-strategy.md` with commands and environment contracts that were actually implemented and executed.
+- **P1-M4:** document the selected, verified migration/type/seed workflow and its safe target rules.
+- **Not yet created:** `docs/database.md`, `docs/security-model.md`, `docs/api.md`, `docs/payments.md`, `docs/deployment.md`, and `docs/admin-guide.md` remain absent until their subjects are implemented and the roadmap activates them. Empty aspirational placeholders are prohibited.
+
+## 16. Provisional Expected Files by Milestone
+
+Every path below is provisional and requires milestone inspection/approval.
+
+| Milestone | Provisional paths |
+| --- | --- |
+| P1-M1 | `docs/architecture.md`, possibly focused workflow/testing documentation |
+| P1-M2 | `lib/supabase/`, `lib/env/`, `.env.example`, `supabase/config.toml`, `package.json`, `package-lock.json`, `README.md`, workflow/testing docs, focused tests |
+| P1-M3 | `lib/server/`, `lib/validators/`, `lib/permissions/`, possibly `app/api/health/route.ts`, focused tests |
+| P1-M4 | `supabase/schemas/` or `supabase/migrations/`, `supabase/seed.sql`, generated `types/`, scripts, workflow/testing docs, focused tests |
+| Later domains | `lib/services/`, `lib/repositories/`, domain validators/permissions and broader `app/` entry points belong to later approved work |
+
+Only this Phase 1 plan and the narrow roadmap update are created by the planning task.
+
+## 17. Milestone Validation and Reporting Contract
+
+Every implementation milestone must restate and verify:
+
+1. Entry criteria and open-decision/requirements gates.
+2. Exact scope and non-goals.
+3. Expected files after repository inspection.
+4. Ordered implementation steps and dependency boundaries.
+5. Existing commands plus any newly implemented tests/tools.
+6. Acceptance criteria and evidence, including failures/blockers.
+7. Security review covering secrets, target identity, imports, errors/logs, and data exposure.
+8. Risks and rollback/recovery that preserve shared migration history and data.
+9. Completion report with files, environment/database impact, security impact, validation, documentation, remaining work, risks, and assumptions.
+
+Verified current repository commands are:
+
+```powershell
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+git diff --check
+```
+
+Supabase commands remain future commands pending dependency/tool selection, target approval, current official documentation review, version inspection, and `--help` verification. They must not be presented as currently supported repository commands before P1-M2/P1-M4 establish them.
+
+## 18. Phase 1 Exit Gate
+
+Phase 1 exits only when:
+
+- P1-M1 through P1-M4 are complete with recorded evidence.
+- Architecture and dependency rules are approved.
+- Current Supabase changelog and implementation guidance were reviewed.
+- Browser/server clients and environment validation are verified.
+- No secret enters the browser bundle, logs, or Git.
+- Server-only imports, typed safe errors, and PII-minimizing logs are verified.
+- Local/disposable connectivity and the migration workflow are rehearsed safely.
+- Generated types are reproducible and stale output is detected.
+- Seed policy is deterministic and non-sensitive.
+- Existing Phase 0 gates pass.
+- No full domain schema exists and no production project was provisioned while OD-023 is open.
+- Phase 2 receives explicit architecture approval.
+
+Passing this gate does not make the application production ready.
+
+## 19. Open Decisions and Implementation Gates
+
+| Decision or gate | Status | Phase 1 consequence |
+| --- | --- | --- |
+| Requirements stakeholder approval | Not recorded; document remains a review draft | Planning may proceed; Phase 1 implementation must not begin until approval is recorded. |
+| OD-020 — deployment ownership, promotion, release approval, rollback | Open | Environment classes must remain compatible; Phase 1 does not invent a release owner or production promotion policy. |
+| OD-023 — Supabase region/data residency | Open blocker | Local/disposable architecture/tooling planning may proceed; no production region is assumed and no production project is provisioned. |
+| Identity/session and Core capabilities (`OD-007`) | Open | P1 defines boundaries only; Phase 3 cannot finalize authorization policy until approved. |
+| Administrator bootstrap (`OD-024`) | Open blocker | No admin provisioning or role-management behavior is inferred. |
+| Currency/rounding (`OD-003`, `OD-004`) | Open blockers | Architecture preserves money/domain separation; no monetary schema or calculation rule is selected. |
+| Guest checkout (`OD-006`) | Open blocker | Future order boundary supports an approved guest/authenticated choice without deciding it here. |
+| Inventory (`OD-010`, `OD-025`) | Open blockers | No reservation, oversell, stock level, or variant model is implied. |
+| Payments (`OD-008`, `OD-012`, `OD-021`, `OD-026`) | Open blockers | Webhook and manual-payment boundaries remain provider/policy-neutral; no provider or state machine is chosen. |
+
+## 20. Official Guidance Reviewed for Planning
+
+Reviewed on 2026-07-20. These sources inform the plan and must be rechecked at implementation time:
+
+### Supabase
+
+- [Breaking-change changelog](https://supabase.com/changelog?tags=breaking-change), including the [API-key transition](https://supabase.com/changelog/29260-upcoming-changes-to-supabase-api-keys), the [2026 Data API grant/default-exposure change](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically), and the OpenAPI enumeration restriction. These reinforce implementation-time terminology review and separate grants from RLS.
+- [Understanding API keys](https://supabase.com/docs/guides/getting-started/api-keys): current publishable versus secret/server-only boundaries; legacy terminology must not be assumed for new work.
+- [JavaScript client initialization](https://supabase.com/docs/reference/javascript/initializing) and [Next.js SSR client creation](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs): browser/server client and cookie-session boundaries.
+- [Local development workflow](https://supabase.com/docs/guides/local-development/cli-workflows), [schema migrations](https://supabase.com/docs/guides/local-development/overview), [declarative schemas](https://supabase.com/docs/guides/local-development/declarative-database-schemas), and [seeding](https://supabase.com/docs/guides/local-development/seeding-your-database): explicit targets, versioned migrations, schema-workflow choice, seeds, and generated types.
+- [Securing the Data API](https://supabase.com/docs/guides/api/securing-your-api): grants/exposure and RLS are separate decisions.
+- [CLI reference](https://supabase.com/docs/reference/cli/usage): implementation must discover version-specific commands through `--help`.
+- [Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp): prefer project-scoped/read-only development use and avoid production data.
+
+The local machine exposed Supabase CLI `2.72.7` during planning, but it is not a repository dependency and does not select the future workflow. `codex mcp list` reported no configured MCP servers in this session, so no MCP documentation lookup or project inspection occurred. No SQL, advisor, project, Auth, Storage, setting, or data mutation was performed.
+
+### Next.js
+
+- [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components): Server Components are the default; Client Components are for state, effects, browser APIs, and interaction; `server-only` prevents environment poisoning.
+- [Updating data](https://nextjs.org/docs/app/getting-started/updating-data): Server Functions/Actions are server mutations and can be invoked from client UI through approved boundaries.
+- [Route Handlers](https://nextjs.org/docs/app/getting-started/route-handlers): custom HTTP handlers live in `app/**/route.ts`; current GET caching is opt-in and request/runtime data changes rendering behavior.
+- [Cookies](https://nextjs.org/docs/app/api-reference/functions/cookies): current API is asynchronous and writes are limited to Server Functions or Route Handlers.
+- [Environment variables](https://nextjs.org/docs/app/guides/environment-variables) and [data security](https://nextjs.org/docs/app/guides/data-security): only explicitly public-prefixed values enter client bundles; secret/server modules require enforced boundaries.
+- [Error handling](https://nextjs.org/docs/app/getting-started/error-handling), [fetching data](https://nextjs.org/docs/app/getting-started/fetching-data), and [production checklist](https://nextjs.org/docs/app/guides/production-checklist): expected errors need explicit safe outcomes, server data access stays out of client bundles, and caching/error/environment behavior requires production review.
+
+## 21. Planning Risks and Rollback Strategy
+
+| Risk | Planning response |
+| --- | --- |
+| Framework/Supabase guidance changes | Recheck official sources and changelog at every milestone; do not freeze dependency versions in this plan. |
+| Requirements or open decisions treated as approved | Maintain explicit stop gates and cite approval evidence in milestone entry review. |
+| Planning language mistaken for implementation | Keep statuses explicit, verify repository evidence, and prohibit production-readiness claims. |
+| Secret or production target introduced early | Use names/categories only; block production provisioning under OD-023; inspect Git and bundles during implementation. |
+| Client-heavy prototype drives unsafe boundaries | P1-M1 approves dependency direction before clients/primitives; later refactoring stays incremental. |
+| Migration rehearsal harms shared data | Require explicit disposable target and destructive-command approval; never use shared/production data. |
+| Over-scoped Phase 1 becomes domain work | Keep complete schema, Auth rollout, catalog, checkout, orders, payments, RLS domain policies, and Storage in later phases. |
+
+Planning rollback is limited to reverting or amending this document and the narrow roadmap status. Future implementation rollback must be milestone-specific, preserve applied migration history, prefer forward fixes, revoke exposed credentials immediately, and never erase a shared environment to simplify recovery.
+
+## 22. Planning-Task Scope Confirmation
+
+- Application source, tests, CI, dependencies, and lockfile: unchanged.
+- `.env` files, Supabase directories/clients/configuration, server utilities, validators, services, repositories, permissions, Route Handlers, Server Actions, and health endpoint: not created.
+- Supabase project/database/Auth/Storage/RLS/settings/data mutations: none.
+- SQL, migrations, generated database types, and seeds: none.
+- P1-M1 through P1-M4: Not Started.
+- Phase 2: Not Started.
+- Required next action: human review and approval of this execution plan; implementation must not begin until the planning PR is reviewed and merged.
