@@ -4,10 +4,11 @@
 
 - **Status:** Planning
 - **Implementation:** Not Started
-- **Planning branch:** `agent/p1-architecture-plan`
-- **Baseline commit:** `a536363de3f6689bc152706e5e96c71b569eaeaa`
+- **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
+- **Baseline commit:** `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **Dependency:** Phase 0 — Quality and Repository Baseline is complete.
-- **Current blockers:** stakeholder approval of `docs/requirements.md` is not recorded; OD-023 (Supabase region and data residency) is open and blocks production project provisioning; this plan requires review and merge before implementation.
+- **Current blockers:** OD-023 (Supabase region and data residency) is open and blocks production project provisioning.
+- **Requirements approval:** the project owner and stakeholder approved the `docs/requirements.md` version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` on 2026-07-20 as the baseline for Phase 1 planning and implementation. This approval does not mean production readiness and does not resolve any open decision.
 
 No Phase 1 implementation exists. This document plans P1-M1 through P1-M4; it does not install Supabase, provision a project, create a schema, introduce server primitives, or alter application behavior.
 
@@ -89,7 +90,7 @@ Implementation may begin only when:
 
 - Phase 0 remains complete and its quality gate passes.
 - This planning document is reviewed, approved, and merged.
-- Stakeholder approval of `docs/requirements.md` is recorded. Planning may proceed while it remains a review draft, but Phase 1 implementation must not begin without that approval.
+- Stakeholder approval of `docs/requirements.md` is recorded for the version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`.
 - Current official Supabase changelog and relevant Supabase and Next.js documentation are rechecked at milestone start.
 - OD-023 is respected: local/disposable planning may proceed, but production project provisioning remains blocked.
 - A local or explicitly disposable environment is identified before connectivity or migration rehearsal.
@@ -459,7 +460,7 @@ Passing this gate does not make the application production ready.
 
 | Decision or gate | Status | Phase 1 consequence |
 | --- | --- | --- |
-| Requirements stakeholder approval | Not recorded; document remains a review draft | Planning may proceed; Phase 1 implementation must not begin until approval is recorded. |
+| Requirements stakeholder approval | Approved on 2026-07-20 for `docs/requirements.md` on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` | Phase 1 implementation may begin when the other entry criteria remain satisfied; approval does not imply production readiness or resolve open decisions. |
 | OD-020 — deployment ownership, promotion, release approval, rollback | Open | Environment classes must remain compatible; Phase 1 does not invent a release owner or production promotion policy. |
 | OD-023 — Supabase region/data residency | Open blocker | Local/disposable architecture/tooling planning may proceed; no production region is assumed and no production project is provisioned. |
 | Identity/session and Core capabilities (`OD-007`) | Open | P1 defines boundaries only; Phase 3 cannot finalize authorization policy until approved. |
@@ -516,4 +517,4 @@ Planning rollback is limited to reverting or amending this document and the narr
 - SQL, migrations, generated database types, and seeds: none.
 - P1-M1 through P1-M4: Not Started.
 - Phase 2: Not Started.
-- Required next action: human review and approval of this execution plan; implementation must not begin until the planning PR is reviewed and merged.
+- Required next action: begin P1-M1 only through an explicit implementation task after reconfirming entry criteria, current documentation, clean Git state, and OD-023 production-provisioning limits.

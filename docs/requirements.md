@@ -11,7 +11,7 @@ The document uses four explicit states:
 - **Future enhancement:** optional work outside the initial MVP.
 - **Open decision:** a business or architecture choice that requires an owner and approval.
 
-This document is a draft for stakeholder review. It shall be reviewed and approved before database schema design, backend implementation, Supabase configuration, production authentication, or payment integration begins. Approval of this document does not mean any target capability is implemented.
+This document is the approved requirements baseline for Phase 1 planning and implementation. The project owner and stakeholder approved the `docs/requirements.md` version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` on 2026-07-20. Approval of this document does not mean any target capability is implemented, does not mean the application is production ready, and does not resolve any open decision. OD-023 remains a blocker for provisioning a production Supabase project.
 
 The current-state baseline is Git commit `6be2a0530d364c688681682f6a7ee109819be7f6` on `main`, supported by `AGENTS.md`, `docs/agents-audit.md`, and the source files cited below.
 
