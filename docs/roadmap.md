@@ -258,7 +258,7 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **Not Started**. Establish approved trust boundaries, environment separation, Supabase client/tooling conventions, and server-only primitives without building the complete commerce schema.
+Status: **Planning**. The execution plan is being reviewed on `agent/p1-architecture-plan`; implementation has not started, P1-M1 through P1-M4 remain **Not Started**, and OD-023 blocks production Supabase project provisioning. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md). Phase 2 remains **Not Started**.
 
 ### Entry Criteria
 
