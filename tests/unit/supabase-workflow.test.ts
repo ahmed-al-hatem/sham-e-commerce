@@ -45,4 +45,18 @@ describe('Supabase migration, type, and seed workflow', () => {
       ].join('\n'),
     )
   })
+
+  it('keeps the rehearsal seed deterministic and idempotent', () => {
+    expect(
+      read('supabase/rehearsal/p1-m4-seed.sql').replace(/\r\n/g, '\n'),
+    ).toBe(
+      [
+        'insert into public.p1_m4_rehearsal (seed_key, seed_value)',
+        "values ('workflow', 'verified')",
+        'on conflict (seed_key) do update',
+        'set seed_value = excluded.seed_value;',
+        '',
+      ].join('\n'),
+    )
+  })
 })
