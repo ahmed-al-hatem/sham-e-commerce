@@ -287,6 +287,7 @@ Status: **In Progress — P1-M1 and P1-M2 Complete; P1-M3 and P1-M4 Not Started*
 #### P1-M2 — Supabase Cloud MCP and Client Foundation
 
 - **Status:** Complete for the approved client-boundary and documentation slice.
+- **Merge evidence:** PR #9 merged after all PR checks passed; implementation commit `4c9bd257a328fa9062f2f318d2eaa63dcbc606ac` is present on post-merge `main` at `2f5713941d1885fee8bd969dde9ba82eb7a213c4`. Evidence includes 5 test files / 31 tests, and no Supabase mutation occurred during P1-M2.
 - **Goal:** Add a safe, reproducible Supabase development boundary using a dedicated non-production cloud project and project-scoped MCP.
 - **Scope:** Pin approved dependencies; define separate browser/server clients; document public versus server-only variables; validate environment values; record the MCP-only workflow.
 - **Dependencies:** P1-M1; OD-023 for production provisioning.
