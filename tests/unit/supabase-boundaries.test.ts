@@ -96,7 +96,7 @@ describe('Supabase client boundaries', () => {
   })
 
   it('keeps .env.example limited to the two empty public variables', () => {
-    expect(read('.env.example')).toBe(
+    expect(read('.env.example').replace(/\r\n/g, '\n')).toBe(
       'NEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\n',
     )
   })
