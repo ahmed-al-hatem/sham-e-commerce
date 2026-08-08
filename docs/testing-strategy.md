@@ -37,7 +37,7 @@ The current configuration uses:
 - React Testing Library cleanup after every test.
 - mock clearing and restoration.
 
-The current tests require no network, Supabase, database, Auth provider, payment provider, browser binary, or production data.
+The current tests require no network, Supabase, database, Auth provider, payment provider, browser binary, or production data. The P1-M2 Supabase tests use fake credentials, mock `@supabase/ssr` and the Next.js cookie boundary, and make no network calls. They validate client construction and source boundaries only; they do not prove database connectivity, Auth, RLS, Storage, migrations, or production security.
 
 ## Commands
 
@@ -56,6 +56,9 @@ Current test files:
 
 - [tests/unit/order-totals.test.ts](../tests/unit/order-totals.test.ts)
 - [tests/components/product-gallery.test.tsx](../tests/components/product-gallery.test.tsx)
+- [tests/unit/supabase-env.test.ts](../tests/unit/supabase-env.test.ts)
+- [tests/unit/supabase-clients.test.ts](../tests/unit/supabase-clients.test.ts)
+- [tests/unit/supabase-boundaries.test.ts](../tests/unit/supabase-boundaries.test.ts)
 
 The deleted temporary P0-M5 CI proof test is not current coverage and is not present on `agent/p0-quality-baseline`.
 
@@ -66,7 +69,7 @@ The current suite is representative coverage only:
 - `tests/unit/order-totals.test.ts`: 3 tests for shipping boundaries, free-shipping threshold behavior, discount rounding, and post-discount shipping totals.
 - `tests/components/product-gallery.test.tsx`: 2 tests for accessible Arabic thumbnail selection, visible main image/counter behavior, and one-time fallback to `/placeholder.jpg` after image error.
 
-Current test result: 2 files, 5 tests.
+The P1-M2 focused result is 3 files and 26 tests. The complete validation result is 5 files and 31 tests.
 
 This does not claim broad storefront, admin, auth, checkout, order, payment, database, RLS, accessibility, performance, or production-security coverage.
 

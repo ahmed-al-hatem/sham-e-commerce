@@ -14,6 +14,7 @@ The current implementation is a browser-based prototype:
 - Login and registration are mock flows and do not create trusted server sessions.
 - Checkout and payment choices are UI-only or browser-local behavior.
 - There is no application Supabase client, database schema, Supabase Auth integration, RLS-backed authorization, Supabase Storage integration, payment provider, webhook, production deployment runbook, or operational readiness claim.
+- P1-M2 provides browser and server Supabase factory utilities, but no application route imports them.
 
 Do not use the current admin gate, browser storage, checkout, or payment screens to protect or process real customer, order, inventory, or payment data.
 
@@ -27,6 +28,8 @@ Do not use the current admin gate, browser storage, checkout, or payment screens
 - Lucide icons
 - Sonner notifications
 - Vercel Analytics
+- `@supabase/supabase-js` `2.110.7`
+- `@supabase/ssr` `0.12.3`
 - Vitest `4.1.10`, React Testing Library `16.3.2`, jsdom `29.1.1`, jest-dom `6.9.1`, and User Event `14.6.1`
 
 ## Prerequisites
@@ -51,6 +54,15 @@ npm ci
 ```
 
 `npm ci` installs exactly from the committed lockfile and is the supported setup command for contributors and CI.
+
+For the P1-M2 Supabase client-boundary utilities, define these local application variables in `.env.local`:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+```
+
+`.env.example` contains names only. Do not commit `.env.local` or real credentials.
 
 ## Development
 
@@ -81,12 +93,15 @@ Supported commands:
 
 ## Testing
 
-Current tests are representative unit/component coverage, not full application coverage:
+Current tests are representative unit/component and Supabase-boundary coverage, not full application coverage:
 
 - [tests/unit/order-totals.test.ts](tests/unit/order-totals.test.ts)
 - [tests/components/product-gallery.test.tsx](tests/components/product-gallery.test.tsx)
+- [tests/unit/supabase-env.test.ts](tests/unit/supabase-env.test.ts)
+- [tests/unit/supabase-clients.test.ts](tests/unit/supabase-clients.test.ts)
+- [tests/unit/supabase-boundaries.test.ts](tests/unit/supabase-boundaries.test.ts)
 
-The current deterministic suite passes 2 test files and 5 test cases. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
+The complete deterministic suite passes 5 test files and 31 test cases, including the 3 P1-M2 files and 26 focused cases. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
 
 See [docs/testing-strategy.md](docs/testing-strategy.md) for the maintained testing guidance.
 
@@ -121,7 +136,7 @@ The visible UI is useful for design and workflow discussion, but the current imp
 - Browser-local or UI-only orders.
 - UI-only checkout and payment choices.
 - No real payment provider integration.
-- No application Supabase client integration.
+- Browser and server Supabase factories exist under `lib/supabase/`, but no application route imports them.
 - No database schema or persisted system of record.
 - No Supabase Auth integration.
 - No RLS-backed authorization.
@@ -137,7 +152,7 @@ The repository contains Supabase-focused agent skill instructions for later appr
 - [.agents/skills/supabase/SKILL.md](.agents/skills/supabase/SKILL.md)
 - [.agents/skills/supabase-postgres-best-practices/SKILL.md](.agents/skills/supabase-postgres-best-practices/SKILL.md)
 
-A Codex environment may expose Supabase MCP for later authorized work. These tools are not application runtime integration, and contributors should not assume they have connected MCP credentials. Phase 1 is the earliest phase where Supabase architecture or tooling integration may begin. The application currently implements no database, Auth, Storage, RLS, migration, or Supabase client capability.
+P1-M2 uses Supabase MCP as development tooling only; MCP is not application runtime integration. The approved target is a dedicated non-production cloud development project. The project reference is recorded in milestone evidence, while credentials and OAuth state remain outside Git. No Docker, local Supabase stack, or Supabase CLI is used for P1-M2. The application has no Supabase Auth, schema, RLS, Storage, persisted application data, or session-refresh guarantee.
 
 ## v0 Provenance
 

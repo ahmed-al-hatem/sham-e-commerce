@@ -4,15 +4,15 @@
 
 | Item | Value |
 | --- | --- |
-| Status | Approved Architecture Baseline for P1-M1 |
-| Milestone | P1-M1 — Architecture Decisions |
-| Implementation branch | `agent/p1-m1-architecture-decisions` |
-| Baseline main commit | `cab0a5f8f90a21fc59b0870d73b7b4a305a76523` |
+| Status | Approved architecture baseline amended by P1-M2 documentation and client-boundary evidence |
+| Milestone | P1-M1 complete; P1-M2 complete |
+| Implementation branch | `agent/p1-m2-supabase-mcp-foundation` |
+| Baseline main commit | `2279446b9581d73ebb4af48c2776aaa36abeb5d2` |
 | Approval / last-review date | 2026-07-20 |
 | Owners | Project owner/stakeholder and engineering reviewer |
 | Update triggers | New entry-point category, changed client/server boundary, changed authentication or Supabase key/session guidance, new provider/integration, caching contract change, result/error contract change, generated-type location change, resolved open decision, or approved exception request |
 
-This document records architecture decisions only. It does not install packages, configure Supabase, create server code, create database objects, or change application behavior. P1-M2, P1-M3, P1-M4, Phase 2, and production readiness remain unimplemented.
+This document records architecture decisions and the verified P1-M2 boundary. It does not create database objects, Auth, RLS, Storage, or production behavior. P1-M3, P1-M4, Phase 2, and production readiness remain unimplemented.
 
 ## 2. Current Architecture
 
@@ -26,7 +26,7 @@ Repository evidence at `cab0a5f8f90a21fc59b0870d73b7b4a305a76523` shows a qualit
 - `app/admin/layout.tsx` is a Client Component that checks a hard-coded development password and stores `admin_authed` in `sessionStorage`. It is not authorization.
 - Login and registration synthesize browser-local users. They do not validate a trusted server session.
 - Checkout and order creation run in the browser through `app/checkout/page.tsx` and `lib/store-context.tsx`; totals, discounts, shipping, payment method, order identifier, and loyalty points are not server-authoritative.
-- Searches found no `app/**/route.ts`, middleware/proxy file, `use server` directive, `server-only` import, Supabase client, database schema, migration, generated database type, RLS policy, Storage integration, service layer, repository layer, permission helper, or health endpoint.
+- Searches found no application route importing the P1-M2 Supabase factories, no `app/**/route.ts`, middleware/proxy file, `use server` directive, database schema, migration, generated database type, RLS policy, Storage integration, service layer, repository layer, permission helper, or health endpoint.
 - Phase 0 quality gates exist and are current: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and the `Quality Gate` GitHub Actions workflow.
 
 Stale pre-Phase-0 limitations about missing lint, tests, CI, strict typecheck, image optimization, or typed builds are historical and are not the current baseline.
@@ -202,7 +202,8 @@ The client receives only a safe reference/code. Production monitoring, alerting,
 
 Environment classes:
 
-- `local/disposable`: isolated development or rehearsal targets. No production data. Destructive rehearsal requires explicit disposable target confirmation.
+- `dedicated non-production cloud`: the P1-M2 Supabase Cloud project `iphbnzljtyefficqyajq`, reserved for isolated development and containing no real customer, payment, or sensitive production data.
+- `local/disposable`: not selected for P1-M2 because there is no Docker or local Supabase stack. A future rehearsal target requires explicit approval.
 - `shared non-production`: preview/staging-like targets with controlled secrets, non-production data, and non-destructive default commands.
 - `production`: real customer/payment/data environment. Blocked for Supabase provisioning by OD-023 and later deployment/security approvals.
 
@@ -213,7 +214,15 @@ Variable classes:
 - Privileged: service-role or secret-key-compatible values. They are server-only, narrowly scoped, and never used to bypass authorization or RLS design failures.
 - Build metadata: safe commit/version/timestamp values only when useful and non-sensitive.
 
-Real variable names, key terminology, validation code, `.env.example`, and tooling are finalized in P1-M2. OD-023 blocks production Supabase project provisioning. OD-020 remains open for deployment promotion and rollback ownership.
+P1-M2 validates `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; `.env.example` contains names only and real local values belong in `.env.local`. OD-023 blocks production Supabase project provisioning. OD-020 remains open for deployment promotion and rollback ownership.
+
+## 13A. P1-M2 Supabase Client and Tooling Boundary
+
+Supabase MCP is external, project-scoped development tooling. It is not an application runtime dependency and its credentials/OAuth state remain outside Git. The P1-M2 target is the dedicated non-production cloud project above; no production target is selected.
+
+The pinned packages are `@supabase/supabase-js` `2.110.7` and `@supabase/ssr` `0.12.3`. `lib/supabase/client.ts` creates a browser client with only the validated public URL and publishable key. `lib/supabase/server.ts` is marked `server-only`, awaits `cookies()`, uses the same public values, and creates a new request-scoped client with bulk `getAll`/`setAll` cookie methods. No privileged or service-role client exists.
+
+The factories are not imported by `app/`, `components/`, or `hooks/`, so no application route consumes them. They do not establish Supabase Auth, session refresh, authorization, RLS, Storage, schema, or persisted application data. No Proxy or middleware exists. No database mutation or migration operation is part of P1-M2.
 
 ## 14. Caching and Revalidation
 
@@ -280,13 +289,13 @@ P1-M1 adds no test framework or test files. P1-M3 owns server primitive tests. P
 | ARCH-008 | Typed results use a discriminated union. | Approved for Phase 1 baseline | Encourages exhaustive handling and avoids ambiguous optional fields. | P1-M3 should implement or refine this shape. | Result contract exception. |
 | ARCH-009 | Error codes are stable and user messages map at presentation. | Approved for Phase 1 baseline | Prevents raw internals and supports Arabic UI mapping. | Services return codes, not final Arabic copy. | New public error family. |
 | ARCH-010 | Logging uses correlation ids and allowlisted structured fields. | Approved for Phase 1 baseline | Supports support/debugging without leaking PII/secrets. | P1-M3 defines primitives; Phase 8 adds monitoring. | Logging platform or retention decision. |
-| ARCH-011 | Environment classes are local/disposable, shared non-production, and production. | Approved for Phase 1 baseline | Prevents wrong-target Supabase/database actions. | OD-023 blocks production provisioning. | Environment or release policy change. |
-| ARCH-012 | Browser-exposed, server-only, privileged, and build metadata variables are separate. | Approved for Phase 1 baseline | Public prefixes expose values to the browser. | `.env.example` and validation wait for P1-M2. | Supabase key guidance or provider secret change. |
+| ARCH-011 | Environment classes include a dedicated non-production cloud target; local/disposable is not selected for P1-M2. | Approved for P1-M2 | Prevents wrong-target Supabase/database actions. | OD-023 blocks production provisioning; future local rehearsal requires separate approval. | Environment or release policy change. |
+| ARCH-012 | Browser-exposed, server-only, privileged, and build metadata variables are separate. | Approved for P1-M2 | Public prefixes expose values to the browser. | P1-M2 validates only public URL and publishable key; no privileged client exists. | Supabase key guidance or provider secret change. |
 | ARCH-013 | Public caching must be explicit; protected reads must avoid shared leakage. | Approved for Phase 1 baseline | Prevents stale or cross-user data exposure. | Mutation milestones must revalidate affected reads. | New caching or revalidation strategy. |
 | ARCH-014 | Health endpoint returns only minimal safe status. | Approved for Phase 1 baseline | Health must not become an information leak. | Handler not created in P1-M1. | Health endpoint implementation. |
 | ARCH-015 | Generated DB types are separate from domain, DTO, input, and view-model types. | Approved for Phase 1 baseline | Database shape is not the whole application model. | P1-M4/Phase 2 choose path and generation checks. | Generated type location or schema workflow change. |
-| ARCH-016 | Testing expands by boundary and domain risk. | Approved for Phase 1 baseline | Security and commerce need targeted denial/failure evidence. | P1-M1 adds no tests; later milestones own their suites. | New boundary or domain implementation. |
-| ARCH-017 | Dependency direction prohibits client-to-server-only and UI-to-repository imports. | Approved for Phase 1 baseline | Keeps trust boundaries auditable. | Import-boundary tests belong to P1-M2/P1-M3. | Module layout or exception request. |
+| ARCH-016 | Testing expands by boundary and domain risk. | Approved for P1-M2 | Security and commerce need targeted denial/failure evidence. | P1-M2 adds environment, factory, and source-boundary tests; later milestones own database/Auth tests. | New boundary or domain implementation. |
+| ARCH-017 | Dependency direction prohibits client-to-server-only and UI-to-repository imports. | Approved for P1-M2 | Keeps trust boundaries auditable. | P1-M2 verifies no application imports the factories. | Module layout or exception request. |
 
 Open product and operations decisions remain Open. Architecture approval does not approve OD-007, OD-020, OD-023, OD-024, currency, guest checkout, inventory, payment, legal, or production launch decisions.
 
@@ -302,23 +311,23 @@ Open product and operations decisions remain Open. Architecture approval does no
 | Raw error exposure | Result/error boundary | Stable safe errors leave server; raw causes stay in server logs only. |
 | PII logging | Logging boundary | Structured allowlist and redaction; no tokens, passwords, keys, full payment data, or raw provider payloads. |
 | Unsafe shared caching | Cache boundary | Protected reads must not use shared public cache; mutations revalidate affected reads. |
-| Wrong environment targeting | Environment boundary | Explicit environment classes; local/disposable target required for rehearsal; OD-023 blocks production provisioning. |
+| Wrong environment targeting | Environment boundary | Explicit environment classes; dedicated non-production cloud target for P1-M2; OD-023 blocks production provisioning. |
 | Service-role misuse | Privileged client boundary | Privileged clients are narrow, server-only, and never a workaround for missing auth/RLS design. |
 | Duplicated business logic | Entry/service boundary | Server Actions and Route Handlers call shared services; no duplicated commerce policy. |
 | Open decisions silently assumed | Decision boundary | Open decisions remain open and stop implementation at their documented default actions. |
 
 ## 21. Non-Goals
 
-P1-M1 explicitly excludes package installation, Supabase clients, Supabase CLI/config, environment files, project provisioning, schema, migrations, generated DB types, seeds, Auth, RLS, Storage, services/repositories implementation, validators implementation, permissions implementation, Server Actions, Route Handlers, health endpoint, catalog/checkout/order/payment code, broad Client Component refactor, Phase 2 work, and production-readiness claims.
+P1-M2 excludes Supabase CLI/configuration, Docker/local Supabase, schema, migrations, generated DB types, seeds, Auth, RLS, Storage, services/repositories implementation, validators implementation, permissions implementation, Server Actions, Route Handlers, health endpoint, catalog/checkout/order/payment code, broad Client Component refactor, Phase 2 work, and production-readiness claims.
 
 ## 22. Implementation Consequences
 
-- P1-M2 must follow the environment and variable classifications, current Supabase key terminology, local/disposable target rules, browser/server client separation, and no-production-provisioning rule while OD-023 is open.
+- P1-M2 follows the dedicated non-production cloud target, current Supabase key terminology, project-scoped MCP review, browser/server client separation, and no-production-provisioning rule while OD-023 is open.
 - P1-M3 must implement any server primitives according to the approved result union, validation/auth/permission sequence, logging/correlation policy, server-only import boundary, and health-output limits.
 - P1-M4 must follow immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance.
 - Later domain phases must introduce services, repositories, validators, permission helpers, and tests only for their approved scope.
 
-P1-M2, P1-M3, P1-M4, Phase 2, and production operations remain Not Started.
+P1-M2 is complete. P1-M3, P1-M4, Phase 2, and production operations remain Not Started.
 
 ## 23. Review and Update Triggers
 

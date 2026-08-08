@@ -258,7 +258,7 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **In Progress — P1-M1 Complete; P1-M2 Not Started**. The execution plan has been merged to `main`, stakeholder approval of `docs/requirements.md` is recorded for commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`, and the P1-M1 architecture document was merged to `main` in commit `bf6ae7dd2e8975368fee2831bd20901b68337d1a`. P1-M2 through P1-M4 remain **Not Started**, no Supabase implementation exists, OD-023 blocks production Supabase project provisioning, and Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
+Status: **In Progress — P1-M1 and P1-M2 Complete; P1-M3 and P1-M4 Not Started**. The P1-M2 client/environment boundary is implemented and documented against a dedicated non-production cloud project. OD-023 remains open and blocks production Supabase provisioning. Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
 
 ### Entry Criteria
 
@@ -284,14 +284,15 @@ Status: **In Progress — P1-M1 Complete; P1-M2 Not Started**. The execution pla
 - **Acceptance criteria:** Secrets and business authority are server-only; no public REST API is prescribed for every internal action; client imports cannot cross server-only boundaries.
 - **Non-goals:** Implementing clients, schema, auth, CRUD, or payment.
 
-#### P1-M2 — Supabase Project and Local Tooling
+#### P1-M2 — Supabase Cloud MCP and Client Foundation
 
-- **Goal:** Add a safe, reproducible Supabase development boundary.
-- **Scope:** Pin approved dependencies; configure CLI/local structure; define separate browser/server clients; document public versus server-only variables; validate environment values.
+- **Status:** Complete for the approved client-boundary and documentation slice.
+- **Goal:** Add a safe, reproducible Supabase development boundary using a dedicated non-production cloud project and project-scoped MCP.
+- **Scope:** Pin approved dependencies; define separate browser/server clients; document public versus server-only variables; validate environment values; record the MCP-only workflow.
 - **Dependencies:** P1-M1; OD-023 for production provisioning.
-- **Outputs:** Supabase tooling skeleton, client utilities, `.env.example` names only, and environment validation.
-- **Verification:** Local/disposable connectivity check succeeds; browser bundle contains no service-role/secret key; missing variables fail safely.
-- **Acceptance criteria:** Browser client uses only public credentials with planned RLS; privileged access is server-only and narrowly scoped; lockfile is reviewed.
+- **Outputs:** Pinned client packages, browser/server client utilities, `.env.example` names only, environment validation, focused boundary tests, and MCP-only workflow documentation.
+- **Verification:** Read-only project identity/key review when MCP tools are available; browser bundle and source scans contain no privileged key; missing variables fail safely; full repository quality gates pass.
+- **Acceptance criteria:** Browser client uses only public credentials with planned RLS; server factory is request-scoped and server-only; no privileged client or application route consumer exists; lockfile is reviewed.
 - **Non-goals:** Commerce tables, production data, auth UI replacement, or shared-environment destructive commands.
 
 #### P1-M3 — Server-Side Foundation
@@ -308,9 +309,9 @@ Status: **In Progress — P1-M1 Complete; P1-M2 Not Started**. The execution pla
 
 - **Goal:** Define how schema changes become versioned migrations, generated types, and reproducible environments.
 - **Scope:** Select imperative/declarative workflow from repository evidence; add scripts; document local/staging/production targets, seeds, type generation, advisor/review steps, and destructive-command restrictions.
-- **Dependencies:** P1-M2; current Supabase CLI documentation.
+- **Dependencies:** P1-M2; separately reviewed MCP-only workflow redesign.
 - **Outputs:** Verified workflow documentation and scripts with no complete domain schema.
-- **Verification:** A harmless disposable migration/type-generation rehearsal demonstrates commands, target selection, and clean output.
+- **Verification:** A future approved MCP-only rehearsal must demonstrate target selection, versioned migration review, type generation, seed determinism, and clean output.
 - **Acceptance criteria:** Applied shared migrations are immutable; types are reproducible; seeds contain no secrets/PII; environment is explicit before commands.
 - **Non-goals:** Creating all commerce entities or running resets against shared environments.
 
@@ -1374,7 +1375,7 @@ Evidence below is required later; none is claimed to exist merely because it is 
 
 - The engineering lead or designated roadmap owner updates milestone status from repository and environment evidence; agents may propose updates but their claims are not evidence.
 - Allowed statuses are `Not Started`, `Planned`, `Blocked`, `In Progress`, `In Review`, `Completed`, `Partially Completed`, `Deferred`, and `Cancelled`.
-- All implementation phases and milestones start as `Not Started`. Documentation currently present is baseline input, not proof of implementation completion.
+- Implementation phases and milestones require explicit evidence before status changes. P1-M2 is marked complete only for its documented client/environment boundary; later capabilities remain `Not Started`.
 - A phase may change only after an approved requirement/decision, discovered dependency, security finding, or verified implementation constraint is recorded with rationale and affected traceability.
 - Approved requirements changes update `docs/requirements.md` first, then this roadmap, affected phase files, acceptance criteria, and traceability.
 - Open decisions retain their requirements IDs/status; implementation stops at the default action in Section 6 until approval evidence exists.
