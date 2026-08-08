@@ -18,6 +18,7 @@ Use these sources together:
 - [docs/requirements.md](requirements.md)
 - [docs/roadmap.md](roadmap.md)
 - [docs/phases/phase-00-quality-baseline.md](phases/phase-00-quality-baseline.md)
+- [docs/phases/phase-01-architecture-supabase-foundation.md](phases/phase-01-architecture-supabase-foundation.md)
 
 Repository instructions and actual scripts are authoritative. Documentation must be updated when commands or policies change.
 
@@ -52,6 +53,14 @@ npm run dev
 Open `http://localhost:3000`.
 
 Work on a focused branch, inspect `git status --short` before changes, preserve unrelated user work, keep milestones and commits focused, avoid broad unrelated refactoring, and preserve Arabic RTL behavior. The root application must remain Arabic-first with `lang="ar"` and `dir="rtl"`.
+
+## P1-M2 Supabase MCP Workflow
+
+P1-M2 uses project-scoped Supabase MCP against a dedicated non-production cloud development project. MCP is development tooling, not an application runtime dependency. Every MCP call requires human review, and the target identity must be confirmed before any operation. MCP credentials and OAuth state stay outside Git.
+
+This repository does not use Docker, `supabase start`, a local Supabase stack, or a local Supabase CLI installation. There is no Supabase CLI package in `package.json`. P1-M2 permits only read-only project identity/key verification; database-changing MCP calls remain prohibited until an approved migration milestone.
+
+Future database changes must be represented by versioned, reviewed migration files before application to a confirmed target. Applied shared migrations are immutable. P1-M4 must be separately redesigned and reviewed for the MCP-only migration, generated-type, and seed workflow; its previous local/CLI assumptions are not current authorization.
 
 ## Required Local Quality Gate
 
@@ -142,6 +151,6 @@ A reviewable PR should include:
 
 ## Phase Boundaries
 
-Phase 0 covers quality, CI, and documentation only. Phase 1 is not started by this document.
+Phase 0 covers quality, CI, and documentation. P1-M1 is complete and P1-M2 is complete for the documented client/environment boundary. P1-M3 and P1-M4 remain not started.
 
 Backend, Supabase, Auth, database, RLS, Storage, payment, deployment, and production-readiness work require later approved milestones. Do not silently absorb later-phase scope into documentation or quality changes.

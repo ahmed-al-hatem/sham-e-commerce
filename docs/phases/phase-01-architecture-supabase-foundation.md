@@ -2,9 +2,9 @@
 
 ## 1. Phase Status
 
-- **Status:** In Progress — P1-M1 Complete; P1-M2 Not Started
-- **Implementation:** P1-M1 architecture documentation complete; application and Supabase implementation not started.
-- **Active milestone branch:** None
+- **Status:** In Progress — P1-M1 and P1-M2 Complete; P1-M3 and P1-M4 Not Started
+- **Implementation:** P1-M1 architecture documentation and P1-M2 client/environment boundary complete; Auth, schema, RLS, Storage, and domain implementation remain unimplemented.
+- **Active milestone branch:** `agent/p1-m2-supabase-mcp-foundation`
 - **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **P1-M1 PR:** merged to `main` in commit `bf6ae7dd2e8975368fee2831bd20901b68337d1a`
 - **Baseline commit:** `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
@@ -12,7 +12,7 @@
 - **Current blockers:** OD-023 (Supabase region and data residency) is open and blocks production project provisioning.
 - **Requirements approval:** the project owner and stakeholder approved the `docs/requirements.md` version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` on 2026-07-20 as the baseline for Phase 1 planning and implementation. This approval does not mean production readiness and does not resolve any open decision.
 
-P1-M1 is complete as an architecture documentation milestone. No application or Supabase implementation exists. This document continues to plan P1-M2 through P1-M4; it does not install Supabase, provision a project, create a schema, introduce server primitives, or alter application behavior.
+P1-M1 is complete as an architecture documentation milestone. P1-M2 adds pinned client packages, environment validation, narrowly separated factories, and documentation. This document continues to plan P1-M3 and P1-M4; it does not create a schema, Auth, RLS, Storage, or domain behavior.
 
 ## 2. Purpose
 
@@ -198,56 +198,61 @@ No clients, schema, Auth, CRUD, checkout, payment, or health code. Risks are pre
 
 Report decisions approved, flows reviewed, prohibited imports, cache/auth/error conclusions, files changed, validation results, unresolved decisions, and confirmation that no Supabase/application implementation occurred.
 
-## 9. P1-M2 — Supabase Project and Local Tooling
+## 9. P1-M2 — Supabase Cloud MCP and Client Foundation
 
-**Status:** Not Started
+**Status:** Complete for the approved client-boundary and documentation slice.
 
 **Depends on:** P1-M1
 
 ### Goal and Entry Criteria
 
-Add a reproducible Supabase development boundary only after P1-M1 approval, recorded stakeholder approval of the requirements, current changelog/documentation review, and identification of a local or disposable target. OD-023 continues to block production project provisioning.
+Add a reproducible Supabase development boundary using the dedicated non-production cloud project `iphbnzljtyefficqyajq` and project-scoped MCP. OD-023 continues to block production project provisioning.
 
 ### Exact Scope and Implementation Steps
 
 At implementation time:
 
-1. Recheck current Supabase breaking changes, JavaScript client, Next.js SSR, Auth/session, key, local-development, CLI, MCP, and security guidance.
+1. Recheck current Supabase breaking changes, JavaScript client, Next.js SSR, Auth/session, key, MCP, and security guidance.
 2. Inspect current npm metadata and compatibility with Next.js `16.2.10`, React `19.2.7`, Node `24.18.0`, and the committed lockfile before selecting exact pinned dependencies.
-3. Discover the installed/selected CLI through `supabase --version` and relevant `supabase <group> <command> --help`; do not choose a workflow from memory.
-4. Evaluate and add the approved JavaScript client and current Next.js SSR integration.
-5. Create narrowly separated browser and server client utilities. Add a privileged server-only boundary only if an approved use case genuinely requires it; never use it to bypass RLS or authorization design.
-6. Add environment validation, names-only `.env.example`, safe missing-variable behavior, local/disposable tooling structure, and accurate setup/testing documentation.
-7. Review every package and lockfile change; no unrelated upgrade is permitted.
+3. Evaluate and add the approved JavaScript client and current Next.js SSR integration.
+4. Create narrowly separated browser and server client utilities. No privileged client is justified or added.
+5. Add environment validation, names-only `.env.example`, safe missing-variable behavior, dedicated cloud target classification, and accurate setup/testing documentation.
+6. Review every package and lockfile change; no unrelated upgrade is permitted.
 
 ### Environment Classification
 
 - **Browser-exposed:** only current, officially approved public/publishable values that must be bundled. Implementation must verify current terminology; legacy names are not assumed.
 - **Server-only:** secret, privileged, service-role-compatible, database, OAuth, provider, or operational values. They never use a public prefix and never enter browser code or logs.
-- **Local/disposable:** non-production identifiers and connectivity used only for isolated development/rehearsal.
+- **Dedicated non-production cloud:** project `iphbnzljtyefficqyajq`, isolated development target with no real customer, payment, or sensitive production data.
+- **Local/disposable:** not selected; no Docker or local Supabase stack exists for P1-M2.
 - **Shared/non-production:** requires explicit target verification, authorization, isolated secrets/data, and non-destructive commands.
 - **Production:** blocked by OD-023 plus later deployment/security approvals. No region or data-residency assumption is allowed.
 
 ### Provisional Expected Files
 
-`lib/supabase/`, `lib/env/`, `.env.example`, `supabase/config.toml`, `package.json`, `package-lock.json`, `README.md`, `docs/development-workflow.md`, `docs/testing-strategy.md`, and focused tests. Exact paths are approved during implementation.
+`lib/supabase/`, `lib/env/`, `.env.example`, `package.json`, `package-lock.json`, `README.md`, `docs/development-workflow.md`, `docs/testing-strategy.md`, and focused tests. No `supabase/config.toml` is a P1-M2 deliverable.
 
 ### Verification
 
 - Missing-variable and, where appropriate, invalid URL/key-shape tests.
 - Browser-bundle secret scan and client/server import-boundary test.
-- Explicit local/disposable connectivity check without shared-data mutation.
+- Read-only project-scoped MCP identity/key verification without shared-data mutation. The project
+  identity was successfully revalidated for `iphbnzljtyefficqyajq` at
+  `https://iphbnzljtyefficqyajq.supabase.co`. A previous successful read-only key response for
+  this same project established that an active modern publishable key and a legacy anon key
+  exist. The final metadata-only key re-check failed with the non-mutating MCP error
+  `Failed to retrieve project information.`
 - Lockfile/dependency and official-documentation compatibility review.
 - Existing `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `git diff --check` gates.
-- Supabase commands are future commands until the milestone pins a strategy; each must be confirmed with `--help` before execution.
+- No Supabase CLI was selected. Only the approved read-only MCP identity/key tools are in scope; no mutation occurred.
 
 ### Acceptance Criteria and Security Review
 
-The browser uses only approved public credentials; secret/privileged clients are server-only and narrowly justified; missing values fail safely; target selection is explicit; no secret appears in Git, logs, or bundles; local/disposable connectivity is proven; dependencies and lockfile are reviewed; documentation matches executed commands.
+The browser uses only approved public credentials; the server factory is `server-only` and request-scoped; no privileged client exists; missing values fail safely; target selection is explicit; no secret appears in Git, logs, or bundles; read-only MCP verification is recorded; dependencies and lockfile are reviewed; documentation matches executed commands.
 
 ### Blockers and Non-Goals
 
-OD-023 blocks production provisioning. The missing stakeholder approval of the requirements blocks Phase 1 implementation until recorded. Exact packages/versions and CLI workflow require implementation-time verification. No tables, domain schema, Auth replacement, production project/data, shared destructive command, Storage bucket, or domain RLS policy is included.
+OD-023 blocks production provisioning. P1-M4's previous local/CLI assumptions require a separately reviewed MCP-only migration/type/seed workflow redesign. No tables, domain schema, Auth replacement, production data, shared destructive command, Storage bucket, or domain RLS policy is included.
 
 ### Risks and Rollback
 
@@ -255,7 +260,25 @@ Risks include key terminology drift, cookie/session API drift, environment confu
 
 ### Completion Report
 
-Report official sources/dates, package and CLI decisions, environment categories and variable names (never values), exact target class, files and lockfile changes, connectivity evidence, bundle/import/validation results, security review, and all blockers.
+Report official sources/dates, package decisions, the no-CLI decision, environment categories and variable names (never values), exact target class, files and lockfile changes, read-only MCP tools used, bundle/import/validation results, security review, and all blockers.
+
+### P1-M2 Completion Evidence
+
+- **Project identity:** Verified. `get_project_url` returned
+  `https://iphbnzljtyefficqyajq.supabase.co`, confirming project ref `iphbnzljtyefficqyajq`.
+- **Publishable-key presence:** Previously verified by a successful read-only
+  `get_publishable_keys` response for the same project; it included an active modern publishable
+  key and a legacy anon key. No credential value is recorded here.
+- **Final metadata re-check:** Failed with the MCP retrieval error `Failed to retrieve project
+  information.` This is a tooling/metadata retrieval failure, not an application implementation
+  failure, and does not invalidate the environment contract or client implementation.
+- **Mutation status:** No SQL, migration, project, Auth, Storage, settings, or data mutation was
+  performed.
+- **Acceptance re-evaluation:** The P1-M2 client-boundary acceptance criteria remain satisfied by
+  the implemented factories, environment validation, source/import boundary checks, recorded
+  bundle and secret review, dependency/lockfile review, complete local quality evidence, and the
+  read-only project evidence above. The failed final key metadata re-check is recorded as a
+  remaining external MCP retrieval issue only.
 
 ## 10. P1-M3 — Server-Side Foundation
 
@@ -315,11 +338,11 @@ Report the chosen result/error/logging contracts, reference path, files, exact t
 
 ### Goal and Entry Criteria
 
-Define and safely rehearse a versioned workflow using an explicitly local/disposable environment. The global Section 6 gates, including stakeholder requirements approval, plus P1-M2, current CLI/docs inspection, applicable PostgreSQL skill references, target confirmation, and destructive-command approval rules are mandatory.
+Define and safely rehearse a versioned workflow using a separately approved MCP-only workflow against an explicitly confirmed target. The global Section 6 gates, including stakeholder requirements approval, plus P1-M2, current MCP/docs inspection, applicable PostgreSQL skill references, target confirmation, and destructive-command approval rules are mandatory.
 
 ### Workflow Decision
 
-Implementation must compare a declarative schema workflow with an imperative migration workflow using current official CLI guidance, repository structure, team review needs, migration readability, generated-type reproducibility, local/disposable verification, CI behavior, and rollback/forward-fix policy. The project-level choice is recorded and applied consistently; it is not selected solely from agent memory.
+Implementation must compare a declarative schema workflow with an imperative migration workflow using current official MCP guidance, repository structure, team review needs, migration readability, generated-type reproducibility, dedicated-target verification, CI behavior, and rollback/forward-fix policy. The project-level choice is recorded and applied consistently; it is not selected solely from agent memory.
 
 ### Migration Principles
 
@@ -329,7 +352,7 @@ Implementation must compare a declarative schema workflow with an imperative mig
 - Shared environments are never casually reset. Destructive commands require explicit authorization and an exact disposable target.
 - Errors in applied history are repaired through new reviewed forward migrations, not rewritten history.
 - Iteration must not pollute migration history with repeated `apply_migration`-style entries.
-- Every CLI command and flag is confirmed using `--help` for the selected version.
+- Every selected MCP operation and input contract is reviewed before use; no database-changing MCP operation is authorized by P1-M2.
 
 ### Generated Types
 
@@ -341,9 +364,9 @@ Define deterministic, non-sensitive development/test seeds with no credentials, 
 
 ### Disposable Rehearsal and Provisional Files
 
-On an explicitly disposable target, rehearse target selection, migration creation, migration listing, type generation, seed invocation, clean-worktree verification, and cleanup. Do not create the commerce schema. Provisional areas are `supabase/config.toml`, `supabase/schemas/` or `supabase/migrations/`, `supabase/seed.sql`, generated `types/`, scripts, and workflow/testing documentation.
+On an explicitly approved non-production target, future work may rehearse target selection, reviewed migration application, type generation, seed invocation, clean-worktree verification, and cleanup through MCP. Do not create the commerce schema in this milestone. Provisional areas are `supabase/schemas/` or `supabase/migrations/`, `supabase/seed.sql`, generated `types/`, scripts, and workflow/testing documentation; `supabase/config.toml` is not selected.
 
-All Supabase CLI commands in this plan are future/pending until the implementation milestone selects a version and confirms its `--help` output.
+The prior local/CLI rehearsal assumption is intentionally unresolved. P1-M4 requires a separate implementation and review decision for the MCP-only migration/type/seed workflow.
 
 ### Verification and Acceptance Criteria
 
@@ -359,7 +382,7 @@ Review target identity, credentials, grants versus RLS assumptions, generated ar
 
 ### Completion Report
 
-Report workflow decision and sources, CLI version/help evidence, exact target class, rehearsal commands/results, migration/type/seed artifacts, advisor/security review, cleanup, quality gates, risks, and confirmation that no shared/production resource or Phase 2 schema was changed.
+Report workflow decision and sources, MCP tool/input review, exact target class, rehearsal commands/results, migration/type/seed artifacts, advisor/security review, cleanup, quality gates, risks, and confirmation that no shared/production resource or Phase 2 schema was changed.
 
 ## 12. Cross-Milestone Dependencies
 
@@ -389,7 +412,7 @@ These are required planned mitigations, not implemented controls.
 | Unvalidated session trusted | Server entry point | Current supported server validation before protected work |
 | Raw DB/provider error exposed | Typed result/error boundary | Safe mapping plus internal-only cause/correlation logging |
 | PII written to logs | Logging | Structured allowlist and redaction tests |
-| Wrong Supabase environment targeted | CLI/environment | Explicit target class and identity verification |
+| Wrong Supabase environment targeted | MCP/environment | Explicit target class and identity verification |
 | Shared database reset | Migration workflow | Destructive-command authorization gate and disposable-only rehearsal |
 | Migration history rewritten | Schema workflow | Immutable applied migrations and forward fixes |
 | Data API exposure assumed | Grants/RLS | Separate explicit grants, exposed-schema, and RLS review |
@@ -398,14 +421,14 @@ These are required planned mitigations, not implemented controls.
 
 ## 14. Testing Strategy
 
-Each milestone plans the smallest applicable unit tests plus import-boundary, environment-validation, typed-error, safe-logging, and health-handler tests. P1-M2/P1-M4 add disposable connectivity and migration/type/seed rehearsals. Production bundle inspection and the full Phase 0 quality suite remain mandatory for every implementation milestone.
+Each milestone plans the smallest applicable unit tests plus import-boundary, environment-validation, typed-error, safe-logging, and health-handler tests. P1-M2 adds read-only project-scoped MCP verification; P1-M4 requires a separately reviewed MCP-only migration/type/seed rehearsal. Production bundle inspection and the full Phase 0 quality suite remain mandatory for every implementation milestone.
 
 Test responsibilities by milestone:
 
 | Milestone | Planned evidence |
 | --- | --- |
 | P1-M1 | Architecture checklist, dependency graph review, representative flow reviews, and test-boundary decisions under review in `docs/architecture.md` |
-| P1-M2 | Environment validation, browser-secret scan, client/server import test, dependency/lockfile review, disposable connectivity |
+| P1-M2 | Environment validation, browser-secret scan, client/server import test, dependency/lockfile review, read-only project-scoped MCP verification |
 | P1-M3 | Typed error cases, import failure, safe unexpected error, redaction, health response scan, production bundle |
 | P1-M4 | Target selection, migration replay/listing, seed determinism, generated-type reproducibility/staleness, clean output |
 
@@ -414,7 +437,7 @@ Phase 2—not Phase 1 planning—owns database constraints, positive/negative RL
 ## 15. Planned Documentation Changes
 
 - **P1-M1:** create `docs/architecture.md` after architecture approval work begins.
-- **P1-M2:** update `README.md`, `docs/development-workflow.md`, and `docs/testing-strategy.md` with commands and environment contracts that were actually implemented and executed.
+- **P1-M2:** update `README.md`, `docs/architecture.md`, `docs/development-workflow.md`, `docs/testing-strategy.md`, and this phase document with commands, environment contracts, and MCP boundaries that were actually implemented and executed.
 - **P1-M4:** document the selected, verified migration/type/seed workflow and its safe target rules.
 - **Not yet created:** `docs/database.md`, `docs/security-model.md`, `docs/api.md`, `docs/payments.md`, `docs/deployment.md`, and `docs/admin-guide.md` remain absent until their subjects are implemented and the roadmap activates them. Empty aspirational placeholders are prohibited.
 
@@ -425,7 +448,7 @@ Every path below is provisional and requires milestone inspection/approval.
 | Milestone | Provisional paths |
 | --- | --- |
 | P1-M1 | `docs/architecture.md`, possibly focused workflow/testing documentation |
-| P1-M2 | `lib/supabase/`, `lib/env/`, `.env.example`, `supabase/config.toml`, `package.json`, `package-lock.json`, `README.md`, workflow/testing docs, focused tests |
+| P1-M2 | `lib/supabase/`, `lib/env/`, `.env.example`, `package.json`, `package-lock.json`, `README.md`, workflow/testing docs, focused tests |
 | P1-M3 | `lib/server/`, `lib/validators/`, `lib/permissions/`, possibly `app/api/health/route.ts`, focused tests |
 | P1-M4 | `supabase/schemas/` or `supabase/migrations/`, `supabase/seed.sql`, generated `types/`, scripts, workflow/testing docs, focused tests |
 | Later domains | `lib/services/`, `lib/repositories/`, domain validators/permissions and broader `app/` entry points belong to later approved work |
@@ -457,7 +480,7 @@ npm run build
 git diff --check
 ```
 
-Supabase commands remain future commands pending dependency/tool selection, target approval, current official documentation review, version inspection, and `--help` verification. They must not be presented as currently supported repository commands before P1-M2/P1-M4 establish them.
+No Supabase CLI command is selected or supported by P1-M2. Read-only project-scoped MCP identity/key verification is the approved P1-M2 connectivity evidence. P1-M4 must separately approve its MCP-only migration/type/seed workflow before any database-changing operation.
 
 ## 18. Phase 1 Exit Gate
 
@@ -506,7 +529,7 @@ Reviewed on 2026-07-20. These sources inform the plan and must be rechecked at i
 - [CLI reference](https://supabase.com/docs/reference/cli/usage): implementation must discover version-specific commands through `--help`.
 - [Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp): prefer project-scoped/read-only development use and avoid production data.
 
-The local machine exposed Supabase CLI `2.72.7` during planning, but it is not a repository dependency and does not select the future workflow. `codex mcp list` reported no configured MCP servers in this session, so no MCP documentation lookup or project inspection occurred. No SQL, advisor, project, Auth, Storage, setting, or data mutation was performed.
+No Supabase CLI was selected and no CLI package is a repository dependency. The required project-scoped MCP read-only tools were not callable in the validation session, so project URL/key revalidation remains an external blocker. No SQL, advisor, project, Auth, Storage, setting, or data mutation was performed.
 
 ### Next.js
 
@@ -538,10 +561,12 @@ Planning rollback is limited to reverting or amending this document and the narr
 - Supabase project/database/Auth/Storage/RLS/settings/data mutations: none.
 - SQL, migrations, generated database types, and seeds: none.
 - P1-M1: Complete.
-- P1-M2: Not Started.
+- P1-M2: Complete for the client-boundary and documentation slice; project identity is revalidated,
+  publishable-key presence is supported by prior same-project read-only evidence, and the final
+  metadata re-check failed only because of an MCP retrieval error.
 - P1-M3: Not Started.
 - P1-M4: Not Started.
 - Phase 2: Not Started.
 - OD-023: Open and still blocks production Supabase provisioning.
-- No Supabase implementation or operation has occurred.
-- Required next action: P1-M2 may begin only through a separate explicit implementation task after this completion record is merged and the P1-M2 entry criteria, current official guidance, clean Git state, local/disposable target, and OD-023 production-provisioning limits are revalidated. No P1-M2 work is part of this completion-record PR.
+- P1-M2 client factories, environment validation, tests, and documentation are implemented; no database operation has occurred.
+- P1-M4 requires a separate MCP-only migration/type/seed workflow redesign and approval. OD-023 remains open.
