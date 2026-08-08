@@ -59,4 +59,18 @@ describe('Supabase migration, type, and seed workflow', () => {
       ].join('\n'),
     )
   })
+
+  it('tracks the rehearsal cleanup as a forward migration', () => {
+    const migrationsDirectory = resolve(root, 'supabase/migrations')
+
+    const matches = readdirSync(migrationsDirectory).filter((name) =>
+      /^\d+_p1_m4_rehearsal_cleanup\.sql$/.test(name),
+    )
+
+    expect(matches).toHaveLength(1)
+
+    expect(
+      read(`supabase/migrations/${matches[0]}`).replace(/\r\n/g, '\n'),
+    ).toBe(['drop table public.p1_m4_rehearsal;', ''].join('\n'))
+  })
 })
