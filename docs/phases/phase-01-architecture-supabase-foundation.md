@@ -4,7 +4,7 @@
 
 - **Status:** In Progress — P1-M1 and P1-M2 Complete; P1-M3 and P1-M4 Not Started
 - **Implementation:** P1-M1 architecture documentation and P1-M2 client/environment boundary complete; Auth, schema, RLS, Storage, and domain implementation remain unimplemented.
-- **Active milestone branch:** `agent/p1-m2-supabase-mcp-foundation`
+- **Active milestone branch:** None
 - **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **P1-M1 PR:** merged to `main` in commit `bf6ae7dd2e8975368fee2831bd20901b68337d1a`
 - **Baseline commit:** `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
@@ -12,7 +12,7 @@
 - **Current blockers:** OD-023 (Supabase region and data residency) is open and blocks production project provisioning.
 - **Requirements approval:** the project owner and stakeholder approved the `docs/requirements.md` version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` on 2026-07-20 as the baseline for Phase 1 planning and implementation. This approval does not mean production readiness and does not resolve any open decision.
 
-P1-M1 is complete as an architecture documentation milestone. P1-M2 adds pinned client packages, environment validation, narrowly separated factories, and documentation. This document continues to plan P1-M3 and P1-M4; it does not create a schema, Auth, RLS, Storage, or domain behavior.
+P1-M1 and P1-M2 are complete. P1-M2 added pinned client packages, environment validation, narrowly separated factories, and documentation. This document continues to plan P1-M3 and P1-M4; it does not create a schema, Auth, RLS, Storage, or domain behavior.
 
 ## 2. Purpose
 
@@ -263,6 +263,14 @@ Risks include key terminology drift, cookie/session API drift, environment confu
 Report official sources/dates, package decisions, the no-CLI decision, environment categories and variable names (never values), exact target class, files and lockfile changes, read-only MCP tools used, bundle/import/validation results, security review, and all blockers.
 
 ### P1-M2 Completion Evidence
+
+- **Historical implementation branch:** `agent/p1-m2-supabase-mcp-foundation`
+- **Merged PR:** #9
+- **Implementation commit:** `4c9bd257a328fa9062f2f318d2eaa63dcbc606ac`
+- **Merge/post-merge `main` commit:** `2f5713941d1885fee8bd969dde9ba82eb7a213c4`
+- **PR checks:** All checks passed before merge.
+- **Tests:** 5 files / 31 tests.
+- **Supabase mutation:** None; no Supabase mutation occurred during P1-M2.
 
 - **Project identity:** Verified. `get_project_url` returned
   `https://iphbnzljtyefficqyajq.supabase.co`, confirming project ref `iphbnzljtyefficqyajq`.
