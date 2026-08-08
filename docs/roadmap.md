@@ -298,7 +298,7 @@ Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 Not Started**.
 
 #### P1-M3 — Server-Side Foundation
 
-- **Status:** Complete on `agent/p1-m3-server-foundation`; the focused P1-M3 suite, lint, strict typecheck, production build, source scans, and diff checks pass. The full suite has one unrelated existing Windows CRLF mismatch in the P1-M2 `.env.example` boundary assertion.
+- **Status:** Complete; PR #11 merged to `main`. Implementation commit `e962c3755bfea036ebf226ee3a04e5373c79e3f2`; portability fix `d4d583585748c185baec6e3a4da27a08a9e78bda`; merge/post-merge main commit `8e7b205d68421df2b78fe27749ac960d3a0c5249`. Final local result: 11 files / 43 tests passed. All PR checks passed before merge. No Supabase mutation occurred.
 - **Goal:** Provide reusable, typed server entry conventions before feature endpoints proliferate.
 - **Scope:** Add server-only module enforcement, typed success/error results, Zod boundary conventions, correlation/error handling, and an approved minimal health handler.
 - **Dependencies:** P1-M1 and P1-M2.

@@ -3,7 +3,7 @@
 ## 1. Phase Status
 
 - **Status:** In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 Not Started
-- **Implementation:** P1-M1 architecture documentation and P1-M2 client/environment boundary complete; Auth, schema, RLS, Storage, and domain implementation remain unimplemented.
+- **Implementation:** P1-M1 architecture documentation, P1-M2 client/environment boundary, and P1-M3 server foundation are complete; Auth, schema, RLS, Storage, and domain implementation remain unimplemented.
 - **Active milestone branch:** None
 - **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **P1-M1 PR:** merged to `main` in commit `bf6ae7dd2e8975368fee2831bd20901b68337d1a`
@@ -12,7 +12,7 @@
 - **Current blockers:** OD-023 (Supabase region and data residency) is open and blocks production project provisioning.
 - **Requirements approval:** the project owner and stakeholder approved the `docs/requirements.md` version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` on 2026-07-20 as the baseline for Phase 1 planning and implementation. This approval does not mean production readiness and does not resolve any open decision.
 
-P1-M1 and P1-M2 are complete. P1-M2 added pinned client packages, environment validation, narrowly separated factories, and documentation. This document continues to plan P1-M3 and P1-M4; it does not create a schema, Auth, RLS, Storage, or domain behavior.
+P1-M1, P1-M2, and P1-M3 are complete. P1-M2 added pinned client packages, environment validation, narrowly separated factories, and documentation. P1-M3 added the server-side foundation and minimal health path. This document continues to plan P1-M4; it does not create a schema, Auth, RLS, Storage, or domain behavior.
 
 ## 2. Purpose
 
@@ -290,7 +290,18 @@ Report official sources/dates, package decisions, the no-CLI decision, environme
 
 ## 10. P1-M3 — Server-Side Foundation
 
-**Status:** Complete on `agent/p1-m3-server-foundation`
+**Status:** Complete; merged to `main`
+
+**Completion evidence:**
+
+- Historical implementation branch: `agent/p1-m3-server-foundation`
+- Merged PR: #11
+- Implementation commit: `e962c3755bfea036ebf226ee3a04e5373c79e3f2`
+- Portability-fix commit: `d4d583585748c185baec6e3a4da27a08a9e78bda`
+- Merge/post-merge main commit: `8e7b205d68421df2b78fe27749ac960d3a0c5249`
+- Final local test result: 11 files / 43 tests passed
+- PR checks: all successful before merge
+- Supabase mutation: none
 
 **Depends on:** P1-M1 and P1-M2
 

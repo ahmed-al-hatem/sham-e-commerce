@@ -5,8 +5,9 @@
 | Item | Value |
 | --- | --- |
 | Status | Approved architecture baseline amended by P1-M2 and P1-M3 implementation evidence |
-| Milestone | P1-M1 complete; P1-M2 complete; P1-M3 complete on the implementation branch |
-| Implementation branch | `agent/p1-m3-server-foundation` |
+| Milestone | P1-M1 complete; P1-M2 complete; P1-M3 merged/completed on `main` |
+| Implementation branch | None; P1-M3 historical branch was `agent/p1-m3-server-foundation` |
+| P1-M3 merge evidence | PR #11; implementation `e962c3755bfea036ebf226ee3a04e5373c79e3f2`; portability fix `d4d583585748c185baec6e3a4da27a08a9e78bda`; merge `8e7b205d68421df2b78fe27749ac960d3a0c5249` |
 | Baseline main commit | `2279446b9581d73ebb4af48c2776aaa36abeb5d2` |
 | Approval / last-review date | 2026-07-20 |
 | Owners | Project owner/stakeholder and engineering reviewer |
@@ -335,7 +336,7 @@ P1-M2 excludes Supabase CLI/configuration, Docker/local Supabase, schema, migrat
 - P1-M4 must follow immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance.
 - Later domain phases must introduce services, repositories, validators, permission helpers, and tests only for their approved scope.
 
-P1-M2 is complete. P1-M3, P1-M4, Phase 2, and production operations remain Not Started.
+P1-M2 and P1-M3 are complete. P1-M4, Phase 2, and production operations remain Not Started.
 
 ## 23. Review and Update Triggers
 
