@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,6 +12,35 @@ describe('Supabase migration, type, and seed workflow', () => {
       [
         '-- Canonical Supabase seed entrypoint.',
         '-- No persistent seed data is defined until an approved domain milestone.',
+        '',
+      ].join('\n'),
+    )
+  })
+
+  it('tracks the rehearsal creation migration as reviewed SQL', () => {
+    const migrationsDirectory = resolve(root, 'supabase/migrations')
+
+    expect(existsSync(migrationsDirectory)).toBe(true)
+
+    const matches = readdirSync(migrationsDirectory).filter((name) =>
+      /^\d+_p1_m4_rehearsal_create\.sql$/.test(name),
+    )
+
+    expect(matches).toHaveLength(1)
+
+    expect(
+      read(`supabase/migrations/${matches[0]}`).replace(/\r\n/g, '\n'),
+    ).toBe(
+      [
+        'create table public.p1_m4_rehearsal (',
+        '  seed_key text primary key,',
+        '  seed_value text not null',
+        ');',
+        '',
+        'alter table public.p1_m4_rehearsal enable row level security;',
+        '',
+        'revoke all on table public.p1_m4_rehearsal',
+        'from public, anon, authenticated;',
         '',
       ].join('\n'),
     )
