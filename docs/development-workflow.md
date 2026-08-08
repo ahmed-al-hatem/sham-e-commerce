@@ -151,6 +151,12 @@ A reviewable PR should include:
 
 ## Phase Boundaries
 
-Phase 0 covers quality, CI, and documentation. P1-M1 is complete and P1-M2 is complete for the documented client/environment boundary. P1-M3 and P1-M4 remain not started.
+Phase 0 covers quality, CI, and documentation. P1-M1 and P1-M2 are complete, and P1-M3 is complete for the documented server-foundation and health boundary. P1-M4 remains not started.
+
+P1-M3 adds no runtime Supabase connectivity. `GET /api/health` is a minimal safe reference handler: it accepts no query parameters, performs no dependency checks, and must not be treated as a database, Supabase, Auth, or deployment-readiness probe. Focused server-foundation tests run with:
+
+```bash
+npx vitest run tests/unit/server-result.test.ts tests/unit/server-errors.test.ts tests/unit/server-logging.test.ts tests/unit/health-validator.test.ts tests/unit/server-boundaries.test.ts tests/route-handlers/health.test.ts
+```
 
 Backend, Supabase, Auth, database, RLS, Storage, payment, deployment, and production-readiness work require later approved milestones. Do not silently absorb later-phase scope into documentation or quality changes.

@@ -15,6 +15,7 @@ The current implementation is a browser-based prototype:
 - Checkout and payment choices are UI-only or browser-local behavior.
 - There is no application Supabase client, database schema, Supabase Auth integration, RLS-backed authorization, Supabase Storage integration, payment provider, webhook, production deployment runbook, or operational readiness claim.
 - P1-M2 provides browser and server Supabase factory utilities, but no application route imports them.
+- P1-M3 provides server-only result, error, correlation, logging, validation, and health-handler primitives. The health endpoint does not query Supabase or a database and is not an application readiness or connectivity check.
 
 Do not use the current admin gate, browser storage, checkout, or payment screens to protect or process real customer, order, inventory, or payment data.
 
@@ -101,7 +102,7 @@ Current tests are representative unit/component and Supabase-boundary coverage, 
 - [tests/unit/supabase-clients.test.ts](tests/unit/supabase-clients.test.ts)
 - [tests/unit/supabase-boundaries.test.ts](tests/unit/supabase-boundaries.test.ts)
 
-The complete deterministic suite passes 5 test files and 31 test cases, including the 3 P1-M2 files and 26 focused cases. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
+The complete deterministic suite covers 11 test files and 43 test cases, including the P1-M2 boundary tests and P1-M3 server-foundation/health tests. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
 
 See [docs/testing-strategy.md](docs/testing-strategy.md) for the maintained testing guidance.
 

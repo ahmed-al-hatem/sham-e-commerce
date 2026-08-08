@@ -258,7 +258,7 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **In Progress — P1-M1 and P1-M2 Complete; P1-M3 and P1-M4 Not Started**. The P1-M2 client/environment boundary is implemented and documented against a dedicated non-production cloud project. OD-023 remains open and blocks production Supabase provisioning. Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
+Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 Not Started**. The P1-M2 client/environment boundary and P1-M3 server foundation are implemented and documented. OD-023 remains open and blocks production Supabase provisioning. Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
 
 ### Entry Criteria
 
@@ -298,6 +298,7 @@ Status: **In Progress — P1-M1 and P1-M2 Complete; P1-M3 and P1-M4 Not Started*
 
 #### P1-M3 — Server-Side Foundation
 
+- **Status:** Complete on `agent/p1-m3-server-foundation`; the focused P1-M3 suite, lint, strict typecheck, production build, source scans, and diff checks pass. The full suite has one unrelated existing Windows CRLF mismatch in the P1-M2 `.env.example` boundary assertion.
 - **Goal:** Provide reusable, typed server entry conventions before feature endpoints proliferate.
 - **Scope:** Add server-only module enforcement, typed success/error results, Zod boundary conventions, correlation/error handling, and an approved minimal health handler.
 - **Dependencies:** P1-M1 and P1-M2.

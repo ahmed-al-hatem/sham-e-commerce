@@ -4,15 +4,15 @@
 
 | Item | Value |
 | --- | --- |
-| Status | Approved architecture baseline amended by P1-M2 documentation and client-boundary evidence |
-| Milestone | P1-M1 complete; P1-M2 complete |
-| Implementation branch | `agent/p1-m2-supabase-mcp-foundation` |
+| Status | Approved architecture baseline amended by P1-M2 and P1-M3 implementation evidence |
+| Milestone | P1-M1 complete; P1-M2 complete; P1-M3 complete on the implementation branch |
+| Implementation branch | `agent/p1-m3-server-foundation` |
 | Baseline main commit | `2279446b9581d73ebb4af48c2776aaa36abeb5d2` |
 | Approval / last-review date | 2026-07-20 |
 | Owners | Project owner/stakeholder and engineering reviewer |
 | Update triggers | New entry-point category, changed client/server boundary, changed authentication or Supabase key/session guidance, new provider/integration, caching contract change, result/error contract change, generated-type location change, resolved open decision, or approved exception request |
 
-This document records architecture decisions and the verified P1-M2 boundary. It does not create database objects, Auth, RLS, Storage, or production behavior. P1-M3, P1-M4, Phase 2, and production readiness remain unimplemented.
+This document records the verified P1-M2 client boundary and P1-M3 server-foundation primitives. It does not create database objects, Auth, RLS, Storage, or production behavior. P1-M4, Phase 2, and production readiness remain unimplemented.
 
 ## 2. Current Architecture
 
@@ -26,7 +26,7 @@ Repository evidence at `cab0a5f8f90a21fc59b0870d73b7b4a305a76523` shows a qualit
 - `app/admin/layout.tsx` is a Client Component that checks a hard-coded development password and stores `admin_authed` in `sessionStorage`. It is not authorization.
 - Login and registration synthesize browser-local users. They do not validate a trusted server session.
 - Checkout and order creation run in the browser through `app/checkout/page.tsx` and `lib/store-context.tsx`; totals, discounts, shipping, payment method, order identifier, and loyalty points are not server-authoritative.
-- Searches found no application route importing the P1-M2 Supabase factories, no `app/**/route.ts`, middleware/proxy file, `use server` directive, database schema, migration, generated database type, RLS policy, Storage integration, service layer, repository layer, permission helper, or health endpoint.
+- The only application Route Handler is `app/api/health/route.ts`; it is a minimal queryless reference endpoint and does not import Supabase or domain modules. No middleware/proxy file, `use server` directive, database schema, migration, generated database type, RLS policy, Storage integration, service layer, repository layer, or permission helper exists.
 - Phase 0 quality gates exist and are current: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and the `Quality Gate` GitHub Actions workflow.
 
 Stale pre-Phase-0 limitations about missing lint, tests, CI, strict typecheck, image optimization, or typed builds are historical and are not the current baseline.
@@ -110,7 +110,7 @@ Neither entry type owns duplicated business logic. Both call the same validators
 
 All untrusted input is parsed at the server boundary before it reaches services or repositories. This includes IDs, slugs, quantities, money, statuses, URLs, upload metadata, redirects, integration payloads, cookies, headers, search parameters, and form fields when those surfaces are introduced.
 
-Validators produce structured failures with stable machine-readable codes and safe field-level details. Domain validators live outside React components and do not depend on browser state. The exact Zod schema implementation belongs to P1-M3 or the relevant domain milestone; P1-M1 adds no validators.
+Validators produce structured failures with stable machine-readable codes and safe field-level details. Domain validators live outside React components and do not depend on browser state. P1-M3 implements only the strict empty-query health validator; domain validators remain future milestone work.
 
 ## 8. Authentication Boundary
 
@@ -222,7 +222,15 @@ Supabase MCP is external, project-scoped development tooling. It is not an appli
 
 The pinned packages are `@supabase/supabase-js` `2.110.7` and `@supabase/ssr` `0.12.3`. `lib/supabase/client.ts` creates a browser client with only the validated public URL and publishable key. `lib/supabase/server.ts` is marked `server-only`, awaits `cookies()`, uses the same public values, and creates a new request-scoped client with bulk `getAll`/`setAll` cookie methods. No privileged or service-role client exists.
 
-The factories are not imported by `app/`, `components/`, or `hooks/`, so no application route consumes them. They do not establish Supabase Auth, session refresh, authorization, RLS, Storage, schema, or persisted application data. No Proxy or middleware exists. No database mutation or migration operation is part of P1-M2.
+The factories are not imported by `app/`, `components/`, or `hooks/`, so no application route consumes them. They do not establish Supabase Auth, session refresh, authorization, RLS, Storage, schema, or persisted application data. No Proxy or middleware exists. No database mutation or migration operation is part of P1-M2 or P1-M3.
+
+## 13B. P1-M3 Server-Side Foundation
+
+P1-M3 implements the approved discriminated `AppResult<T>` union in `lib/server/result.ts` with the error kinds `validation`, `unauthenticated`, `forbidden`, `not_found`, `conflict`, `unavailable`, and `internal`. The reference health path uses only `health.invalid_query` and `health.internal`.
+
+`lib/server/errors.ts` maps health validation and unexpected failures to safe results without serializing causes, stacks, provider payloads, secrets, environment values, or PII. `lib/server/correlation.ts` generates opaque IDs, and `lib/server/logging.ts` accepts only the typed allowlist for event, operation, status, code, duration, and correlation ID.
+
+`app/api/health/route.ts` accepts no query parameters and returns `AppResult<{ status: 'ok' }>` on success. It performs no Supabase, database, network, dependency, Auth, permission, middleware, or rate-limit work. Invalid query parameters return `health.invalid_query`; unexpected failures return `health.internal`.
 
 ## 14. Caching and Revalidation
 
@@ -247,9 +255,9 @@ Generated DB types describe database shape and should not become the universal a
 
 ## 16. Health Endpoint Boundary
 
-A future health endpoint is a minimal Route Handler. It may return service status, safe build/version identifier, and timestamp when useful.
+A health endpoint is implemented at `GET /api/health` as a minimal Route Handler returning only the safe status result and correlation ID. It accepts no query parameters.
 
-It must not expose secrets, environment values, connection strings, database URLs, table names, stack traces, customer data, provider payloads, internal dependency topology, or privileged details. P1-M1 does not create the handler.
+It must not expose secrets, environment values, connection strings, database URLs, table names, stack traces, customer data, provider payloads, internal dependency topology, or privileged details. P1-M3 creates only this minimal handler; no dependency diagnostics are included.
 
 ## 17. Testing Boundaries
 
@@ -273,7 +281,7 @@ P1-M1 adds no test framework or test files. P1-M3 owns server primitive tests. P
 | Admin catalog mutation | Server Action from admin UI | Product/category command, IDs, media references, statuses | Current server-validated admin actor | Required catalog capability plus resource constraints | Catalog service | Catalog repository/database later | No success before commit; raw DB errors hidden; audit/correlation planned | Phase 4 after Phase 3 protection |
 | Checkout/order creation | Server Action or Route Handler selected by P5 | Cart proposal, address, coupon, shipping/tax inputs, idempotency key | Authenticated user or approved guest token policy | Customer ownership or approved guest access | Checkout/order service | Catalog, coupon, inventory, order, payment-attempt repositories later | Atomic typed outcome; conflict for stock/state; safe error and correlation | Phase 5 |
 | Payment webhook | Route Handler | Signature, timestamp, event id, provider payload shape | Provider signature, not browser user | Provider event authority and order/payment relation | Payment service | Payment/order repositories and provider SDK later | Idempotent response; no raw payload to client; replay/failure logged safely | Phase 6 |
-| Health request | Route Handler | Method and optional safe probe params | Usually none or operational policy later | No customer/admin data access | Health service or inline minimal check | Optional safe dependency probe later | Minimal status; no secrets, tables, URLs, stacks, or customer data | P1-M3 or Phase 8 as approved |
+| Health request | Route Handler | HTTP method and strict empty query object | None | No customer/admin data access | Inline minimal check | None | Minimal status; no secrets, tables, URLs, stacks, or customer data | P1-M3 |
 
 ## 19. Decision Register
 

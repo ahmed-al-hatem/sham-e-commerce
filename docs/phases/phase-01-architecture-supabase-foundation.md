@@ -2,7 +2,7 @@
 
 ## 1. Phase Status
 
-- **Status:** In Progress — P1-M1 and P1-M2 Complete; P1-M3 and P1-M4 Not Started
+- **Status:** In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 Not Started
 - **Implementation:** P1-M1 architecture documentation and P1-M2 client/environment boundary complete; Auth, schema, RLS, Storage, and domain implementation remain unimplemented.
 - **Active milestone branch:** None
 - **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
@@ -290,7 +290,7 @@ Report official sources/dates, package decisions, the no-CLI decision, environme
 
 ## 10. P1-M3 — Server-Side Foundation
 
-**Status:** Not Started
+**Status:** Complete on `agent/p1-m3-server-foundation`
 
 **Depends on:** P1-M1 and P1-M2
 
@@ -301,17 +301,17 @@ After architecture and client/environment conventions are approved, add only the
 ### Exact Scope and Implementation Steps
 
 - Enforce server-only modules and dependency direction.
-- Decide and implement a typed result format: discriminated union versus optional-field interface.
-- Define stable user-safe codes for validation, authentication, authorization, not-found, conflict, and unexpected failures while retaining internal causes only server-side.
-- Establish runtime-validation convention, correlation context, and PII-safe structured logging.
-- Add one minimal reference entry path and, only if approved, one minimal health Route Handler.
+- Implement the approved discriminated `AppResult<T>` union.
+- Preserve the approved error kinds and define only `health.invalid_query` and `health.internal` for this milestone.
+- Establish strict empty-query runtime validation, opaque correlation IDs, and a typed allowlisted logger.
+- Add the approved minimal `GET /api/health` Route Handler.
 - Add focused tests proving client/server boundaries and safe outcomes.
 
-Any code syntax shown during review is illustrative until the decision is approved.
+The result-shape decision was already approved in `docs/architecture.md`; P1-M3 implements it without reopening the decision.
 
 ### Health Boundary
 
-A health response may contain service status, a safe build/version identifier, and a timestamp only when useful. Dependency status may be included only when it reveals no internals. It must never include keys, environment values, database URLs, internal stacks, user data, table names, or privileged connectivity details.
+A health response contains only the minimum safe status result and correlation ID. It accepts no query parameters and never performs dependency diagnostics. It must not include keys, environment values, project identifiers, database URLs, table names, stack traces, user data, or privileged connectivity details.
 
 ### Provisional Expected Files
 
@@ -328,7 +328,7 @@ Narrow areas under `lib/server/`, `lib/validators/`, `lib/permissions/`, focused
 
 ### Acceptance Criteria and Security Review
 
-The result/error contract is explicit, privileged modules cannot enter the client graph, untrusted input is validated, unexpected failures are safe, logs minimize PII, and the reference path contains no domain business logic. Review imports, serialized results, logs, and health output.
+The result/error contract is explicit, privileged modules cannot enter the client graph, the strict empty health query is validated, unexpected failures are safe, logs accept only the typed allowlist, and the reference path contains no domain business logic. Review imports, serialized results, logs, and health output.
 
 ### Non-Goals, Risks, and Rollback
 
@@ -564,17 +564,18 @@ Planning rollback is limited to reverting or amending this document and the narr
 
 ## 22. Planning-Task Scope Confirmation
 
-- Application source, tests, CI, dependencies, and lockfile: unchanged.
-- `.env` files, Supabase directories/clients/configuration, server utilities, validators, services, repositories, permissions, Route Handlers, Server Actions, and health endpoint: not created.
+- Application source, server-foundation tests, and focused documentation changed only for P1-M3; dependencies and lockfile are unchanged.
+- `.env` files, Supabase configuration, services, repositories, permissions, Server Actions, and domain modules remain absent. P1-M3 created only the approved server utilities, health validator, minimal health Route Handler, focused tests, and API documentation.
 - Supabase project/database/Auth/Storage/RLS/settings/data mutations: none.
 - SQL, migrations, generated database types, and seeds: none.
 - P1-M1: Complete.
 - P1-M2: Complete for the client-boundary and documentation slice; project identity is revalidated,
   publishable-key presence is supported by prior same-project read-only evidence, and the final
   metadata re-check failed only because of an MCP retrieval error.
-- P1-M3: Not Started.
+- P1-M3: Complete on the implementation branch; server primitives, strict health validation, the minimal health Route Handler, focused tests, and current documentation are implemented and verified.
 - P1-M4: Not Started.
 - Phase 2: Not Started.
 - OD-023: Open and still blocks production Supabase provisioning.
 - P1-M2 client factories, environment validation, tests, and documentation are implemented; no database operation has occurred.
+- P1-M3 made no Supabase, database, network, Auth, permission, middleware, or dependency-diagnostic operation.
 - P1-M4 requires a separate MCP-only migration/type/seed workflow redesign and approval. OD-023 remains open.
