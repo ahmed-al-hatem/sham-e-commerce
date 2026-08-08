@@ -59,6 +59,12 @@ Current test files:
 - [tests/unit/supabase-env.test.ts](../tests/unit/supabase-env.test.ts)
 - [tests/unit/supabase-clients.test.ts](../tests/unit/supabase-clients.test.ts)
 - [tests/unit/supabase-boundaries.test.ts](../tests/unit/supabase-boundaries.test.ts)
+- [tests/unit/server-result.test.ts](../tests/unit/server-result.test.ts)
+- [tests/unit/server-errors.test.ts](../tests/unit/server-errors.test.ts)
+- [tests/unit/server-logging.test.ts](../tests/unit/server-logging.test.ts)
+- [tests/unit/health-validator.test.ts](../tests/unit/health-validator.test.ts)
+- [tests/unit/server-boundaries.test.ts](../tests/unit/server-boundaries.test.ts)
+- [tests/route-handlers/health.test.ts](../tests/route-handlers/health.test.ts)
 
 The deleted temporary P0-M5 CI proof test is not current coverage and is not present on `agent/p0-quality-baseline`.
 
@@ -69,9 +75,11 @@ The current suite is representative coverage only:
 - `tests/unit/order-totals.test.ts`: 3 tests for shipping boundaries, free-shipping threshold behavior, discount rounding, and post-discount shipping totals.
 - `tests/components/product-gallery.test.tsx`: 2 tests for accessible Arabic thumbnail selection, visible main image/counter behavior, and one-time fallback to `/placeholder.jpg` after image error.
 
-The P1-M2 focused result is 3 files and 26 tests. The complete validation result is 5 files and 31 tests.
+The P1-M2 focused result was 3 files and 26 tests. P1-M3 adds 6 focused files and 12 tests for typed results, safe errors, correlation IDs, allowlisted logging, strict health validation, import boundaries, and the health handler. The complete suite contains 11 files and 43 tests; the P1-M3 focused suite passes, while the full suite currently has one unrelated Windows CRLF mismatch in the existing `.env.example` boundary assertion.
 
 This does not claim broad storefront, admin, auth, checkout, order, payment, database, RLS, accessibility, performance, or production-security coverage.
+
+The P1-M3 health-handler tests are local Web `Request`/`Response` tests. They do not connect to Supabase, a database, or any external dependency.
 
 ## Test Conventions
 
