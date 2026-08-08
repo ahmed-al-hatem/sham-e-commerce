@@ -68,7 +68,7 @@ The canonical generated database type artifact is:
 types/database.generated.ts
 ```
 
-This file represents database shape only. It remains separate from:
+This file represents the **final verified database state after rehearsal cleanup**, not the temporary rehearsal fixture state. It remains separate from:
 
 - domain models,
 - validated input types,
@@ -85,7 +85,9 @@ The canonical seed contract is:
 supabase/seed.sql
 ```
 
-P1-M4 does not populate commerce data in this file. The milestone defines the contract and proves deterministic seed execution only with narrow synthetic rehearsal data tied to the rehearsal fixture.
+P1-M4 does not populate commerce data in this file. The milestone defines the canonical seed boundary and separately proves deterministic seed execution with narrow synthetic rehearsal data tied to the temporary rehearsal fixture.
+
+The final committed seed artifact must remain valid for the final cleaned database state. Implementation planning must therefore choose a rehearsal mechanism that does not leave `supabase/seed.sql` permanently dependent on a fixture that the cleanup migration removes.
 
 Seeds must never contain credentials, production secrets, real customer data, real payment data, or copied prototype `localStorage` users/orders.
 
@@ -101,13 +103,17 @@ verified target
 → apply rehearsal migration
 → execute deterministic rehearsal seed
 → verify fixture state
-→ generate database types
+→ generate a temporary rehearsal-state type snapshot
 → review advisors
 → apply forward cleanup migration
 → verify rehearsal objects are absent
+→ generate final canonical database types
+→ repeat final-state type generation and verify no diff
 → verify migration history remains intact
 → run repository quality gates
 ```
+
+The temporary rehearsal-state type snapshot proves that MCP type generation observes the migrated database shape, but it is not the canonical committed type artifact after cleanup. The canonical generated file must reflect the final cleaned database state.
 
 The exact rehearsal database object is deliberately not fixed in this high-level design. During implementation planning, it must be selected as the smallest harmless object that can prove migration application, deterministic seed execution, generated-type behavior, verification, and forward cleanup without introducing Phase 2 concepts or unnecessary Data API exposure.
 
@@ -161,15 +167,24 @@ The rehearsal seed should:
 - remain scoped to the rehearsal fixture;
 - be verified before cleanup.
 
+The final repository must not contain a normal seed entrypoint that fails because the rehearsal fixture has been cleaned up. The implementation plan must choose one safe strategy, such as a temporary rehearsal seed artifact retained only as explicit evidence, or a canonical seed entrypoint whose final form is valid against the cleaned state. The chosen strategy must be documented and unambiguous.
+
 P1-M4 does not define production import, catalog import, customer import, order import, or any migration from browser-local prototype state.
 
 ## 9. Generated Type Workflow
 
-Generated TypeScript database types are produced from the explicitly verified development target and written to the canonical path.
+Generated TypeScript database types are produced from the explicitly verified development target.
 
-The workflow must prove reproducibility:
+The workflow has two distinct proofs:
 
-- generation from an unchanged database state should reproduce the same committed artifact;
+1. a temporary rehearsal-state generation demonstrates that the migrated fixture is visible to type generation; and
+2. after the forward cleanup migration, the canonical `types/database.generated.ts` is generated from the final cleaned state and generated again to prove unchanged-state reproducibility.
+
+The workflow must prove:
+
+- the temporary fixture can affect generated database shape as expected;
+- the canonical committed artifact reflects the final cleaned state;
+- generation from an unchanged final database state reproduces the same committed artifact;
 - unexpected generated diffs block completion until explained;
 - generated output is reviewed as generated database shape, not treated as a domain API;
 - no CI secret is introduced in P1-M4 solely to regenerate types remotely.
@@ -238,6 +253,8 @@ docs/phases/phase-01-architecture-supabase-foundation.md
 docs/roadmap.md
 ```
 
+A temporary or explicitly historical rehearsal seed/type artifact may be used only if the implementation plan shows why it is necessary and how it avoids leaving a broken final workflow.
+
 Exact implementation files are determined in the implementation plan after tool-contract and repository inspection.
 
 No dependency or lockfile change is expected for the approved MCP-only design.
@@ -250,11 +267,13 @@ P1-M4 is complete only when evidence shows all of the following:
 - baseline migration history was captured;
 - the rehearsal migration was applied and recorded;
 - deterministic rehearsal seed behavior was verified;
-- generated database types were produced at the canonical path;
-- unchanged-state type generation is reproducible;
+- rehearsal-state type generation observed the intended temporary database shape;
 - applicable advisors were reviewed;
 - cleanup occurred through a new forward migration;
 - rehearsal objects are absent after cleanup;
+- canonical generated database types reflect the final cleaned state;
+- repeated final-state type generation is reproducible with no unexplained diff;
+- the final seed contract/artifacts are valid for the final cleaned database state;
 - migration history still contains the rehearsal and cleanup records in order;
 - no migration was rewritten or deleted;
 - no production or unknown Supabase resource was touched;
@@ -306,9 +325,11 @@ The detailed implementation plan must resolve only the remaining execution-level
 - exact rehearsal fixture shape and name;
 - exact migration filenames according to the project migration convention selected during implementation planning;
 - exact MCP calls and validated input contracts;
-- exact deterministic seed statement and verification query;
+- exact deterministic rehearsal seed artifact/statement and verification query;
+- exact final canonical `supabase/seed.sql` form after rehearsal cleanup;
+- exact temporary versus canonical generated-type handling;
 - exact generated-type normalization/comparison procedure if MCP output requires it;
 - exact advisor checks available for the selected target;
 - exact documentation and test files that need updates.
 
-These details must preserve the approved constraints: MCP-only, persistent development target, forward-only migration history, non-domain rehearsal, canonical generated types, deterministic non-sensitive seeds, no reset, and no Phase 2 scope.
+These details must preserve the approved constraints: MCP-only, persistent development target, forward-only migration history, non-domain rehearsal, canonical generated types from final cleaned state, deterministic non-sensitive seeds, no reset, and no Phase 2 scope.
