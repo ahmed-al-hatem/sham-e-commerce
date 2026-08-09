@@ -199,7 +199,7 @@ describe('P2-M1 identity schema repository contract', () => {
       /(?:^|,)\s*id\s+uuid\s+primary\s+key\s+references\s+auth\.users\s*\(\s*id\s*\)\s+on\s+delete\s+cascade\b/i,
     )
     expect(profilesTable).toMatch(
-      /(?:^|,)\s*role\s+public\.app_role\s+not\s+null\s+default\s+'customer'\b/i,
+      /(?:^|,)\s*role\s+public\.app_role\s+not\s+null\s+default\s+'customer'/i,
     )
     expect(profilesTable).toMatch(/(?:^|,)\s*display_name\s+text\s+null\b/i)
     expect(profilesTable).toMatch(
