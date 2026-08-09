@@ -4,7 +4,7 @@
 
 | Item | Value |
 | --- | --- |
-| Status | Approved architecture baseline amended by P1-M2 and P1-M3 implementation evidence |
+| Status | Approved architecture baseline amended by P1-M2, P1-M3, and P1-M4 implementation evidence |
 | Milestone | P1-M1 complete; P1-M2 complete; P1-M3 complete; P1-M4 implemented and verified on the active branch |
 | Implementation branch | `agent/p1-m4-migration-type-seed-workflow` |
 | P1-M3 merge evidence | PR #11; implementation `e962c3755bfea036ebf226ee3a04e5373c79e3f2`; portability fix `d4d583585748c185baec6e3a4da27a08a9e78bda`; merge `8e7b205d68421df2b78fe27749ac960d3a0c5249` |
