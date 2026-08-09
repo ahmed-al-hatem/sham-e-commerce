@@ -258,7 +258,7 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **All Phase 1 milestone and exit-gate evidence is satisfied; Phase 1 closes when this completion record merges.** P1-M1 through P1-M4 are complete, including P1-M4 merged through PR #13 at `b3bb615ed978d378164a9509356f788fc4c8aae4`. Phase 2 remains **Not Started**. After this completion-record merge, Phase 2 planning becomes eligible under its own approvals and open-decision blockers; Phase 2 implementation does not start automatically. OD-023 remains open and production Supabase provisioning remains blocked. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
+Status: **Complete.** P1-M1 through P1-M4 are complete, including P1-M4 merged through PR #13 at `b3bb615ed978d378164a9509356f788fc4c8aae4`; the Phase 1 completion record merged through PR #14 at `294ec6777e4ecb104e0362855addc1867eff70a6`. Phase 2 is now governed by its separately approved milestones and open-decision blockers. OD-023 remains open and production Supabase provisioning remains blocked. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
 
 ### Entry Criteria
 
@@ -352,19 +352,19 @@ Keep dependency/tooling, client utilities, and server conventions separable. Rev
 
 ### Exit Gate
 
-All four milestones pass; current Supabase guidance has been checked; environment/client boundaries and the MCP-only migration workflow are verified; no secret reaches the client; P1-M4 merged through PR #13; and all Phase 1 exit-gate evidence is satisfied. Phase 1 closes when this completion record merges. Phase 2 remains Not Started: after that merge, only Phase 2 planning becomes eligible, while Phase 2 implementation remains subject to every applicable open-decision blocker, including OD-023. Production Supabase provisioning remains blocked.
+All four milestones pass; current Supabase guidance has been checked; environment/client boundaries and the MCP-only migration workflow are verified; no secret reaches the client; P1-M4 merged through PR #13; and all Phase 1 exit-gate evidence is satisfied. Phase 1 is complete. Phase 2 implementation remains subject to every applicable open-decision blocker, including OD-023. Production Supabase provisioning remains blocked.
 
 ## 9. Phase 2 — Database Schema and Security Foundation
 
 ### Objective
 
-Status: **Not Started**. Build the transactional data model in narrow, reviewable migrations with integrity constraints, intentional grants, RLS, storage policies, deterministic seeds, and generated types.
+Status: **In Progress.** P2-M1 is the active identity/authorization-schema slice; its final repository quality, review, and merge gates remain required before it is marked implemented and verified. P2-M2 through P2-M7 remain Not Started. Phase 2 builds the transactional data model in narrow, reviewable migrations with integrity constraints, intentional grants, RLS, storage policies, deterministic seeds, and generated types.
 
 ### Entry Criteria
 
 - Phase 1 exit gate passes and `docs/database.md` has an assigned owner.
-- OD-003, OD-006, OD-007, OD-010, OD-024, and OD-025 are resolved before their affected schema is finalized; OD-001/004/005/009/012/013 may gate individual slices.
-- A confirmed local or disposable target is available; no production data is used.
+- OD-003, OD-006, OD-007, OD-010, OD-024, and OD-025 are resolved before their affected schema is finalized; the approved P2-M1 boundary deliberately avoids the unresolved admin-bootstrap and specialized-role actions. OD-001/004/005/009/012/013 may gate individual slices.
+- The approved target is the dedicated persistent non-production cloud development project; no production data is used. Each schema slice uses the verified forward-only MCP model, while fresh-empty replay remains a later approved disposable or staging gate.
 - The schema plan explicitly avoids one oversized migration.
 
 ### Requirement Coverage
@@ -375,12 +375,13 @@ Status: **Not Started**. Build the transactional data model in narrow, reviewabl
 
 #### P2-M1 — Identity and Authorization Schema
 
-- **Goal:** Persist customer profiles and a trusted Core role without introducing unapproved dynamic role administration.
-- **Scope:** Profiles keyed to auth identity; protected `customer`/`admin` role field or equivalent; bootstrap/audit support; ownership columns and indexes.
+- **Status:** In Progress; migration/RLS/type evidence is recorded in [Phase 2 — Database and Security Foundation](phases/phase-02-database-security-foundation.md), pending final repository quality, review, PR, and merge gates.
+- **Goal:** Persist customer profiles and a trusted Core role vocabulary without introducing unapproved dynamic role administration.
+- **Scope:** Profiles keyed to `auth.users`; exact `customer`/`admin` enum; own-row read policy and intentional grants. Admin bootstrap/audit actions remain deferred rather than assumed.
 - **Dependencies:** Phase 1; OD-007 and OD-024.
 - **Outputs:** Narrow identity migration, generated types, RLS/grants, and bootstrap design evidence.
-- **Verification:** Fresh migration; customer self-access and cross-user denial tests; client cannot assign `admin`; final-admin invariant design is tested where implemented.
-- **Acceptance criteria:** Role data is server-controlled; capability map remains code-owned; no Core `roles`, `permissions`, `role_permissions`, `user_roles`, or role editor is required.
+- **Verification:** Forward migration on the approved cloud target; operational own-row and cross-user denial proof with safe non-production fixtures; repository contract and generated-type checks; advisors; final quality/review gates before completion.
+- **Acceptance criteria:** Direct authenticated profile writes are denied; capability map remains code-owned; no Core `roles`, `permissions`, `role_permissions`, `user_roles`, role editor, or automatic bootstrap is required.
 - **Non-goals:** Auth UI, Google OAuth, specialized roles, or general role management.
 
 #### P2-M2 — Catalog Schema
@@ -453,7 +454,7 @@ Status: **Not Started**. Build the transactional data model in narrow, reviewabl
 
 ### Testing and Verification
 
-Run fresh migration and upgrade-path checks against a disposable database, seed repeatability, generated-type reproducibility, constraint/index review, RLS positive/negative CRUD, storage policy tests where applicable, advisors, Phase 0 checks, and `git diff --check`.
+For each approved slice, run a repository contract before remote mutation; then verify target/history and apply a reviewed forward migration through MCP to the persistent non-production cloud target. Run generated-type reproducibility, constraint/grant/RLS positive and negative evidence, advisors, Phase 0 checks, and `git diff --check`. Fresh-empty replay and upgrade-path evidence remain a later approved disposable or staging gate.
 
 ### Security Review
 

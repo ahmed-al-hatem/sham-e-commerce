@@ -344,7 +344,7 @@ P1-M2 excludes Supabase CLI/configuration, Docker/local Supabase, schema, migrat
 - P1-M4 follows immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance. It is complete through PR #13 at merge `b3bb615ed978d378164a9509356f788fc4c8aae4`; no active P1-M4 implementation branch remains.
 - Later domain phases must introduce services, repositories, validators, permission helpers, and tests only for their approved scope.
 
-P1-M1 through P1-M4 are complete, and all Phase 1 exit-gate evidence is satisfied. Phase 1 closes with the completion-record merge. Phase 2 remains Not Started and unimplemented; production operations remain Not Started.
+P1-M1 through P1-M4 are complete, and all Phase 1 exit-gate evidence is satisfied. Phase 1 closed with completion-record PR #14 at `294ec6777e4ecb104e0362855addc1867eff70a6`. Phase 2 is In Progress only for its narrowly approved P2-M1 database-security slice; application Auth, application persistence, later Phase 2 milestones, and production operations remain unimplemented.
 
 ## 23. Review and Update Triggers
 
