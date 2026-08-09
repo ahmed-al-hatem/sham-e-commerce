@@ -2,9 +2,10 @@
 
 ## 1. Phase Status
 
-- **Status:** In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 implemented and verified on the active implementation branch, pending review/merge and Phase 1 exit-gate closure
+- **Status:** All Phase 1 milestone evidence and exit-gate criteria are satisfied; Phase 1 closes when this completion record merges.
 - **Implementation:** P1-M1 architecture documentation, P1-M2 client/environment boundary, P1-M3 server foundation, and P1-M4 migration/type/seed workflow are implemented; Auth, domain schema, domain RLS, Storage, and domain implementation remain unimplemented.
-- **Active milestone branch:** `agent/p1-m4-migration-type-seed-workflow`
+- **Milestone status:** P1-M1 Complete; P1-M2 Complete; P1-M3 Complete; P1-M4 Complete. No active implementation milestone remains; merging this completion record is the remaining administrative closure step.
+- **P1-M4 merge evidence:** PR #13; final implementation head `c0b4f778dcce705962fa3a41d5141b67d5552359`; merge commit `b3bb615ed978d378164a9509356f788fc4c8aae4`; Quality run #24 successful.
 - **Planning PR:** merged to `main` in commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
 - **P1-M1 PR:** merged to `main` in commit `bf6ae7dd2e8975368fee2831bd20901b68337d1a`
 - **Baseline commit:** `932cbed827de9a0c5a687c3de085a4d79b0f9acb`
@@ -12,7 +13,7 @@
 - **Current blockers:** OD-023 (Supabase region and data residency) is open and blocks production project provisioning.
 - **Requirements approval:** the project owner and stakeholder approved the `docs/requirements.md` version on `main` at commit `932cbed827de9a0c5a687c3de085a4d79b0f9acb` on 2026-07-20 as the baseline for Phase 1 planning and implementation. This approval does not mean production readiness and does not resolve any open decision.
 
-P1-M1, P1-M2, and P1-M3 are complete. P1-M2 added pinned client packages, environment validation, narrowly separated factories, and documentation. P1-M3 added the server-side foundation and minimal health path. P1-M4 is implemented and verified on the active branch; it adds only a narrow non-domain migration/type/seed rehearsal and does not create a commerce schema, Auth, domain RLS, Storage, or domain behavior.
+P1-M1 through P1-M4 are complete. P1-M2 added pinned client packages, environment validation, narrowly separated factories, and documentation. P1-M3 added the server-side foundation and minimal health path. P1-M4 adds only a narrow non-domain migration/type/seed rehearsal and does not create a commerce schema, Auth, domain RLS, Storage, or domain behavior. Phase 2 remains Not Started; Phase 1 closure makes only Phase 2 planning eligible under its own approvals and blockers.
 
 ## 2. Purpose
 
@@ -351,9 +352,9 @@ Report the chosen result/error/logging contracts, reference path, files, exact t
 
 ## 11. P1-M4 — Migration, Type, and Seed Workflow
 
-**Status:** Implemented and verified on the active implementation branch; pending review/merge and Phase 1 exit-gate closure.
+**Status:** Complete; merged to main.
 
-**Active branch:** `agent/p1-m4-migration-type-seed-workflow`
+**Merge evidence:** PR #13; final implementation head `c0b4f778dcce705962fa3a41d5141b67d5552359`; merge commit `b3bb615ed978d378164a9509356f788fc4c8aae4`; Quality run #24 successful; fresh implementation suite evidence: 12 files / 48 tests.
 
 **Depends on:** P1-M2
 
@@ -383,13 +384,13 @@ The canonical entrypoint is `supabase/seed.sql`, which intentionally contains no
 
 ### Rehearsal Evidence and Files
 
-The executed sequence was: verify target → apply creation migration → execute the rehearsal seed twice → verify the fixture → generate temporary fixture-state types → review advisors → apply forward cleanup migration → verify the fixture is absent → generate final types twice. Repository artifacts are the two reviewed migration files, canonical seed, historical rehearsal seed, and canonical generated types. No `supabase/config.toml` or local/CLI workflow is introduced.
+The executed sequence was: verify target → apply creation migration `20260808231823_p1_m4_rehearsal_create` → execute the rehearsal seed twice → verify the fixture → generate temporary fixture-state types → review advisors → apply forward cleanup migration `20260809104416_p1_m4_rehearsal_cleanup` → verify the fixture is absent → generate final types twice. The deterministic rehearsal seed produced one synthetic row, `seed_key = workflow`, `seed_value = verified`, on both executions. Repository artifacts are the two reviewed migration files, canonical seed, historical rehearsal seed, and canonical generated types. No `supabase/config.toml` or local/CLI workflow is introduced.
 
 ### Verification and Acceptance Criteria
 
 - Remote migration history contains exactly the two P1-M4 entries above in order.
 - `public.p1_m4_rehearsal` is absent and the public schema is empty after cleanup.
-- Security advisor evidence contains only the expected INFO finding `RLS Enabled No Policy` for the temporary policy-free rehearsal fixture; privileges were revoked from `public`, `anon`, and `authenticated`. Performance advisor findings: 0.
+- The temporary fixture's security advisor evidence contained only the expected INFO finding `RLS Enabled No Policy`; privileges were revoked from `public`, `anon`, and `authenticated`. Final current advisor evidence after cleanup is 0 security findings and 0 performance findings.
 - Final generated types are reproducible, exclude the temporary fixture, and are tracked at the canonical path.
 - Local repository contract tests and the full quality gate pass without Supabase/network calls.
 - No Auth, domain RLS policy, Storage, commerce seed, production data, production project, or Phase 2 schema was introduced.
@@ -400,7 +401,7 @@ The temporary fixture's single security-advisor INFO finding was expected and no
 
 ### Completion Report
 
-Evidence records the exact target class, MCP-only tool boundary, migration versions, seed idempotency, temporary type generation, advisor results, forward cleanup, final reproducible types, local quality gates, and the active branch/commit. P1-M4 remains pending review/merge and Phase 1 exit-gate closure.
+P1-M4 is complete and merged. Evidence records the dedicated non-production target, MCP-only tool boundary, exact migration versions, deterministic rehearsal seed, temporary fixture-state type-generation proof, forward cleanup, final empty public schema, reproducible canonical generated types, advisor results, and the successful 12-file / 48-test implementation suite. It introduced no production provisioning, domain schema, Auth, domain RLS, Storage, or Phase 2 scope.
 
 ## 12. Cross-Milestone Dependencies
 
@@ -502,22 +503,22 @@ No Supabase CLI command is selected or supported by P1-M2. Read-only project-sco
 
 ## 18. Phase 1 Exit Gate
 
-Phase 1 exits only when:
+All Phase 1 exit-gate evidence is satisfied. This checklist records the evidence and its limits; it does not claim production readiness or start Phase 2.
 
-- P1-M1 through P1-M4 are complete with recorded evidence.
-- Architecture and dependency rules are approved.
-- Current Supabase changelog and implementation guidance were reviewed.
-- Browser/server clients and environment validation are verified.
-- No secret enters the browser bundle, logs, or Git.
-- Server-only imports, typed safe errors, and PII-minimizing logs are verified.
-- Dedicated non-production cloud connectivity and the MCP-only migration workflow are rehearsed safely.
-- Generated types are reproducible and stale output is detected.
-- Seed policy is deterministic and non-sensitive.
-- Existing Phase 0 gates pass.
-- No full domain schema exists and no production project was provisioned while OD-023 is open.
-- Phase 2 receives explicit architecture approval after the review/merge and Phase 1 exit-gate closure.
+1. **P1-M1 through P1-M4 are complete with recorded evidence.** Repository evidence: P1-M1 merged through PR #7 at `bf6ae7dd2e8975368fee2831bd20901b68337d1a`; P1-M2 merged through PR #9 at `2f5713941d1885fee8bd969dde9ba82eb7a213c4`; P1-M3 merged through PR #11 at `8e7b205d68421df2b78fe27749ac960d3a0c5249`; P1-M4 merged through PR #13 at `b3bb615ed978d378164a9509356f788fc4c8aae4` from implementation head `c0b4f778dcce705962fa3a41d5141b67d5552359`.
+2. **Architecture and dependency rules are approved.** Repository evidence: `docs/architecture.md` records the approved dependency direction, server/client boundary, result/error, logging, environment, and generated-type decisions; P1-M1 PR #7 recorded the representative-flow review.
+3. **Current Supabase changelog and implementation guidance were reviewed.** Completion-time operational/documentation evidence: the 2026-08-09 review reconfirmed project-scoped MCP-only tooling; reviewed schema SQL uses `apply_migration`, not `execute_sql`; Supabase-generated remote migration versions are authoritative; applied history is immutable and fixes use forward migrations; generated TypeScript types come from the database schema; `supabase/seed.sql` is the canonical seed boundary; and current guidance/changelog does not invalidate this approved MCP-only workflow. Generic CLI examples do not override the repository's approved design.
+4. **Browser/server clients and environment validation are verified.** Repository evidence: `lib/env/supabase.ts`, `lib/supabase/client.ts`, `lib/supabase/server.ts`, and `tests/unit/supabase-env.test.ts`, `tests/unit/supabase-clients.test.ts`, and `tests/unit/supabase-boundaries.test.ts`. These prove factory and source-boundary behavior only, not Auth, database connectivity, or application persistence.
+5. **No secret enters the browser bundle, logs, or Git.** Repository evidence: names-only `.env.example`, public-value validation only, no privileged client, P1-M2 source/bundle review, and the P1-M3 safe logging boundary. This is not a claim that later provider secrets or production secret management exist.
+6. **Server-only imports, typed safe errors, and PII-minimizing logs are verified.** Repository evidence: `server-only` P1-M3 modules; `tests/unit/server-boundaries.test.ts`, `tests/unit/server-result.test.ts`, `tests/unit/server-errors.test.ts`, `tests/unit/server-logging.test.ts`, and `tests/route-handlers/health.test.ts`. The scope is the minimal health reference path, not domain authorization or payment logging.
+7. **Dedicated non-production cloud connectivity and the MCP-only migration workflow were rehearsed safely.** Supabase MCP operational evidence: the dedicated development project `iphbnzljtyefficqyajq` in `eu-west-1` was verified before writes; reviewed SQL created then removed only `public.p1_m4_rehearsal`; remote history records `20260808231823_p1_m4_rehearsal_create` then `20260809104416_p1_m4_rehearsal_cleanup`; no reset or production resource was used.
+8. **Generated types are reproducible and stale output is detected.** Supabase MCP operational evidence: temporary fixture-state generation proved schema observation; final `types/database.generated.ts` was generated twice from the cleaned state with identical output. Repository evidence: `tests/unit/supabase-workflow.test.ts` rejects the temporary fixture and requires the cleaned empty `Tables` map. This is a developer/review gate, not a CI job with Supabase credentials.
+9. **Seed policy is deterministic and non-sensitive.** Repository and MCP operational evidence: `supabase/seed.sql` is valid and intentionally empty for the cleaned state; `supabase/rehearsal/p1-m4-seed.sql` is synthetic, deterministic, and idempotent, with the two-run `workflow` / `verified` result. No credentials, production data, payment data, or prototype local-storage data were seeded.
+10. **Existing Phase 0 gates pass.** Repository evidence: `docs/phases/phase-00-quality-baseline.md`, current scripts in `package.json`, CI `Quality Gate`, and the fresh P1-M4 implementation suite result of 12 files / 48 tests. The fresh completion-record local quality run is recorded separately by this branch.
+11. **No full domain schema exists and no production project was provisioned while OD-023 remains open.** Repository and Supabase MCP operational evidence: final public schema is empty; canonical types contain an empty public `Tables` map; only the non-domain rehearsal history remains; no Auth, domain RLS, Storage, or domain schema exists. OD-023 remains Open and production Supabase provisioning remains blocked.
+12. **Phase 2 remains separately governed and has not started.** Repository evidence: `docs/roadmap.md` retains Phase 2 as Not Started and its open-decision entry criteria. Phase 1 closure only makes Phase 2 planning eligible under its own approvals and blocker process; it does not authorize Phase 2 implementation.
 
-Passing this gate does not make the application production ready.
+Phase 1 closes when this completion record merges. Passing this gate does not make the application production ready.
 
 ## 19. Open Decisions and Implementation Gates
 
@@ -548,6 +549,10 @@ Reviewed on 2026-07-20. These sources inform the plan and must be rechecked at i
 - [Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp): prefer project-scoped/read-only development use and avoid production data.
 
 No Supabase CLI was selected and no CLI package is a repository dependency. P1-M4 implementation evidence records project-scoped MCP migration, seed, type-generation, and advisor operations against the dedicated non-production project; no production project or data was touched.
+
+### Completion-Time Supabase Guidance Review
+
+Reviewed on 2026-08-09 for completion. MCP remains explicitly project-scoped development tooling, and this project intentionally uses the approved MCP-only workflow. Reviewed migration SQL is applied through `apply_migration`; `execute_sql` is not the DDL-management path. Supabase-generated remote migration versions are authoritative, applied migration history is immutable, and corrections use new forward migrations. Generated TypeScript types come from the database schema, and `supabase/seed.sql` remains the canonical seed boundary. The current guidance/changelog does not invalidate P1-M4; generic CLI examples do not override this repository's approved MCP-only design.
 
 ### Next.js
 
@@ -582,10 +587,10 @@ Planning rollback is limited to reverting or amending this document and the narr
 - P1-M2: Complete for the client-boundary and documentation slice; project identity is revalidated,
   publishable-key presence is supported by prior same-project read-only evidence, and the final
   metadata re-check failed only because of an MCP retrieval error.
-- P1-M3: Complete on the implementation branch; server primitives, strict health validation, the minimal health Route Handler, focused tests, and current documentation are implemented and verified.
-- P1-M4: Implemented and verified on the active implementation branch; pending review/merge and Phase 1 exit-gate closure.
+- P1-M3: Complete; PR #11 merged server primitives, strict health validation, the minimal health Route Handler, focused tests, and current documentation.
+- P1-M4: Complete; PR #13 merged the MCP-only migration/type/seed workflow at `b3bb615ed978d378164a9509356f788fc4c8aae4` from implementation head `c0b4f778dcce705962fa3a41d5141b67d5552359`.
 - Phase 2: Not Started.
 - OD-023: Open and still blocks production Supabase provisioning.
 - P1-M2 client factories, environment validation, tests, and documentation are implemented; no database operation has occurred.
 - P1-M3 made no Supabase, database, network, Auth, permission, middleware, or dependency-diagnostic operation.
-- P1-M4's MCP-only migration/type/seed workflow is implemented and verified; OD-023 remains open.
+- P1-M4's MCP-only migration/type/seed workflow is complete; all Phase 1 exit-gate evidence is satisfied; Phase 1 closes when this completion record merges; OD-023 remains open.
