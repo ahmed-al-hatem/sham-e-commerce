@@ -238,7 +238,7 @@ Historical design specs remain historical and are not rewritten to pretend decis
 
 This design does not silently resolve unrelated business decisions.
 
-- P2-M2 remains blocked from final catalog schema by OD-003 and OD-025.
+- P2-M2 remains blocked from final catalog schema by the remaining OD-003 price/discount/variant-override semantics; OD-025's variant-only inventory boundary is approved.
 - P2-M3 remains blocked by applicable country, currency, tax, and guest-checkout decisions.
 - P2-M4 remains blocked by shipping, inventory, coupon, review, and sellable-item decisions as applicable.
 - P2-M5 remains blocked by currency/payment/manual-method/provider/expiry decisions.

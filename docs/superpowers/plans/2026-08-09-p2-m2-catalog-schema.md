@@ -4,7 +4,7 @@
 
 **Goal:** Add only the approved catalog schema, public read boundary, reproducible types, and verification evidence needed before a later persisted-catalog cutover.
 
-**Architecture:** P2-M2 is a schema-only slice using P2-M1's persistent non-production, forward-only MCP workflow. It creates no application route, Storage object, inventory mutation, admin CRUD, or Phase 3 Auth. It is intentionally blocked before a migration while OD-003 and OD-025 remain Open.
+**Architecture:** P2-M2 is a schema-only slice using P2-M1's persistent non-production, forward-only MCP workflow. It creates no application route, Storage object, inventory mutation, admin CRUD, or Phase 3 Auth. OD-025's variant-only inventory boundary is approved; P2-M2 remains intentionally blocked before a migration until OD-003's base/discount/variant-override semantics are approved.
 
 **Tech Stack:** PostgreSQL on Supabase, project-scoped Supabase MCP, Postgres constraints/grants/RLS, generated Supabase TypeScript types, Vitest, TypeScript, and existing npm quality gates.
 
@@ -27,43 +27,45 @@
 
 This gate is asserted by Task 2's repository contract, immediately after Task 1's Git/worktree preflight and before any remote preflight. It is terminal for the current repository state and does not permit a Supabase call.
 
-### Step 1: Require approved OD-003
+### Step 1: Require complete OD-003 approval
+
+Read docs/requirements.md. The recorded owner-approved terms must state:
+
+~~~text
+USD as the authoritative base catalog/accounting currency;
+multi-currency catalog scope with TRY as the currently supported derived/display currency only;
+two-decimal USD and TRY representation;
+non-floating integer USD 0.01 storage with the approved 50–1,000,000 range; and
+upward USD-to-TRY conversion rounding to a whole lira represented with two decimals.
+~~~
+
+The Finance Owner must additionally approve the exact base/discount/variant-override relationship, range applicability, and variant null/fallback rule. An Open status for those terms, prototype SAR default, free-form comment, inferred ISO code, inferred exchange rate/source, or inferred price rule is not approval. OD-004 remains unchanged and is not a license to implement a rate source.
+
+### Step 2: Require approved OD-025 boundary
 
 Read docs/requirements.md. Its approved record must state:
 
 ~~~text
-one selected base catalog/accounting currency;
-integer storage unit and permitted range;
-rounding rule;
-whether every product uses that single currency; and
-allowed relationship between base, discount, and variant override amounts.
+inventory belongs only to product variants;
+a zero-variant product is not sellable;
+no default variant is mandatory;
+product-level stock is prohibited; and
+future inventory records reference the variant key.
 ~~~
 
-An Open status, prototype SAR default, free-form comment, or inferred ISO code is not approval.
+Do not substitute a mixed model or infer product-level stock. OD-010 remains the separate gate for reservation, expiry, backorder, and oversell behavior.
 
-### Step 2: Require approved OD-025
-
-Read docs/requirements.md. Its approved record must state one of:
-
-~~~text
-product-level stock only;
-variant-level stock with a default variant for every sellable product; or
-an exclusive product-or-variant sellable-item invariant.
-~~~
-
-It must say how a zero-variant product is sellable and which eventual catalog key inventory records reference.
-
-### Step 3: Stop if either approval is absent
+### Step 3: Stop if the complete OD-003 approval is absent
 
 Report exactly:
 
 ~~~text
-P2_M2_DECISION_BLOCKED: OD-003 and OD-025 must be approved with exact money and sellable-item semantics before catalog migration design is executable.
+P2_M2_DECISION_BLOCKED: OD-003 base/discount/variant-override semantics must be approved before catalog migration design is executable.
 ~~~
 
-The Task 2 contract records the missing approval as its intended RED result, then the implementation stops before any Supabase call, migration draft, seed, or post-contract implementation commit. The next action is an owner-approved requirements/design amendment followed by fresh P2-M2 plan review.
+The Task 2 contract records the missing approval as its intended RED result, then the implementation stops before any Supabase call, migration draft, seed, or post-contract implementation commit. The next action is a Finance-owner-approved requirements/design amendment followed by fresh P2-M2 plan review.
 
-Only after both records are approved may Task 2 continue past its RED checkpoint and Tasks 3–9 execute in the stated order.
+Only after the OD-003 record is complete and the approved OD-025 boundary is verified may Task 2 continue past its RED checkpoint and Tasks 3–9 execute in the stated order.
 
 ---
 
@@ -119,19 +121,19 @@ Record worktree path, branch, main SHA, clean state, and stash. Do not contact S
 
 **Files:** Create tests/unit/p2-m2-catalog-schema.test.ts; read P2-M1/workflow contracts.
 
-**Produces:** A committed deterministic contract that is RED only because P2-M2 migration/types are absent.
+**Produces:** A committed deterministic contract that is RED with `P2_M2_DECISION_BLOCKED` while OD-003 price semantics are incomplete, and—only after complete Finance approval—is RED because P2-M2 migration/types are absent.
 
 - [ ] **Step 1: Add decision-gate assertions before any migration assertions**
 
-The repository contract must read the OD-003 and OD-025 entries in docs/requirements.md and require the exact approval content listed in the Decision Gate above. With either decision Open, the test must fail with the exact P2_M2_DECISION_BLOCKED message. This is the valid RED result for the current repository state.
+The repository contract must read the OD-003 and OD-025 records in docs/requirements.md and require the exact terms listed in the Decision Gate above. It must verify OD-025's approved variant-only boundary. Until the remaining OD-003 price semantics are approved, the test must fail with the exact P2_M2_DECISION_BLOCKED message. This is the valid RED result for the current repository state.
 
 - [ ] **Step 2: Verify decision text against the design after approval**
 
-Attach the owner-approved OD-003/OD-025 text to implementation review. If it selects a model not covered by the design, stop for a design amendment; do not select a fallback.
+Attach the owner-approved OD-003/OD-025 text to implementation review. If the final Finance terms select a price model not covered by the design, stop for a design amendment; do not select a fallback.
 
 - [ ] **Step 3: Write exact migration/type assertions**
 
-Require one _p2_m2_catalog_schema.sql artifact and only decision-approved categories/products/variants/media metadata: every new UUID primary key uses `default gen_random_uuid()`; category ON DELETE RESTRICT; table-local slug/SKU uniqueness; exact category/product slug check `slug = lower(slug) AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`; required trimmed Arabic names/descriptions; status/active-state checks; approved money checks; approved sellable-item boundary; exact parent-specific image fields/checks/indexes; public read-only grants/RLS; and generated types containing P2-M1/P2-M2 objects only. The contract must require public variants to be active and to have a published product in an active category, product images to follow that public product/category chain, and category images to have an active category; it must state that active is not an inventory claim.
+Require one _p2_m2_catalog_schema.sql artifact and only decision-approved categories/products/variants/media metadata: every new UUID primary key uses `default gen_random_uuid()`; category ON DELETE RESTRICT; table-local slug/SKU uniqueness; exact category/product slug check `slug = lower(slug) AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`; required trimmed Arabic names/descriptions; status/active-state checks; approved USD integer-money checks and the later-approved price relationship; the approved variant-only sellable-item boundary with no product stock; exact parent-specific image fields/checks/indexes; public read-only grants/RLS; and generated types containing P2-M1/P2-M2 objects only. The contract must require public variants to be active and to have a published product in an active category, product images to follow that public product/category chain, and category images to have an active category; it must state that active is not an inventory claim.
 
 Reject carts, orders, order_items, payments, coupons, shipping, reviews, wishlists, inventory_movements, triggers, SECURITY DEFINER, dynamic roles, Auth writes, Storage bucket/object commands, and client write grants. Do not claim cross-table product/variant SKU uniqueness without an approved enforceable namespace design.
 
@@ -141,7 +143,7 @@ Reject carts, orders, order_items, payments, coupons, shipping, reviews, wishlis
 npx vitest run tests/unit/p2-m2-catalog-schema.test.ts
 ~~~
 
-Expected with current Open decisions: failure includes P2_M2_DECISION_BLOCKED. After both approvals exist: failure is only because migration and generated catalog types are absent. Syntax/configuration failure is not valid RED.
+Expected with the current incomplete OD-003 decision: failure includes P2_M2_DECISION_BLOCKED. After complete Finance approval: failure is only because migration and generated catalog types are absent. Syntax/configuration failure is not valid RED.
 
 - [ ] **Step 5: Commit the RED contract, then stop or continue**
 
@@ -151,7 +153,7 @@ git diff --cached --check
 git commit -m "test(db): define P2-M2 catalog schema contract"
 ~~~
 
-Require fresh scoped review before Task 3. If the committed RED result is P2_M2_DECISION_BLOCKED, stop here; it does not authorize Task 3. If both approvals exist and RED is only the absent migration/types, continue to Task 3.
+Require fresh scoped review before Task 3. If the committed RED result is P2_M2_DECISION_BLOCKED, stop here; it does not authorize Task 3. If complete OD-003 approval exists, OD-025's boundary is verified, and RED is only the absent migration/types, continue to Task 3.
 
 ### Task 3: Read-Only Supabase Operational Preflight
 
@@ -332,4 +334,4 @@ The PR includes implementation SHA, migration version/name, history/schema/grant
 
 - Coverage: decision gates, conditional schema, money/inventory boundaries, lifecycle, category restriction, RLS/grants, media metadata, no-seed rule, migration, types, advisors, docs, quality, reviews, PR/CI, and merge each map to a task.
 - Order after gate opens: worktree preflight → RED contract → read-only remote preflight → SQL review/apply → authoritative recording → remote verification → types twice → advisors → docs → focused/full tests → final review → PR/CI/merge.
-- Current state: OD-003 and OD-025 are Open, so execution stops at the Decision Gate and performs no implementation or Supabase action.
+- Current state: OD-025 is approved with a variant-only boundary; OD-003 remains incomplete for price semantics, so execution stops at the Decision Gate and performs no implementation or Supabase action.

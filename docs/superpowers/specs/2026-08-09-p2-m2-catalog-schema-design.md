@@ -4,7 +4,7 @@
 
 This is a planning-only design for P2-M2. It proposes the narrow catalog persistence boundary required before Phase 4 can replace the prototype's static catalog authority. It does not apply a migration, contact Supabase, seed data, change application code, or implement Phase 3 authentication.
 
-P2-M2 may not be implemented until the decision gates in [Open Decisions](#open-decision-gates) are approved in the requirements baseline. The existing non-production Supabase target remains `iphbnzljtyefficqyajq` in `eu-west-1`; production remains out of scope.
+P2-M2 may not be implemented until the remaining OD-003 price-semantics gate in the requirements baseline is approved. OD-025's variant-only inventory boundary is approved and recorded there. The existing non-production Supabase target remains `iphbnzljtyefficqyajq` in `eu-west-1`; production remains out of scope.
 
 ## Current and Target State
 
@@ -18,8 +18,8 @@ Included once its gates are approved:
 
 - catalog category, product, variant, and media-metadata relations;
 - one category per product, unique product/category slugs, table-local product and variant SKU uniqueness, and lifecycle fields;
-- integer monetary fields only after the finance decision defines their unit and selected catalog currency;
-- variant identity, active state, ordering, and optional approved price override;
+- authoritative USD monetary fields in non-floating integer USD 0.01 units only after the remaining price/discount/override semantics are approved; TRY remains a derived display amount, not a second authoritative catalog amount in this slice;
+- variant identity, active state, ordering, and the approved variant-only future inventory ownership boundary; any price override remains conditional on the remaining OD-003 semantics;
 - public `SELECT` RLS for public catalog records only, with no client write privilege;
 - generated types, deterministic repository contracts, live schema/RLS verification, advisor review, and current-state documentation.
 
@@ -30,20 +30,20 @@ Excluded:
 - Supabase Storage buckets/objects/uploads and static-data import or seeds;
 - production configuration, data, or deployment.
 
-## Open-Decision Gates
+## Decision Records and Implementation Gates
 
 | Decision | Exact schema choice blocked | Conservative viable options | Recommendation |
 | --- | --- | --- | --- |
-| **OD-003 — Base catalog and accounting currency, precision, and rounding** | `products` base/discount price and `product_variants` override amount, integer unit, currency representation, and money checks. | (1) one approved base currency with integer minor units; (2) one approved base currency with a documented fixed decimal scale; (3) multi-currency catalog amounts with a documented authority/conversion model. | No recommendation. The current prototype's SAR display default is not Finance approval. P2-M2 must stop before defining any money column until OD-003 is approved. |
-| **OD-025 — Product- versus variant-level inventory** | The sellable-item invariant, future inventory FK target, whether every product needs a default variant, and whether a product with variants can have product-level stock. | (1) product-level stock; (2) mandatory variant-level stock with a default variant for simple products; (3) mixed product-or-variant stock with an exclusive sellable-item rule. | No recommendation. Requirements explicitly defer this business policy. P2-M2 must not add stock quantities, availability claims, inventory tables, or an implied default-variant rule. |
+| **OD-003 — Base catalog and accounting currency, precision, and rounding** | Remaining product base/discount price and `product_variants` override relationship, including range applicability and null/fallback rules. | Owner-approved currency terms: USD authoritative, multi-currency catalog, TRY derived/display only, two decimal places, non-floating USD 0.01 integer units in the approved 50–1,000,000 range, and upward conversion rounding to a whole lira represented with two decimals. | Partial approval only. Finance must approve the remaining price semantics; prototype SAR and an inferred rate/source are not approval. OD-004 remains unchanged. |
+| **OD-025 — Product- versus variant-level inventory** | No remaining ownership choice: future inventory belongs only to `product_variants`; products cannot own stock. | Approved model: a zero-variant product is not sellable; no default variant is required; mixed or product-level stock is prohibited. | P2-M2 still adds no stock quantities, availability claims, reservations, or inventory data. OD-010 remains separate. |
 | **OD-007 — Core admin capabilities, MFA requirement, and deferred role boundaries** | Any client-facing administrator mutation policy or permission mapping. | (1) no client writes until Phase 3 capability enforcement; (2) later server capability checks plus matching RLS; (3) later narrowly approved privileged operation. | Existing requirements support option 1 for P2-M2: grant no direct client write privilege and introduce no admin-wide policy. |
 | **OD-019 — Product/brand/health claims, statistics, contacts, and WhatsApp number** | Whether static names, descriptions, ingredients, benefits, images, ratings, or claims can become seed/import content. | (1) no seed/import; (2) approved, reconciled non-sensitive catalog import later in P2-M7; (3) explicitly approved content subset. | Existing requirements support option 1 in P2-M2. The schema may be empty; no prototype content is imported. |
 
-OD-003 and OD-025 are hard implementation blockers. The plan deliberately executes only its local/repository preflight and decision-gate check while either remains Open. It must not create a partial catalog migration merely to work around them.
+OD-003 remains the hard implementation blocker. The plan deliberately executes only its local/repository preflight and decision-gate check while the remaining price semantics are Open. It must not create a partial catalog migration merely to work around them.
 
-## Proposed Relational Model (Conditional on OD-003 and OD-025)
+## Proposed Relational Model (Conditional on Remaining OD-003 Semantics)
 
-The following is the proposed model to review after both blocker decisions are approved. The decision record must select the exact money and sellable-item columns before SQL is drafted; this document is not authorization to choose them.
+The following is the proposed model to review after the remaining OD-003 price semantics are approved. OD-025 already selects the variant-only future inventory boundary. This document is not authorization to choose a base/discount/override relationship or an exchange-rate source.
 
 ### `public.catalog_category_status`
 
@@ -85,7 +85,7 @@ Enum values: `draft`, `published`, `archived`.
 | `status` | non-null `catalog_product_status` (`draft`, `published`, `archived`), default `draft` |
 | `is_featured`, `is_new`, `is_bestseller` | non-null boolean, each default `false` |
 | `created_at`, `updated_at` | non-null `timestamptz`, default `now()` |
-| money fields | **Blocked by OD-003**; the approved decision must define their exact integer representation and currency ownership before this table is migrated. |
+| money fields | **Blocked by remaining OD-003 price semantics**. When approved, the authoritative USD amount uses integer USD 0.01 units in the approved 50–1,000,000 range. No TRY amount or exchange rate is stored here. |
 
 One product belongs to exactly one category. This preserves the existing prototype relation and the singular category requirement without prematurely adding a many-to-many taxonomy. A future many-category requirement must use a new reviewed relation and migration.
 
@@ -102,11 +102,11 @@ One product belongs to exactly one category. This preserves the existing prototy
 | `name_en` | nullable text |
 | `is_active` | non-null boolean, default `true` |
 | `display_order` | non-null integer, default `0`, non-negative; unique per product |
-| price override | **Blocked by OD-003**; nullable only if the approved money policy permits a product base price fallback. |
-| stock / availability | **Blocked by OD-025**; no quantity, reservation, threshold, or availability column belongs in P2-M2. |
+| price override | **Blocked by remaining OD-003 price semantics**; no null, fallback, or discount interaction is inferred. |
+| stock / availability | No quantity, reservation, threshold, or availability column belongs in P2-M2. Future inventory belongs only to variants; products never own stock. |
 | `created_at`, `updated_at` | non-null `timestamptz`, default `now()` |
 
-The final variant SQL must use the OD-025 outcome to state the sellable-item invariant explicitly. It must not infer that all simple products receive a default variant, that product and variant stock coexist, or that `is_active` means in-stock.
+The final variant SQL must preserve the approved sellable-item invariant: a zero-variant product is not sellable, no default variant is required, and future inventory can reference only a variant. It must not introduce product-level stock, a mixed ownership model, or infer that `is_active` means in-stock.
 
 ### Media Metadata
 
@@ -121,7 +121,7 @@ The path is an opaque future Storage reference, not a public URL or customer-upl
 ### Keys, Constraints, and Indexes
 
 - Unique: category slug, product slug, product SKU, variant SKU, each image display order per parent, and at most one primary image per parent. P2-M2 does not claim cross-table product/variant SKU namespace uniqueness because the requirements do not define that business rule; a future requirement for it needs a dedicated reviewed registry/invariant rather than an unenforceable pair of table-local constraints.
-- Checks: trimmed required strings; lower-case ASCII hyphenated slugs; non-negative display order; and, after OD-003, non-negative integer money with an approved discount/override relationship. The status enum alone is the P2-M2 lifecycle boundary; any publication/archive event-time semantics require a later approved field and forward migration.
+- Checks: trimmed required strings; lower-case ASCII hyphenated slugs; non-negative display order; and, after the remaining OD-003 terms are approved, USD integer money in the approved range with an approved discount/override relationship. The status enum alone is the P2-M2 lifecycle boundary; any publication/archive event-time semantics require a later approved field and forward migration.
 - FKs: product → category and child records → product/category use `ON DELETE RESTRICT` to preserve archive-first lifecycle and future commercial references.
 - Indexes: only the unique indexes above plus `products(category_id, status, id)` and `categories(status, display_order, id)` if the final public read contract uses those predicates/orderings. These support category-scoped published listing with a stable `id` tie-breaker; no speculative full-text, rating, availability, or stock indexes are added.
 
@@ -147,4 +147,4 @@ An applied defect is corrected only by a new forward migration, followed by repe
 
 ## Acceptance Boundary
 
-P2-M2 is ready to implement only when OD-003 and OD-025 are approved with exact values/rules, the reviewed migration contains no later commerce or inventory subsystem, public visibility and client-write denial are proved operationally, generated types are reproducible, advisors have no unclassified material finding, quality gates pass, and documentation records actual remote evidence. It does not authorize Phase 3 or Phase 4 implementation.
+P2-M2 is ready to implement only when the remaining OD-003 base/discount/variant-override semantics are approved, the reviewed migration contains no later commerce or inventory subsystem, public visibility and client-write denial are proved operationally, generated types are reproducible, advisors have no unclassified material finding, quality gates pass, and documentation records actual remote evidence. It does not authorize Phase 3 or Phase 4 implementation.
