@@ -59,7 +59,7 @@
 
 ---
 
-### Task 1: Fail-Closed Git and Supabase Preflight
+### Task 1: Local Git and Worktree Preflight
 
 **Files:**
 - Read: `AGENTS.md`
@@ -68,11 +68,10 @@
 - Read: `docs/architecture.md`
 - Read: `docs/development-workflow.md`
 - Read: `docs/testing-strategy.md`
-- Read: `types/database.generated.ts`
 
 **Interfaces:**
 - Consumes: merged Phase 1 `main` state and the approved Phase 2 design.
-- Produces: verified execution baseline; no file/database mutation.
+- Produces: verified local execution baseline and isolated implementation worktree; no Supabase interaction or database mutation.
 
 - [ ] **Step 1: Verify repository state before creating an implementation worktree/branch**
 
@@ -97,39 +96,9 @@ agent/p2-m1-identity-authorization-schema
 
 Base it on the current merged `main` that contains this spec and plan. Do not reuse the design branch as the implementation branch.
 
-- [ ] **Step 3: Verify Supabase target and existing migration history read-only**
+- [ ] **Step 3: Record local preflight result without committing**
 
-Through project-scoped Supabase MCP, require:
-
-```text
-project ref = iphbnzljtyefficqyajq
-region = eu-west-1
-```
-
-Require migration history to contain the existing P1-M4 entries in order and no unexpected unrecorded schema work:
-
-```text
-20260808231823 p1_m4_rehearsal_create
-20260809104416 p1_m4_rehearsal_cleanup
-```
-
-If target identity/history differs, STOP before any mutation.
-
-- [ ] **Step 4: Verify the current public schema and advisors read-only**
-
-Require the pre-P2 public schema to match merged Phase 1 evidence (empty public domain schema). Record any advisor finding without changing the database.
-
-If unexpected public domain objects exist, STOP.
-
-- [ ] **Step 5: Verify that operational RLS testing can be performed before applying the migration**
-
-Use a read-only MCP query that returns only Auth fixture IDs and non-PII fixture classification needed for testing. Do not print email/phone/user metadata into logs or reports.
-
-Require two explicitly non-production Auth fixture identities suitable for a transaction-scoped RLS test. If two approved fixture identities are not available, STOP before applying P2-M1. Do not insert directly into the managed `auth.users` table and do not add a repository/service-role secret merely to manufacture fixtures.
-
-- [ ] **Step 6: Record preflight result without committing**
-
-Report exact Git head, stash preservation, target ref, migration history, empty public-schema evidence, advisor state, and whether two safe fixture IDs exist.
+Report exact Git head, worktree path/branch, and stash preservation. Do not inspect, query, or mutate Supabase until the RED repository contract in Task 2 has failed for the intended reason and is committed.
 
 ---
 
@@ -224,14 +193,59 @@ git commit -m "test(db): define P2-M1 identity schema contract"
 
 ---
 
-### Task 3: Review and Apply the Minimal P2-M1 Migration
+### Task 3: Fail-Closed Supabase Operational Preflight
+
+**Files:**
+- Read: `types/database.generated.ts`
+
+**Interfaces:**
+- Consumes: committed RED repository contract from Task 2 and the isolated worktree from Task 1.
+- Produces: verified non-production operational baseline; no repository or database mutation.
+
+- [ ] **Step 1: Verify Supabase target and existing migration history read-only**
+
+Through project-scoped Supabase MCP, require:
+
+```text
+project ref = iphbnzljtyefficqyajq
+region = eu-west-1
+```
+
+Require migration history to contain the existing P1-M4 entries in order and no unexpected unrecorded schema work:
+
+```text
+20260808231823 p1_m4_rehearsal_create
+20260809104416 p1_m4_rehearsal_cleanup
+```
+
+If target identity/history differs, STOP before any mutation.
+
+- [ ] **Step 2: Verify the current public schema and advisors read-only**
+
+Require the pre-P2 public schema to match merged Phase 1 evidence (empty public domain schema). Record any advisor finding without changing the database.
+
+If unexpected public domain objects exist, STOP.
+
+- [ ] **Step 3: Verify that operational RLS testing can be performed before applying the migration**
+
+Use a read-only MCP query that returns only Auth fixture IDs and non-PII fixture classification needed for testing. Do not print email/phone/user metadata into logs or reports.
+
+Require two explicitly non-production Auth fixture identities suitable for a transaction-scoped RLS test. If two approved fixture identities are not available, STOP before applying P2-M1. Do not insert directly into the managed `auth.users` table and do not add a repository/service-role secret merely to manufacture fixtures.
+
+- [ ] **Step 4: Record operational preflight result without committing**
+
+Report exact target ref, region, migration history, empty public-schema evidence, advisor state, and whether two safe fixture IDs exist. Do not apply a migration unless every operational gate passed after Task 2's confirmed RED signal.
+
+---
+
+### Task 4: Review and Apply the Minimal P2-M1 Migration
 
 **Files:**
 - Create after remote apply: `supabase/migrations/<REMOTE_VERSION>_p2_m1_identity_profiles.sql`
 - Test: `tests/unit/p2-m1-identity-schema.test.ts`
 
 **Interfaces:**
-- Consumes: exact approved SQL below and successful Task 1 preflight.
+- Consumes: exact approved SQL below and successful Task 3 operational preflight.
 - Produces: one remote forward migration plus an identical local canonical migration file.
 
 - [ ] **Step 1: Review this exact migration SQL before mutation**
@@ -270,7 +284,7 @@ Do not add trigger functions, admin helpers, dynamic role tables, or later-domai
 
 - [ ] **Step 2: Re-verify target identity/history immediately before apply**
 
-Repeat project-ref and migration-history checks. If anything changed since Task 1, STOP.
+Repeat project-ref and migration-history checks. If anything changed since Task 3, STOP.
 
 - [ ] **Step 3: Apply through MCP `apply_migration`**
 
@@ -302,7 +316,7 @@ Run:
 npx vitest run tests/unit/p2-m1-identity-schema.test.ts
 ```
 
-Expected at this point: migration assertions pass; generated-type assertions may still fail because type generation occurs in Task 5.
+Expected at this point: migration assertions pass; generated-type assertions may still fail because type generation occurs in Task 6.
 
 - [ ] **Step 6: Commit the applied migration artifact**
 
@@ -314,14 +328,14 @@ git commit -m "feat(db): add P2-M1 identity schema"
 
 ---
 
-### Task 4: Verify Remote Schema, Grants, and RLS Behavior
+### Task 5: Verify Remote Schema, Grants, and RLS Behavior
 
 **Files:**
 - No repository file mutation required for the operational checks.
 - Later documentation consumes the recorded evidence.
 
 **Interfaces:**
-- Consumes: applied P2-M1 migration and two approved non-production Auth fixture UUIDs from Task 1.
+- Consumes: applied P2-M1 migration and two approved non-production Auth fixture UUIDs from Task 3.
 - Produces: read-only/transaction-rolled-back schema and RLS evidence.
 
 - [ ] **Step 1: Verify exact remote objects read-only**
@@ -397,7 +411,7 @@ unless a pre-existing explicitly approved non-production profile existed before 
 
 ---
 
-### Task 5: Generate and Lock Canonical Database Types
+### Task 6: Generate and Lock Canonical Database Types
 
 **Files:**
 - Modify: `types/database.generated.ts`
@@ -452,7 +466,7 @@ git commit -m "test(db): verify P2-M1 generated schema"
 
 ---
 
-### Task 6: Review Supabase Advisors
+### Task 7: Review Supabase Advisors
 
 **Files:**
 - No repository change unless documentation records the result.
@@ -471,11 +485,11 @@ Record every finding. Do not add speculative indexes merely to reach zero; class
 
 - [ ] **Step 3: If a forward database fix is required, stop and design a new migration**
 
-Never edit the applied P2-M1 migration. Add a separate RED contract for the correction, apply it forward, record the new authoritative remote version, regenerate types, and repeat Task 4 onward.
+Never edit the applied P2-M1 migration. Add a separate RED contract for the correction, apply it forward, record the new authoritative remote version, regenerate types, and repeat Task 5 onward.
 
 ---
 
-### Task 7: Create Phase 2 Database and Security Documentation
+### Task 8: Create Phase 2 Database and Security Documentation
 
 **Files:**
 - Create: `docs/database.md`
@@ -566,7 +580,7 @@ git commit -m "docs(db): record P2-M1 security foundation"
 
 ---
 
-### Task 8: Full Verification and Scope Audit
+### Task 9: Full Verification and Scope Audit
 
 **Files:**
 - Verify all changed files; no new intended implementation files beyond the plan's list.
