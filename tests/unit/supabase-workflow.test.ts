@@ -73,4 +73,17 @@ describe('Supabase migration, type, and seed workflow', () => {
       read(`supabase/migrations/${matches[0]}`).replace(/\r\n/g, '\n'),
     ).toBe(['drop table public.p1_m4_rehearsal;', ''].join('\n'))
   })
+
+  it('keeps canonical generated database types aligned with the cleaned state', () => {
+    const generatedTypesPath = resolve(root, 'types/database.generated.ts')
+
+    expect(existsSync(generatedTypesPath)).toBe(true)
+
+    const generated = read('types/database.generated.ts').replace(/\r\n/g, '\n')
+
+    expect(generated).not.toContain('p1_m4_rehearsal')
+    expect(generated).toContain(
+      ['Tables: {', '      [_ in never]: never', '    }'].join('\n'),
+    )
+  })
 })
