@@ -65,6 +65,7 @@ Current test files:
 - [tests/unit/health-validator.test.ts](../tests/unit/health-validator.test.ts)
 - [tests/unit/server-boundaries.test.ts](../tests/unit/server-boundaries.test.ts)
 - [tests/route-handlers/health.test.ts](../tests/route-handlers/health.test.ts)
+- [tests/unit/supabase-workflow.test.ts](../tests/unit/supabase-workflow.test.ts)
 
 The deleted temporary P0-M5 CI proof test is not current coverage and is not present on `agent/p0-quality-baseline`.
 
@@ -75,9 +76,9 @@ The current suite is representative coverage only:
 - `tests/unit/order-totals.test.ts`: 3 tests for shipping boundaries, free-shipping threshold behavior, discount rounding, and post-discount shipping totals.
 - `tests/components/product-gallery.test.tsx`: 2 tests for accessible Arabic thumbnail selection, visible main image/counter behavior, and one-time fallback to `/placeholder.jpg` after image error.
 
-The P1-M2 focused result was 3 files and 26 tests. P1-M3 adds 6 focused files and 12 tests for typed results, safe errors, correlation IDs, allowlisted logging, strict health validation, import boundaries, and the health handler. The complete suite contains 11 files and 43 tests; the P1-M3 focused suite passes, while the full suite currently has one unrelated Windows CRLF mismatch in the existing `.env.example` boundary assertion.
+The P1-M2 focused result was 3 files and 26 tests. P1-M3 adds 6 focused files and 12 tests for typed results, safe errors, correlation IDs, allowlisted logging, strict health validation, import boundaries, and the health handler. P1-M4 adds `tests/unit/supabase-workflow.test.ts` for five repository/file contracts: the canonical seed entrypoint, rehearsal creation migration, deterministic and idempotent rehearsal seed artifact, forward cleanup migration, and final generated types that exclude the temporary fixture and represent the cleaned state. These tests are deterministic local contract tests and make no Supabase or network calls; migration, seed, type-generation, and advisor evidence is operational MCP verification performed separately.
 
-This does not claim broad storefront, admin, auth, checkout, order, payment, database, RLS, accessibility, performance, or production-security coverage.
+The fresh full suite contains 12 test files and 48 tests. This does not claim broad storefront, admin, auth, checkout, order, payment, domain database/RLS, accessibility, performance, or production-security coverage.
 
 The P1-M3 health-handler tests are local Web `Request`/`Response` tests. They do not connect to Supabase, a database, or any external dependency.
 
@@ -133,7 +134,7 @@ Phase 0 does not include:
 Planned future categories, subject to their phase scope and implementation evidence:
 
 - Phase 1: architecture and tooling boundary tests where applicable.
-- Phase 2: migrations, constraints, RLS, database policy, seed, and generated-type checks.
+- Phase 2: domain migrations, constraints, RLS, database policy, seed, and generated-type checks beyond the P1-M4 rehearsal contracts.
 - Phase 3: Auth, authorization, ownership, admin bootstrap, and denial tests.
 - Phase 4: persisted catalog, media, inventory, and admin behavior tests.
 - Phase 5: server-authoritative checkout, cart proposal, order integrity, idempotency, and ownership tests.

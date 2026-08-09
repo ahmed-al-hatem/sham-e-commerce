@@ -5,15 +5,15 @@
 | Item | Value |
 | --- | --- |
 | Status | Approved architecture baseline amended by P1-M2 and P1-M3 implementation evidence |
-| Milestone | P1-M1 complete; P1-M2 complete; P1-M3 merged/completed on `main` |
-| Implementation branch | None; P1-M3 historical branch was `agent/p1-m3-server-foundation` |
+| Milestone | P1-M1 complete; P1-M2 complete; P1-M3 complete; P1-M4 implemented and verified on the active branch |
+| Implementation branch | `agent/p1-m4-migration-type-seed-workflow` |
 | P1-M3 merge evidence | PR #11; implementation `e962c3755bfea036ebf226ee3a04e5373c79e3f2`; portability fix `d4d583585748c185baec6e3a4da27a08a9e78bda`; merge `8e7b205d68421df2b78fe27749ac960d3a0c5249` |
 | Baseline main commit | `2279446b9581d73ebb4af48c2776aaa36abeb5d2` |
 | Approval / last-review date | 2026-07-20 |
 | Owners | Project owner/stakeholder and engineering reviewer |
 | Update triggers | New entry-point category, changed client/server boundary, changed authentication or Supabase key/session guidance, new provider/integration, caching contract change, result/error contract change, generated-type location change, resolved open decision, or approved exception request |
 
-This document records the verified P1-M2 client boundary and P1-M3 server-foundation primitives. It does not create database objects, Auth, RLS, Storage, or production behavior. P1-M4, Phase 2, and production readiness remain unimplemented.
+This document records the verified P1-M2 client boundary, P1-M3 server-foundation primitives, and P1-M4 migration/type/seed workflow evidence. It does not create Auth, domain RLS, Storage, or production behavior. Phase 2 and production readiness remain unimplemented.
 
 ## 2. Current Architecture
 
@@ -27,7 +27,7 @@ Repository evidence at `cab0a5f8f90a21fc59b0870d73b7b4a305a76523` shows a qualit
 - `app/admin/layout.tsx` is a Client Component that checks a hard-coded development password and stores `admin_authed` in `sessionStorage`. It is not authorization.
 - Login and registration synthesize browser-local users. They do not validate a trusted server session.
 - Checkout and order creation run in the browser through `app/checkout/page.tsx` and `lib/store-context.tsx`; totals, discounts, shipping, payment method, order identifier, and loyalty points are not server-authoritative.
-- The only application Route Handler is `app/api/health/route.ts`; it is a minimal queryless reference endpoint and does not import Supabase or domain modules. No middleware/proxy file, `use server` directive, database schema, migration, generated database type, RLS policy, Storage integration, service layer, repository layer, or permission helper exists.
+- The only application Route Handler is `app/api/health/route.ts`; it is a minimal queryless reference endpoint and does not import Supabase or domain modules. No middleware/proxy file, `use server` directive, domain database schema, domain RLS policy, Storage integration, service layer, repository layer, or permission helper exists. P1-M4 now provides reviewed migration artifacts, a canonical seed boundary, a historical rehearsal seed, and final-state generated database types.
 - Phase 0 quality gates exist and are current: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and the `Quality Gate` GitHub Actions workflow.
 
 Stale pre-Phase-0 limitations about missing lint, tests, CI, strict typecheck, image optimization, or typed builds are historical and are not the current baseline.
@@ -204,7 +204,7 @@ The client receives only a safe reference/code. Production monitoring, alerting,
 Environment classes:
 
 - `dedicated non-production cloud`: the P1-M2 Supabase Cloud project `iphbnzljtyefficqyajq`, reserved for isolated development and containing no real customer, payment, or sensitive production data.
-- `local/disposable`: not selected for P1-M2 because there is no Docker or local Supabase stack. A future rehearsal target requires explicit approval.
+- `local/disposable`: not selected for P1-M4; no Docker, local Supabase stack, or Supabase CLI is used.
 - `shared non-production`: preview/staging-like targets with controlled secrets, non-production data, and non-destructive default commands.
 - `production`: real customer/payment/data environment. Blocked for Supabase provisioning by OD-023 and later deployment/security approvals.
 
@@ -223,7 +223,7 @@ Supabase MCP is external, project-scoped development tooling. It is not an appli
 
 The pinned packages are `@supabase/supabase-js` `2.110.7` and `@supabase/ssr` `0.12.3`. `lib/supabase/client.ts` creates a browser client with only the validated public URL and publishable key. `lib/supabase/server.ts` is marked `server-only`, awaits `cookies()`, uses the same public values, and creates a new request-scoped client with bulk `getAll`/`setAll` cookie methods. No privileged or service-role client exists.
 
-The factories are not imported by `app/`, `components/`, or `hooks/`, so no application route consumes them. They do not establish Supabase Auth, session refresh, authorization, RLS, Storage, schema, or persisted application data. No Proxy or middleware exists. No database mutation or migration operation is part of P1-M2 or P1-M3.
+The factories are not imported by `app/`, `components/`, or `hooks/`, so no application route consumes them. They do not establish Supabase Auth, session refresh, authorization, RLS, Storage, schema, or persisted application data. No Proxy or middleware exists. P1-M2 and P1-M3 did not include database mutation or migration operations; P1-M4 separately establishes the reviewed MCP-only migration/type/seed workflow.
 
 ## 13B. P1-M3 Server-Side Foundation
 
@@ -232,6 +232,14 @@ P1-M3 implements the approved discriminated `AppResult<T>` union in `lib/server/
 `lib/server/errors.ts` maps health validation and unexpected failures to safe results without serializing causes, stacks, provider payloads, secrets, environment values, or PII. `lib/server/correlation.ts` generates opaque IDs, and `lib/server/logging.ts` accepts only the typed allowlist for event, operation, status, code, duration, and correlation ID.
 
 `app/api/health/route.ts` accepts no query parameters and returns `AppResult<{ status: 'ok' }>` on success. It performs no Supabase, database, network, dependency, Auth, permission, middleware, or rate-limit work. Invalid query parameters return `health.invalid_query`; unexpected failures return `health.internal`.
+
+## 13C. P1-M4 Migration, Type, and Seed Boundary
+
+P1-M4 was implemented and operationally verified against the dedicated non-production cloud development project `iphbnzljtyefficqyajq` in region `eu-west-1` through Supabase MCP only. The workflow requires explicit project identity verification before any database-changing call, uses reviewed versioned migration artifacts under `supabase/migrations/`, and treats applied migration history as immutable. Corrections and cleanup use new forward migrations; the persistent development project is never reset. Docker, a local Supabase stack, the Supabase CLI, `supabase/config.toml`, production projects/data, and CI Supabase credentials are outside this workflow.
+
+The rehearsal created and removed only the narrow non-domain fixture `public.p1_m4_rehearsal`. Remote migration history remains `20260808231823_p1_m4_rehearsal_create` followed by `20260809104416_p1_m4_rehearsal_cleanup`; the final public schema is empty. The canonical seed entrypoint is `supabase/seed.sql` and intentionally contains no persistent domain data. The deterministic historical rehearsal seed is `supabase/rehearsal/p1-m4-seed.sql`.
+
+The canonical generated database type artifact is `types/database.generated.ts`. It was generated twice from the cleaned final state with identical output, excludes the rehearsal fixture, and represents an empty public `Tables` map. Generated types describe persistence shape only; they remain separate from domain models, validated inputs, services, DTOs, API/action contracts, and client view models. No commerce/domain schema, Auth, Storage, domain RLS policy, or application persistence was introduced.
 
 ## 14. Caching and Revalidation
 
@@ -266,13 +274,13 @@ It must not expose secrets, environment values, connection strings, database URL
 - Architecture/import-boundary tests: client modules cannot import server-only or privileged modules.
 - Validator tests: accepted and rejected runtime inputs with structured failures.
 - Service tests: use-case success/failure, idempotency, transaction intent, and no false success.
-- Repository integration tests: persistence mapping, constraints, query bounds, and provider error mapping on local/disposable targets.
+- Repository integration tests: persistence mapping, constraints, query bounds, and provider error mapping on approved non-production targets.
 - Handler/action tests: HTTP/action status, validation, auth, authorization, typed results, safe errors, and logging boundary.
 - Database/RLS tests: positive and negative access, grants, RLS, ownership, and capability policies.
 - Component tests: user-observable Arabic RTL states and action-result rendering.
 - E2E tests: registration, login, protected routes, product discovery, cart, checkout, order access, admin denial/allowance, and payment flows once implemented.
 
-P1-M1 adds no test framework or test files. P1-M3 owns server primitive tests. P1-M4 owns migration/type/seed rehearsal. Phase 2 owns domain database/RLS tests.
+P1-M1 adds no test framework or test files. P1-M3 owns server primitive tests. P1-M4 owns migration/type/seed rehearsal and the deterministic repository contract in `tests/unit/supabase-workflow.test.ts`. Phase 2 owns domain database/RLS tests.
 
 ## 18. Representative Flow Reviews
 
@@ -327,16 +335,16 @@ Open product and operations decisions remain Open. Architecture approval does no
 
 ## 21. Non-Goals
 
-P1-M2 excludes Supabase CLI/configuration, Docker/local Supabase, schema, migrations, generated DB types, seeds, Auth, RLS, Storage, services/repositories implementation, validators implementation, permissions implementation, Server Actions, Route Handlers, health endpoint, catalog/checkout/order/payment code, broad Client Component refactor, Phase 2 work, and production-readiness claims.
+P1-M2 excludes Supabase CLI/configuration, Docker/local Supabase, schema, migrations, generated DB types, seeds, Auth, RLS, Storage, services/repositories implementation, validators implementation, permissions implementation, Server Actions, Route Handlers, health endpoint, catalog/checkout/order/payment code, broad Client Component refactor, Phase 2 work, and production-readiness claims. P1-M4 adds only the narrow reviewed rehearsal artifacts and final cleaned-state generated types; it does not add domain schema, Auth, Storage, domain RLS, or production behavior.
 
 ## 22. Implementation Consequences
 
 - P1-M2 follows the dedicated non-production cloud target, current Supabase key terminology, project-scoped MCP review, browser/server client separation, and no-production-provisioning rule while OD-023 is open.
 - P1-M3 must implement any server primitives according to the approved result union, validation/auth/permission sequence, logging/correlation policy, server-only import boundary, and health-output limits.
-- P1-M4 must follow immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance.
+- P1-M4 follows immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance; its implementation is verified on `agent/p1-m4-migration-type-seed-workflow` and remains pending review/merge and Phase 1 exit-gate closure.
 - Later domain phases must introduce services, repositories, validators, permission helpers, and tests only for their approved scope.
 
-P1-M2 and P1-M3 are complete. P1-M4, Phase 2, and production operations remain Not Started.
+P1-M2 and P1-M3 are complete. P1-M4 is implemented and verified on the active implementation branch, pending review/merge and Phase 1 exit-gate closure. Phase 2 and production operations remain Not Started.
 
 ## 23. Review and Update Triggers
 
@@ -362,4 +370,4 @@ Reviewed on 2026-07-20:
 - Supabase changelog items relevant to architecture: publishable/secret API-key transition, Data API/GraphQL exposure requiring explicit grants, OpenAPI anon-key access removal, OAuth token endpoint status-code change, pg_graphql default changes, and self-hosted Postgres/Studio changes.
 - Repository skills: `.agents/skills/supabase/SKILL.md` and `.agents/skills/supabase-postgres-best-practices/SKILL.md`.
 
-No Supabase MCP query, SQL, advisor, project inspection, Auth, Storage, RLS, settings, or data mutation was performed.
+P1-M2/P1-M3 documentation evidence did not include database operations. P1-M4 operational evidence separately records project-scoped MCP migration, seed, type-generation, and advisor verification against the dedicated non-production project; no production resource was touched.
