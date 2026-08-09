@@ -556,7 +556,7 @@ Future work shall not weaken MVP security, ownership, audit, or financial invari
 | -- | -------- | -------- | ----- | ------ | --------------- |
 | OD-001 | Supported sales and shipping countries | Blocker | Product Owner | Open | Address/schema finalization and Gate B checkout |
 | OD-002 | Merchant legal entity and governing jurisdiction | Blocker | Business/Legal Owner | Open | Production data collection and Gate C |
-| OD-003 | Base catalog and accounting currency, precision, and rounding | Blocker | Finance Owner | Open | Monetary schema and Gate B calculations |
+| OD-003 | Base catalog and accounting currency, precision, and rounding | Blocker | Finance Owner | Open — partial approval recorded below | Monetary schema and Gate B calculations |
 | OD-004 | Supported charge/display currencies and any exchange-rate source | Blocker | Finance/Product Owner | Open | Gate B checkout/payment architecture |
 | OD-005 | Tax/VAT behavior and price inclusivity | Blocker | Finance/Legal Owner | Open | Gate B order calculation and Gate C launch |
 | OD-006 | Guest checkout availability and secure guest-order access | Blocker | Product Owner | Open | Auth/order schema and Gate B checkout |
@@ -578,8 +578,31 @@ Future work shall not weaken MVP security, ownership, audit, or financial invari
 | OD-022 | Transactional email provider, sender domain, deliverability, and retention policy | High | Engineering/Operations Owner | Open | Production email configuration and Gate C |
 | OD-023 | Supabase project region and data-residency approval | Blocker | Legal/Operations Owner | Open | Production project provisioning and data collection |
 | OD-024 | Administrator bootstrap policy: first admin, assignment/removal authority, final-admin protection, and audit procedure | Blocker | Security/Business Owner | Open | Admin provisioning and Gate B |
-| OD-025 | Whether sellable stock is tracked at product or variant level | Blocker | Product/Engineering Owner | Open | Inventory schema and Gate B catalog/order work |
+| OD-025 | Whether sellable stock is tracked at product or variant level | Blocker | Product/Engineering Owner | Approved — owner decision recorded below | Inventory schema and Gate B catalog/order work |
 | OD-026 | Manual payment/order deadline, expiry/cancellation, inventory release, notification, and evidence rules | Blocker | Finance/Operations Owner | Open | Gate B manual payment and reservation flows |
+
+### OD-003 — Owner-approved monetary terms (partial)
+
+The Finance Owner has approved the following terms:
+
+- USD is the authoritative base catalog and accounting currency; the catalog is multi-currency.
+- TRY is the currently supported converted/display currency. No additional currency is approved by this record.
+- USD and TRY monetary values use exactly two decimal places. When approved price fields are introduced, authoritative USD amounts must use a non-floating integer representation of USD 0.01 units; the approved USD price range is 50 through 1,000,000 inclusive (USD $0.50 through $10,000.00).
+- TRY is derived from the authoritative USD amount. After conversion, the result rounds upward to the next whole Turkish lira and is represented with two decimal places.
+- This record approves neither a persisted TRY catalog amount nor an exchange-rate source or rate. OD-004 remains unchanged and governs the exchange-rate source and broader charge/display-currency scope.
+
+The following price semantics remain unapproved and are required before a P2-M2 monetary schema can be drafted: the allowed relationship between a product base price and discount price; whether the approved USD range applies to discount and variant-override amounts as well as the base price; and whether a variant override is nullable, inherits a product price when absent, or interacts with a product discount. Do not infer those rules from prototype values. OD-003 therefore remains Open as a P2-M2 implementation gate until the Finance Owner records them.
+
+### OD-025 — Owner-approved sellable-item and inventory-ownership boundary
+
+The Product/Engineering Owner has approved a variant-only stock model:
+
+- Inventory belongs only to `product_variants`; a future inventory record FK targets the variant key.
+- A product with zero variants is not sellable. A default variant is not mandatory.
+- A product with variants cannot own stock directly. Product-level stock is prohibited, so product- and variant-level stock can never coexist for the same sellable item.
+- This record does not authorize a mixed ownership model, product-level inventory fields, inventory mutations, availability claims, reservations, or stock data in P2-M2.
+
+OD-010 remains unchanged and separately controls reservation timing, expiry, backorders, and oversell behavior.
 
 ## 39. Assumptions and Constraints
 
