@@ -71,8 +71,6 @@ describe('Supabase client boundaries', () => {
       'proxy.ts',
       'middleware.ts',
       'supabase/config.toml',
-      'supabase/migrations',
-      'supabase/seed.sql',
     ]) {
       expect(existsSync(resolve(root, forbidden))).toBe(false)
     }

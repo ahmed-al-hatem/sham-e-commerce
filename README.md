@@ -13,7 +13,7 @@ The current implementation is a browser-based prototype:
 - Admin access is a development-only client-side gate backed by `sessionStorage`.
 - Login and registration are mock flows and do not create trusted server sessions.
 - Checkout and payment choices are UI-only or browser-local behavior.
-- There is no application Supabase client, database schema, Supabase Auth integration, RLS-backed authorization, Supabase Storage integration, payment provider, webhook, production deployment runbook, or operational readiness claim.
+- There is no application Supabase runtime integration, domain database schema, Supabase Auth integration, RLS-backed authorization, Supabase Storage integration, payment provider, webhook, production deployment runbook, or operational readiness claim. P1-M4 provides only reviewed non-domain migration history, seed boundaries, and final cleaned-state generated database types.
 - P1-M2 provides browser and server Supabase factory utilities, but no application route imports them.
 - P1-M3 provides server-only result, error, correlation, logging, validation, and health-handler primitives. The health endpoint does not query Supabase or a database and is not an application readiness or connectivity check.
 
@@ -101,8 +101,9 @@ Current tests are representative unit/component and Supabase-boundary coverage, 
 - [tests/unit/supabase-env.test.ts](tests/unit/supabase-env.test.ts)
 - [tests/unit/supabase-clients.test.ts](tests/unit/supabase-clients.test.ts)
 - [tests/unit/supabase-boundaries.test.ts](tests/unit/supabase-boundaries.test.ts)
+- [tests/unit/supabase-workflow.test.ts](tests/unit/supabase-workflow.test.ts)
 
-The complete deterministic suite covers 11 test files and 43 test cases, including the P1-M2 boundary tests and P1-M3 server-foundation/health tests. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
+The complete deterministic suite covers 12 test files and 48 test cases, including the P1-M2 boundary tests, P1-M3 server-foundation/health tests, and P1-M4 migration/type/seed repository-contract tests. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
 
 See [docs/testing-strategy.md](docs/testing-strategy.md) for the maintained testing guidance.
 
@@ -138,7 +139,7 @@ The visible UI is useful for design and workflow discussion, but the current imp
 - UI-only checkout and payment choices.
 - No real payment provider integration.
 - Browser and server Supabase factories exist under `lib/supabase/`, but no application route imports them.
-- No database schema or persisted system of record.
+- No domain database schema or persisted application system of record. P1-M4's temporary rehearsal fixture was cleaned up through a forward migration.
 - No Supabase Auth integration.
 - No RLS-backed authorization.
 - No production Storage integration.
@@ -153,7 +154,7 @@ The repository contains Supabase-focused agent skill instructions for later appr
 - [.agents/skills/supabase/SKILL.md](.agents/skills/supabase/SKILL.md)
 - [.agents/skills/supabase-postgres-best-practices/SKILL.md](.agents/skills/supabase-postgres-best-practices/SKILL.md)
 
-P1-M2 uses Supabase MCP as development tooling only; MCP is not application runtime integration. The approved target is a dedicated non-production cloud development project. The project reference is recorded in milestone evidence, while credentials and OAuth state remain outside Git. No Docker, local Supabase stack, or Supabase CLI is used for P1-M2. The application has no Supabase Auth, schema, RLS, Storage, persisted application data, or session-refresh guarantee.
+P1-M2 uses Supabase MCP as development tooling only; MCP is not application runtime integration. P1-M4 extends that boundary with a reviewed MCP-only migration/type/seed rehearsal against the dedicated non-production cloud development project. The project reference is recorded in milestone evidence, while credentials and OAuth state remain outside Git. No Docker, local Supabase stack, Supabase CLI, or `supabase/config.toml` is used. The application has no Supabase Auth, domain schema, domain RLS, Storage, persisted application data, or session-refresh guarantee.
 
 ## v0 Provenance
 

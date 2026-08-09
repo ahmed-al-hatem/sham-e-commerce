@@ -258,14 +258,14 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 Not Started**. The P1-M2 client/environment boundary and P1-M3 server foundation are implemented and documented. OD-023 remains open and blocks production Supabase provisioning. Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
+Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 implemented and verified on the active branch, pending review/merge and Phase 1 exit-gate closure**. The P1-M2 client/environment boundary, P1-M3 server foundation, and P1-M4 migration/type/seed workflow are implemented and documented. OD-023 remains open and blocks production Supabase provisioning. Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
 
 ### Entry Criteria
 
 - Phase 0 exit gate passes.
 - Stakeholder approval of `docs/requirements.md` is recorded.
 - Supabase remains the approved target in requirements.
-- OD-023 is resolved before any production project is provisioned; local/disposable planning may proceed earlier.
+- OD-023 is resolved before any production project is provisioned; P1-M4 uses the dedicated non-production cloud project and does not use a local/disposable stack.
 - Current official Supabase changelog and documentation are reviewed when implementation begins.
 
 ### Requirement Coverage
@@ -309,13 +309,14 @@ Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 Not Started**.
 
 #### P1-M4 — Database Type, Migration, and Seed Workflow
 
-- **Goal:** Define how schema changes become versioned migrations, generated types, and reproducible environments.
-- **Scope:** Select imperative/declarative workflow from repository evidence; add scripts; document local/staging/production targets, seeds, type generation, advisor/review steps, and destructive-command restrictions.
+- **Status:** Implemented and verified on `agent/p1-m4-migration-type-seed-workflow`; pending review/merge and Phase 1 exit-gate closure.
+- **Goal:** Establish a reviewed MCP-only workflow for versioned migrations, generated types, and deterministic rehearsal seeds without introducing domain schema.
+- **Scope:** Use the dedicated non-production cloud target `iphbnzljtyefficqyajq` in `eu-west-1`; apply reviewed migrations through MCP, preserve immutable history, use forward-only cleanup, generate final types twice for exact reproducibility, and retain the canonical/rehearsal seed boundaries.
 - **Dependencies:** P1-M2; separately reviewed MCP-only workflow redesign.
-- **Outputs:** Verified workflow documentation and scripts with no complete domain schema.
-- **Verification:** A future approved MCP-only rehearsal must demonstrate target selection, versioned migration review, type generation, seed determinism, and clean output.
-- **Acceptance criteria:** Applied shared migrations are immutable; types are reproducible; seeds contain no secrets/PII; environment is explicit before commands.
-- **Non-goals:** Creating all commerce entities or running resets against shared environments.
+- **Outputs:** `supabase/migrations/20260808231823_p1_m4_rehearsal_create.sql`, `supabase/migrations/20260809104416_p1_m4_rehearsal_cleanup.sql`, `supabase/seed.sql`, `supabase/rehearsal/p1-m4-seed.sql`, and `types/database.generated.ts`, plus focused repository contract tests and updated workflow documentation.
+- **Verification:** Remote history contains `20260808231823 p1_m4_rehearsal_create` then `20260809104416 p1_m4_rehearsal_cleanup`; seed execution was idempotent; temporary type generation and advisors were reviewed; cleanup left the public schema empty; final type generation twice was exactly identical; local quality gates are run at implementation review.
+- **Acceptance criteria:** Applied shared migrations are immutable; corrections use forward migrations; types are reproducible and represent the cleaned state; seeds contain no secrets/PII; target identity is explicit; no domain schema, Auth, domain RLS, Storage, production data, or production project is introduced.
+- **Non-goals:** Creating commerce entities, domain RLS, Auth, Storage, production behavior, or resetting the persistent development project.
 
 ### Deliverables
 
@@ -327,7 +328,7 @@ Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 Not Started**.
 
 ### Testing and Verification
 
-Run Phase 0 checks plus environment validation tests, server/client import checks, safe error tests, disposable connectivity/migration workflow verification, and production bundle inspection.
+Run Phase 0 checks plus environment validation tests, server/client import checks, safe error tests, MCP operational migration/type/seed evidence, focused repository contract tests, and production bundle inspection.
 
 ### Security Review
 
@@ -351,7 +352,7 @@ Keep dependency/tooling, client utilities, and server conventions separable. Rev
 
 ### Exit Gate
 
-All four milestones pass; current Supabase guidance has been checked; environment/client boundaries and migration workflow are verified; no secret reaches the client; architecture review approves Phase 2 schema work.
+All four milestones pass; current Supabase guidance has been checked; environment/client boundaries and migration workflow are verified; no secret reaches the client; the active implementation branch is reviewed/merged; and architecture review approves Phase 2 schema work. This exit gate remains pending.
 
 ## 9. Phase 2 — Database Schema and Security Foundation
 

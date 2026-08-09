@@ -58,9 +58,17 @@ Work on a focused branch, inspect `git status --short` before changes, preserve 
 
 P1-M2 uses project-scoped Supabase MCP against a dedicated non-production cloud development project. MCP is development tooling, not an application runtime dependency. Every MCP call requires human review, and the target identity must be confirmed before any operation. MCP credentials and OAuth state stay outside Git.
 
-This repository does not use Docker, `supabase start`, a local Supabase stack, or a local Supabase CLI installation. There is no Supabase CLI package in `package.json`. P1-M2 permits only read-only project identity/key verification; database-changing MCP calls remain prohibited until an approved migration milestone.
+This repository does not use Docker, `supabase start`, a local Supabase stack, or a local Supabase CLI installation. There is no Supabase CLI package in `package.json`. P1-M2's read-only limitation was specific to that milestone; P1-M4 is the separately approved database-changing migration milestone.
 
-Future database changes must be represented by versioned, reviewed migration files before application to a confirmed target. Applied shared migrations are immutable. P1-M4 must be separately redesigned and reviewed for the MCP-only migration, generated-type, and seed workflow; its previous local/CLI assumptions are not current authorization.
+P1-M4 establishes the MCP-only migration, generated-type, and seed workflow described below. Review the exact migration SQL and contract before application; the authoritative versioned local filename is recorded immediately after Supabase applies the migration.
+
+## P1-M4 Migration, Type, and Seed Workflow
+
+P1-M4 uses the dedicated non-production cloud development project `iphbnzljtyefficqyajq` in `eu-west-1`. Before application, verify the exact Supabase target and current migration history. Review the exact migration SQL/contract, then apply that reviewed SQL through MCP `apply_migration`; all DDL uses `apply_migration` and never `execute_sql`. Supabase generates the authoritative migration version. Immediately record the exact applied SQL locally as `supabase/migrations/<REMOTE_VERSION>_<migration_name>.sql`. Never invent a migration version before application, reset the persistent development project, rewrite applied migration history, or edit an applied migration. Corrections and removals use new reviewed forward migrations.
+
+The canonical migration directory is `supabase/migrations/`. The local filename is created only after remote application, using the exact Supabase-generated version and the reviewed migration name. The canonical seed entrypoint is `supabase/seed.sql`; rehearsal-only deterministic artifacts may live under `supabase/rehearsal/`. The canonical generated database type artifact is `types/database.generated.ts` and is intentionally tracked source, not disposable build output.
+
+Generate canonical types only from the intended final database state. Generate them twice without intervening database changes and require exact equality before committing the artifact. MCP credentials and OAuth state remain outside Git. P1-M4 uses no Docker, local stack, CLI, `supabase/config.toml`, or CI database credentials, and introduces no production target or data.
 
 ## Required Local Quality Gate
 
@@ -119,6 +127,8 @@ Do not commit dependency or build output:
 
 `next-env.d.ts` is tracked by Next.js but should not be included as an incidental milestone change. Review the worktree after typecheck and build, and exclude generated drift that is unrelated to the requested change.
 
+`types/database.generated.ts` is intentionally tracked generated source. Review it whenever database shape changes, and keep it separate from domain models, validated inputs, DTOs, API/action contracts, and client view models.
+
 ## CI Behavior
 
 The repository workflow is [.github/workflows/ci.yml](../.github/workflows/ci.yml).
@@ -151,7 +161,7 @@ A reviewable PR should include:
 
 ## Phase Boundaries
 
-Phase 0 covers quality, CI, and documentation. P1-M1 and P1-M2 are complete, and P1-M3 is complete for the documented server-foundation and health boundary. P1-M4 remains not started.
+Phase 0 covers quality, CI, and documentation. P1-M1, P1-M2, and P1-M3 are complete for their documented boundaries. P1-M4 is implemented and locally/operationally verified on `agent/p1-m4-migration-type-seed-workflow`, pending review/merge and Phase 1 exit-gate closure.
 
 P1-M3 adds no runtime Supabase connectivity. `GET /api/health` is a minimal safe reference handler: it accepts no query parameters, performs no dependency checks, and must not be treated as a database, Supabase, Auth, or deployment-readiness probe. Focused server-foundation tests run with:
 
@@ -159,4 +169,4 @@ P1-M3 adds no runtime Supabase connectivity. `GET /api/health` is a minimal safe
 npx vitest run tests/unit/server-result.test.ts tests/unit/server-errors.test.ts tests/unit/server-logging.test.ts tests/unit/health-validator.test.ts tests/unit/server-boundaries.test.ts tests/route-handlers/health.test.ts
 ```
 
-Backend, Supabase, Auth, database, RLS, Storage, payment, deployment, and production-readiness work require later approved milestones. Do not silently absorb later-phase scope into documentation or quality changes.
+Auth, domain schema, domain RLS, Storage, payment, deployment, and production-readiness work require later approved milestones. P1-M4 does not add those capabilities or start Phase 2. Do not silently absorb later-phase scope into documentation or quality changes.

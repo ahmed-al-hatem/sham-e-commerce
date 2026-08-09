@@ -1,0 +1,2 @@
+-- Canonical Supabase seed entrypoint.
+-- No persistent seed data is defined until an approved domain milestone.
