@@ -55,8 +55,8 @@ Enum values: `active`, `inactive`, `archived`.
 
 | Column | Type / rule |
 | --- | --- |
-| `id` | `uuid` primary key, generated server-side by PostgreSQL |
-| `slug` | non-null text, unique, normalized to the current lower-case ASCII hyphenated route convention, and non-empty |
+| `id` | `uuid` primary key, `default gen_random_uuid()` |
+| `slug` | non-null unique text with the exact route check below |
 | `name_ar` | non-null trimmed non-empty text |
 | `description_ar` | non-null trimmed non-empty text |
 | `name_en` | nullable text |
@@ -64,7 +64,7 @@ Enum values: `active`, `inactive`, `archived`.
 | `display_order` | non-null integer, default `0`, non-negative |
 | `created_at`, `updated_at` | non-null `timestamptz`, default `now()` |
 
-`categories.slug` remains unique across archived records so a canonical route cannot be silently reassigned. `display_order` is not globally unique; stable public ordering later uses it with `id` as a tie-breaker. Category product counts are derived in future bounded queries, never stored as a mutable counter.
+Both category and product slugs use the exact check `slug = lower(slug) AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`. The application supplies this already-normalized current route convention; the database rejects whitespace, uppercase, underscore, consecutive-hyphen, and empty forms rather than silently rewriting input. `categories.slug` remains unique across archived records so a canonical route cannot be silently reassigned. `display_order` is not globally unique; stable public ordering later uses it with `id` as a tie-breaker. Category product counts are derived in future bounded queries, never stored as a mutable counter.
 
 ### `public.catalog_product_status`
 
@@ -76,9 +76,9 @@ Enum values: `draft`, `published`, `archived`.
 
 | Column | Type / rule |
 | --- | --- |
-| `id` | `uuid` primary key, generated server-side by PostgreSQL |
+| `id` | `uuid` primary key, `default gen_random_uuid()` |
 | `category_id` | non-null FK to `categories(id)` with `ON DELETE RESTRICT` |
-| `slug` | non-null text, unique, normalized to the same route convention, and non-empty |
+| `slug` | non-null unique text with the exact category/product slug check above |
 | `sku` | non-null trimmed text, unique |
 | `name_ar`, `description_ar` | non-null trimmed non-empty text |
 | `name_en` | nullable text |
@@ -95,7 +95,7 @@ One product belongs to exactly one category. This preserves the existing prototy
 
 | Column | Type / rule |
 | --- | --- |
-| `id` | `uuid` primary key, generated server-side by PostgreSQL |
+| `id` | `uuid` primary key, `default gen_random_uuid()` |
 | `product_id` | non-null FK to `products(id)` with `ON DELETE RESTRICT` |
 | `sku` | non-null trimmed text, unique among variants |
 | `name_ar` | non-null trimmed non-empty text |
@@ -112,9 +112,9 @@ The final variant SQL must use the OD-025 outcome to state the sellable-item inv
 
 `product_images` and `category_images` are metadata-only tables. They create neither buckets nor Storage objects.
 
-`public.product_images` has `id uuid` primary key, `product_id uuid not null` referencing `products(id) ON DELETE RESTRICT`, `storage_path text not null`, nullable `alt_text text`, `display_order integer not null default 0`, `is_primary boolean not null default false`, and non-null `created_at`/`updated_at timestamptz` defaulting to `now()`. It checks that `storage_path` has trimmed length 1–1024, any `alt_text` has trimmed length 1–280, and `display_order >= 0`; it has unique `(product_id, display_order)` and a partial unique index on `product_id WHERE is_primary`.
+`public.product_images` has `id uuid primary key default gen_random_uuid()`, `product_id uuid not null` referencing `products(id) ON DELETE RESTRICT`, `storage_path text not null`, nullable `alt_text text`, `display_order integer not null default 0`, `is_primary boolean not null default false`, and non-null `created_at`/`updated_at timestamptz` defaulting to `now()`. It checks that `storage_path` has trimmed length 1–1024, any `alt_text` has trimmed length 1–280, and `display_order >= 0`; it has unique `(product_id, display_order)` and a partial unique index on `product_id WHERE is_primary`.
 
-`public.category_images` has the same fields/rules, replacing `product_id` with `category_id uuid not null` referencing `categories(id) ON DELETE RESTRICT`; its unique and partial-unique indexes are scoped to `category_id`.
+`public.category_images` has the same fields/rules, including `id uuid primary key default gen_random_uuid()`, replacing `product_id` with `category_id uuid not null` referencing `categories(id) ON DELETE RESTRICT`; its unique and partial-unique indexes are scoped to `category_id`.
 
 The path is an opaque future Storage reference, not a public URL or customer-upload field. Product/category media access, MIME validation, lifecycle reconciliation, and object mutation are P4-M4 work. `product_images` public RLS requires its product to be published and in an active category; `category_images` public RLS requires its category to be active. Neither table grants client writes.
 
