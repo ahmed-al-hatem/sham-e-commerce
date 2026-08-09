@@ -13,7 +13,7 @@
 | Owners | Project owner/stakeholder and engineering reviewer |
 | Update triggers | New entry-point category, changed client/server boundary, changed authentication or Supabase key/session guidance, new provider/integration, caching contract change, result/error contract change, generated-type location change, resolved open decision, or approved exception request |
 
-This document records the verified P1-M2 client boundary, P1-M3 server-foundation primitives, and P1-M4 migration/type/seed workflow evidence. It does not create Auth, domain RLS, Storage, or production behavior. Phase 2 and production readiness remain unimplemented.
+This document records the verified P1-M2 client boundary, P1-M3 server-foundation primitives, P1-M4 migration/type/seed workflow evidence, and P2-M1 database schema/RLS/type evidence. It does not create application Auth, Storage, or production behavior. Further Phase 2 milestones and production readiness remain unimplemented.
 
 ## 2. Current Architecture
 
@@ -239,7 +239,7 @@ P1-M4 is complete and merged through PR #13. It was operationally verified again
 
 The rehearsal created and removed only the narrow non-domain fixture `public.p1_m4_rehearsal`. Remote migration history remains `20260808231823_p1_m4_rehearsal_create` followed by `20260809104416_p1_m4_rehearsal_cleanup`; the final public schema is empty. The canonical seed entrypoint is `supabase/seed.sql` and intentionally contains no persistent domain data. The deterministic historical rehearsal seed is `supabase/rehearsal/p1-m4-seed.sql`.
 
-The canonical generated database type artifact is `types/database.generated.ts`. It was generated twice from the cleaned final state with identical output, excludes the rehearsal fixture, and represents an empty public `Tables` map. Generated types describe persistence shape only; they remain separate from domain models, validated inputs, services, DTOs, API/action contracts, and client view models. No commerce/domain schema, Auth, Storage, domain RLS policy, or application persistence was introduced.
+The canonical generated database type artifact is `types/database.generated.ts`. P1-M4 generated it twice from the cleaned historical state with identical output and excluded the rehearsal fixture. The current canonical artifact includes the P2-M1 `app_role` enum and `profiles` table rather than an empty public `Tables` map. Generated types describe persistence shape only; they remain separate from domain models, validated inputs, services, DTOs, API/action contracts, and client view models. No commerce schema, other domain tables, application Auth, Storage, or application persistence was introduced; the P2-M1 `app_role` enum and `profiles` table remain acknowledged.
 
 ## 14. Caching and Revalidation
 
@@ -344,7 +344,7 @@ P1-M2 excludes Supabase CLI/configuration, Docker/local Supabase, schema, migrat
 - P1-M4 follows immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance. It is complete through PR #13 at merge `b3bb615ed978d378164a9509356f788fc4c8aae4`; no active P1-M4 implementation branch remains.
 - Later domain phases must introduce services, repositories, validators, permission helpers, and tests only for their approved scope.
 
-P1-M1 through P1-M4 are complete, and all Phase 1 exit-gate evidence is satisfied. Phase 1 closes with the completion-record merge. Phase 2 remains Not Started and unimplemented; production operations remain Not Started.
+P1-M1 through P1-M4 are complete, and all Phase 1 exit-gate evidence is satisfied. Phase 1 closed with completion-record PR #14 at `294ec6777e4ecb104e0362855addc1867eff70a6`. Phase 2 is In Progress only for its narrowly approved P2-M1 database-security slice; application Auth, application persistence, later Phase 2 milestones, and production operations remain unimplemented.
 
 ## 23. Review and Update Triggers
 
