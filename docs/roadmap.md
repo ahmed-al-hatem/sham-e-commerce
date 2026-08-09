@@ -258,7 +258,7 @@ P0-M1 through P0-M6 pass; clean install, lint, strict typecheck, tests, and prod
 
 ### Objective
 
-Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 implemented and verified on the active branch, pending review/merge and Phase 1 exit-gate closure**. The P1-M2 client/environment boundary, P1-M3 server foundation, and P1-M4 migration/type/seed workflow are implemented and documented. OD-023 remains open and blocks production Supabase provisioning. Phase 2 remains **Not Started**. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
+Status: **All Phase 1 milestone and exit-gate evidence is satisfied; Phase 1 closes when this completion record merges.** P1-M1 through P1-M4 are complete, including P1-M4 merged through PR #13 at `b3bb615ed978d378164a9509356f788fc4c8aae4`. Phase 2 remains **Not Started**. After this completion-record merge, Phase 2 planning becomes eligible under its own approvals and open-decision blockers; Phase 2 implementation does not start automatically. OD-023 remains open and production Supabase provisioning remains blocked. See [Phase 1 — Architecture and Supabase Foundation](phases/phase-01-architecture-supabase-foundation.md).
 
 ### Entry Criteria
 
@@ -309,7 +309,7 @@ Status: **In Progress — P1-M1, P1-M2, and P1-M3 Complete; P1-M4 implemented an
 
 #### P1-M4 — Database Type, Migration, and Seed Workflow
 
-- **Status:** Implemented and verified on `agent/p1-m4-migration-type-seed-workflow`; pending review/merge and Phase 1 exit-gate closure.
+- **Status:** Complete; merged via PR #13. Final implementation head `c0b4f778dcce705962fa3a41d5141b67d5552359`; merge commit `b3bb615ed978d378164a9509356f788fc4c8aae4`; Quality run #24 successful; fresh implementation suite evidence: 12 files / 48 tests.
 - **Goal:** Establish a reviewed MCP-only workflow for versioned migrations, generated types, and deterministic rehearsal seeds without introducing domain schema.
 - **Scope:** Use the dedicated non-production cloud target `iphbnzljtyefficqyajq` in `eu-west-1`; apply reviewed migrations through MCP, preserve immutable history, use forward-only cleanup, generate final types twice for exact reproducibility, and retain the canonical/rehearsal seed boundaries.
 - **Dependencies:** P1-M2; separately reviewed MCP-only workflow redesign.
@@ -352,7 +352,7 @@ Keep dependency/tooling, client utilities, and server conventions separable. Rev
 
 ### Exit Gate
 
-All four milestones pass; current Supabase guidance has been checked; environment/client boundaries and migration workflow are verified; no secret reaches the client; the active implementation branch is reviewed/merged; and architecture review approves Phase 2 schema work. This exit gate remains pending.
+All four milestones pass; current Supabase guidance has been checked; environment/client boundaries and the MCP-only migration workflow are verified; no secret reaches the client; P1-M4 merged through PR #13; and all Phase 1 exit-gate evidence is satisfied. Phase 1 closes when this completion record merges. Phase 2 remains Not Started: after that merge, only Phase 2 planning becomes eligible, while Phase 2 implementation remains subject to every applicable open-decision blocker, including OD-023. Production Supabase provisioning remains blocked.
 
 ## 9. Phase 2 — Database Schema and Security Foundation
 

@@ -5,8 +5,8 @@
 | Item | Value |
 | --- | --- |
 | Status | Approved architecture baseline amended by P1-M2, P1-M3, and P1-M4 implementation evidence |
-| Milestone | P1-M1 complete; P1-M2 complete; P1-M3 complete; P1-M4 implemented and verified on the active branch |
-| Implementation branch | `agent/p1-m4-migration-type-seed-workflow` |
+| Milestone | P1-M1 complete; P1-M2 complete; P1-M3 complete; P1-M4 complete |
+| P1-M4 merge evidence | PR #13; implementation `c0b4f778dcce705962fa3a41d5141b67d5552359`; merge `b3bb615ed978d378164a9509356f788fc4c8aae4`; Quality run #24 successful |
 | P1-M3 merge evidence | PR #11; implementation `e962c3755bfea036ebf226ee3a04e5373c79e3f2`; portability fix `d4d583585748c185baec6e3a4da27a08a9e78bda`; merge `8e7b205d68421df2b78fe27749ac960d3a0c5249` |
 | Baseline main commit | `2279446b9581d73ebb4af48c2776aaa36abeb5d2` |
 | Approval / last-review date | 2026-07-20 |
@@ -235,7 +235,7 @@ P1-M3 implements the approved discriminated `AppResult<T>` union in `lib/server/
 
 ## 13C. P1-M4 Migration, Type, and Seed Boundary
 
-P1-M4 was implemented and operationally verified against the dedicated non-production cloud development project `iphbnzljtyefficqyajq` in region `eu-west-1` through Supabase MCP only. The workflow requires explicit project identity verification before any database-changing call, uses reviewed versioned migration artifacts under `supabase/migrations/`, and treats applied migration history as immutable. Corrections and cleanup use new forward migrations; the persistent development project is never reset. Docker, a local Supabase stack, the Supabase CLI, `supabase/config.toml`, production projects/data, and CI Supabase credentials are outside this workflow.
+P1-M4 is complete and merged through PR #13. It was operationally verified against the dedicated non-production cloud development project `iphbnzljtyefficqyajq` in region `eu-west-1` through Supabase MCP only. The workflow requires explicit project identity verification before any database-changing call, uses reviewed versioned migration artifacts under `supabase/migrations/`, and treats applied migration history as immutable. Corrections and cleanup use new forward migrations; the persistent development project is never reset. Docker, a local Supabase stack, the Supabase CLI, `supabase/config.toml`, production projects/data, and CI Supabase credentials are outside this workflow.
 
 The rehearsal created and removed only the narrow non-domain fixture `public.p1_m4_rehearsal`. Remote migration history remains `20260808231823_p1_m4_rehearsal_create` followed by `20260809104416_p1_m4_rehearsal_cleanup`; the final public schema is empty. The canonical seed entrypoint is `supabase/seed.sql` and intentionally contains no persistent domain data. The deterministic historical rehearsal seed is `supabase/rehearsal/p1-m4-seed.sql`.
 
@@ -341,10 +341,10 @@ P1-M2 excludes Supabase CLI/configuration, Docker/local Supabase, schema, migrat
 
 - P1-M2 follows the dedicated non-production cloud target, current Supabase key terminology, project-scoped MCP review, browser/server client separation, and no-production-provisioning rule while OD-023 is open.
 - P1-M3 must implement any server primitives according to the approved result union, validation/auth/permission sequence, logging/correlation policy, server-only import boundary, and health-output limits.
-- P1-M4 follows immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance; its implementation is verified on `agent/p1-m4-migration-type-seed-workflow` and remains pending review/merge and Phase 1 exit-gate closure.
+- P1-M4 follows immutable migration history, explicit target selection, generated-type separation, deterministic non-sensitive seed rules, and Supabase/Postgres security guidance. It is complete through PR #13 at merge `b3bb615ed978d378164a9509356f788fc4c8aae4`; no active P1-M4 implementation branch remains.
 - Later domain phases must introduce services, repositories, validators, permission helpers, and tests only for their approved scope.
 
-P1-M2 and P1-M3 are complete. P1-M4 is implemented and verified on the active implementation branch, pending review/merge and Phase 1 exit-gate closure. Phase 2 and production operations remain Not Started.
+P1-M1 through P1-M4 are complete, and all Phase 1 exit-gate evidence is satisfied. Phase 1 closes with the completion-record merge. Phase 2 remains Not Started and unimplemented; production operations remain Not Started.
 
 ## 23. Review and Update Triggers
 
@@ -371,3 +371,5 @@ Reviewed on 2026-07-20:
 - Repository skills: `.agents/skills/supabase/SKILL.md` and `.agents/skills/supabase-postgres-best-practices/SKILL.md`.
 
 P1-M2/P1-M3 documentation evidence did not include database operations. P1-M4 operational evidence separately records project-scoped MCP migration, seed, type-generation, and advisor verification against the dedicated non-production project; no production resource was touched.
+
+Completion-time Supabase guidance was reviewed on 2026-08-09. It reconfirmed that MCP is project-scoped development tooling; reviewed schema SQL uses `apply_migration`, not `execute_sql`; remote migration versions are authoritative; applied history is immutable and fixes use forward migrations; generated types come from database schema; and `supabase/seed.sql` is the canonical seed boundary. The guidance/changelog does not invalidate the approved MCP-only workflow, and generic CLI examples do not override it.

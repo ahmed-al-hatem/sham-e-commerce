@@ -161,7 +161,7 @@ A reviewable PR should include:
 
 ## Phase Boundaries
 
-Phase 0 covers quality, CI, and documentation. P1-M1, P1-M2, and P1-M3 are complete for their documented boundaries. P1-M4 is implemented and locally/operationally verified on `agent/p1-m4-migration-type-seed-workflow`, pending review/merge and Phase 1 exit-gate closure.
+Phase 0 covers quality, CI, and documentation. P1-M1, P1-M2, P1-M3, and P1-M4 are complete for their documented boundaries. P1-M4 merged via PR #13 at `b3bb615ed978d378164a9509356f788fc4c8aae4` from implementation head `c0b4f778dcce705962fa3a41d5141b67d5552359`; all Phase 1 exit-gate evidence is satisfied. Phase 1 closes on completion-record merge, and Phase 2 remains Not Started.
 
 P1-M3 adds no runtime Supabase connectivity. `GET /api/health` is a minimal safe reference handler: it accepts no query parameters, performs no dependency checks, and must not be treated as a database, Supabase, Auth, or deployment-readiness probe. Focused server-foundation tests run with:
 
