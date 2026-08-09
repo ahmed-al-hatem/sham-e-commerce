@@ -233,7 +233,7 @@ describe('P2-M1 identity schema repository contract', () => {
       const isProfilesGrant = /\bgrant\b[\s\S]*?\bon\s+(?:table\s+)?public\."?profiles"?\b/i.test(
         statement,
       )
-      const grantsClientRole = /\bto\s+(?:[^;]*\b)?(?:anon|authenticated)\b/i.test(
+      const grantsClientRole = /\bto\s+(?:[^;]*\b)?(?:anon|authenticated|public)\b/i.test(
         statement,
       )
       const grantsWritePrivilege = /\b(?:insert|update|delete|all)(?:\s+privileges)?\b/i.test(
@@ -274,6 +274,12 @@ describe('P2-M1 identity schema repository contract', () => {
       expect(migration).not.toMatch(
         new RegExp(
           `\\brename\\s+(?:${objectKind}\\s+)?${identifier}\\s+to\\s+"?${forbiddenObject}"?\\b`,
+          'i',
+        ),
+      )
+      expect(migration).not.toMatch(
+        new RegExp(
+          `\\bdrop\\s+${objectKind}\\s+(?:concurrently\\s+)?(?:if\\s+exists\\s+)?(?:${identifier}\\b|[^;]*,\\s*${identifier}\\b)`,
           'i',
         ),
       )
