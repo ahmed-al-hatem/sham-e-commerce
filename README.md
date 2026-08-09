@@ -101,8 +101,9 @@ Current tests are representative unit/component and Supabase-boundary coverage, 
 - [tests/unit/supabase-env.test.ts](tests/unit/supabase-env.test.ts)
 - [tests/unit/supabase-clients.test.ts](tests/unit/supabase-clients.test.ts)
 - [tests/unit/supabase-boundaries.test.ts](tests/unit/supabase-boundaries.test.ts)
+- [tests/unit/supabase-workflow.test.ts](tests/unit/supabase-workflow.test.ts)
 
-The complete deterministic suite covers 11 test files and 43 test cases, including the P1-M2 boundary tests and P1-M3 server-foundation/health tests. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
+The complete deterministic suite covers 12 test files and 48 test cases, including the P1-M2 boundary tests, P1-M3 server-foundation/health tests, and P1-M4 migration/type/seed repository-contract tests. It does not include E2E automation, Playwright, Cypress, visual regression, coverage thresholds, Supabase integration tests, database/RLS tests, auth integration tests, payment tests, deployment tests, or production-security validation.
 
 See [docs/testing-strategy.md](docs/testing-strategy.md) for the maintained testing guidance.
 
