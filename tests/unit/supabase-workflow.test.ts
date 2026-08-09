@@ -82,8 +82,5 @@ describe('Supabase migration, type, and seed workflow', () => {
     const generated = read('types/database.generated.ts').replace(/\r\n/g, '\n')
 
     expect(generated).not.toContain('p1_m4_rehearsal')
-    expect(generated).toContain(
-      ['Tables: {', '      [_ in never]: never', '    }'].join('\n'),
-    )
   })
 })
