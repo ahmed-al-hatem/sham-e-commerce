@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Target project ref is exactly `iphbnzljtyefficqyajq` in `eu-west-1`; it is dedicated non-production development only.
-- Supabase interaction is project-scoped MCP only.
+- Supabase management, database inspection, advisory checks, generated types, and all DDL are project-scoped MCP only. The sole P2-M1 exception is the hosted public Auth settings read and two `signInAnonymously()` calls required to establish approved non-production RLS fixtures; both use only the publishable credential and normal public Auth API.
 - All schema DDL uses MCP `apply_migration`; never use `execute_sql` for DDL.
 - Never edit an applied migration; corrections use new forward migrations.
 - Never reset the persistent cloud development project.
@@ -226,11 +226,11 @@ Require the pre-P2 public schema to match merged Phase 1 evidence (empty public 
 
 If unexpected public domain objects exist, STOP.
 
-- [ ] **Step 3: Verify that operational RLS testing can be performed before applying the migration**
+- [ ] **Step 3: Establish the approved non-production anonymous Auth fixtures without exposing session secrets**
 
-Use a read-only MCP query that returns only Auth fixture IDs and non-PII fixture classification needed for testing. Do not print email/phone/user metadata into logs or reports.
+Use the hosted Auth settings endpoint through the project publishable credential and require Anonymous Sign-Ins to be enabled before creating fixtures. First use a read-only query to require zero existing anonymous Auth users. Use two dedicated public `createClient` instances configured with `persistSession: false`, `autoRefreshToken: false`, and `detectSessionInUrl: false`; do not use repository browser/SSR factories. Make at most two ordered `signInAnonymously()` calls with empty user metadata and separate in-memory session state. Do not blind-retry either call. After both successful responses, require exactly two anonymous Auth users, two distinct UUIDs, `is_anonymous = true`, an authenticated session for each, and the authenticated Postgres role.
 
-Require two explicitly non-production Auth fixture identities suitable for a transaction-scoped RLS test. If two approved fixture identities are not available, STOP before applying P2-M1. Do not insert directly into the managed `auth.users` table and do not add a repository/service-role secret merely to manufacture fixtures.
+Retain access/refresh tokens only in process memory; never print, commit, write, or document tokens, passwords, publishable credentials, emails, phones, or user metadata. Pass the resulting UUIDs only as transient non-secret parameters to the immediate operational RLS proof; never persist them in repository files, commits, reports, or PRs. Record only non-secret aggregate evidence that two distinct non-production anonymous IDs and authenticated sessions existed. These identities exist solely for operational RLS verification and are not seed data or Phase 3 Auth implementation. Do not insert, update, delete, or otherwise manipulate `auth.users` directly; do not add a repository/service-role secret. If a call fails or is ambiguous, a user count is unexpected, Anonymous Sign-Ins are disabled, or the public Auth API cannot create both safe sessions, STOP before applying P2-M1 and reconcile with the project owner because automatic cleanup is unavailable.
 
 - [ ] **Step 4: Record operational preflight result without committing**
 
@@ -335,7 +335,7 @@ git commit -m "feat(db): add P2-M1 identity schema"
 - Later documentation consumes the recorded evidence.
 
 **Interfaces:**
-- Consumes: applied P2-M1 migration and two approved non-production Auth fixture UUIDs from Task 3.
+- Consumes: applied P2-M1 migration and two approved non-production anonymous Auth fixture UUIDs/sessions from Task 3.
 - Produces: read-only/transaction-rolled-back schema and RLS evidence.
 
 - [ ] **Step 1: Verify exact remote objects read-only**
@@ -381,7 +381,7 @@ No cross-user/admin-wide P2-M1 policy is allowed.
 
 - [ ] **Step 4: Operationally prove own-row vs cross-user SELECT with rollback-only fixture rows**
 
-Use the two approved Auth fixture UUIDs `A` and `B`. As the database owner inside a transaction, insert only temporary `public.profiles` rows for those existing Auth IDs, then switch the transaction to the `authenticated` database role and set the request JWT subject to `A` using the current supported PostgREST/Supabase request-claim mechanism.
+Use the two approved anonymous Auth fixture UUIDs `A` and `B`, whose separate authenticated sessions were established through the public Auth API in Task 3. As the database owner inside a transaction, insert only temporary `public.profiles` rows for those existing Auth IDs, then switch the transaction to the `authenticated` database role and set the request JWT subject to `A` using the current supported PostgREST/Supabase request-claim mechanism. Keep any captured session token process-local; the transaction must use only the non-secret UUID evidence/claim value needed for the policy proof.
 
 The authenticated query:
 

@@ -19,7 +19,7 @@ Phase 2 continues the Phase 1 P1-M4 workflow against the existing dedicated non-
 - Project ref: `iphbnzljtyefficqyajq`
 - Region: `eu-west-1`
 - Environment class: dedicated non-production cloud development
-- Supabase interaction: project-scoped MCP only
+- Supabase management, database inspection, advisory checks, generated types, and all DDL: project-scoped MCP only. The sole P2-M1 exception is the hosted public Auth settings read and two `signInAnonymously()` calls required to establish the approved non-production RLS fixtures; both use only the project publishable credential and the normal public Auth API.
 - Database DDL path: reviewed SQL through MCP `apply_migration`
 - Ad-hoc schema DDL through `execute_sql`: prohibited
 - Docker/local Supabase stack: out of scope
@@ -181,7 +181,7 @@ The canonical seed boundary remains `supabase/seed.sql`.
 
 P2-M1 adds no real user, email, password, phone number, administrator, Auth identity, or other PII to the canonical seed. Because `profiles.id` references `auth.users`, P2-M1 does not fabricate profile rows without corresponding controlled Auth fixtures.
 
-Identity-specific test fixtures, if needed later, must be synthetic, environment-scoped, deterministic, and introduced only with an approved Auth/database testing workflow.
+P2-M1's approved identity-specific fixture workflow uses exactly two anonymous Supabase Auth users created through the normal public `signInAnonymously()` Auth API only after Anonymous Sign-Ins are confirmed enabled on the dedicated non-production cloud development project. These identities require no email, phone, password, OAuth identity, or user metadata; they exist solely to establish two real authenticated IDs/sessions for operational own-row/cross-user RLS verification. Use dedicated public clients with `persistSession: false`, `autoRefreshToken: false`, and `detectSessionInUrl: false`; do not use repository browser/SSR factories. Access/refresh tokens and any other session secret stay process-local and must never be committed, logged, or documented. The resulting UUIDs may be passed only as transient, non-secret orchestration/query parameters for the immediate RLS proof; never persist them in a repository file, commit, report, or PR. Before creation, read-only evidence must show zero anonymous users; make at most two ordered calls with no blind retry, then verify exactly two anonymous users. A failed or ambiguous response, unexpected count, or inability to prove two distinct anonymous sessions is a stop-and-reconcile blocker because automatic cleanup is unavailable. The workflow must never directly manipulate `auth.users`, use a service-role/secret key, or touch production. Temporary `public.profiles` rows remain transaction-scoped and rollback-only; the anonymous Auth identities are not canonical seed data and are not an application Auth implementation.
 
 ## 11. Testing Strategy
 
@@ -206,7 +206,7 @@ P2-M1 must verify at minimum:
 - security and performance advisors contain no unclassified material finding;
 - full repository lint/typecheck/test/build/diff-check gates pass.
 
-Because the application has not implemented Supabase Auth yet, tests that require real authenticated sessions must use an explicitly approved non-production fixture method. If such a fixture method is not available in P2-M1, the migration may not be declared complete merely from static SQL inspection; the milestone remains blocked until allowed/denied RLS behavior is operationally demonstrated.
+Because the application has not implemented Supabase Auth yet, tests that require real authenticated sessions use the approved two-anonymous-user non-production fixture method above. Before either fixture is created, the hosted Auth settings endpoint must confirm Anonymous Sign-Ins are enabled through a public/publishable credential. If that setting is disabled, or the public Auth API cannot yield two separate anonymous authenticated sessions without PII, the migration may not be declared complete merely from static SQL inspection; the milestone remains blocked until allowed/denied RLS behavior is operationally demonstrated.
 
 ## 12. Current Supabase Guidance Review
 
